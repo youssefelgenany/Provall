@@ -1,0 +1,35 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Proval.API.Data.Seeds;
+using Proval.API.Models;
+
+namespace Proval.API.Configurations.EntityConfigurations;
+
+public class UserConfiguration : IEntityTypeConfiguration<User>
+{
+    public void Configure(EntityTypeBuilder<User> builder)
+    {
+        builder.ToTable("Users");
+
+        builder.HasKey(u => u.UserId);
+
+        builder.Property(u => u.UserId).ValueGeneratedOnAdd();
+        builder.Property(u => u.FirstNameEn).HasMaxLength(100).IsRequired();
+        builder.Property(u => u.FirstNameAr).HasMaxLength(100).IsRequired();
+        builder.Property(u => u.LastNameEn).HasMaxLength(100).IsRequired();
+        builder.Property(u => u.LastNameAr).HasMaxLength(100).IsRequired();
+        builder.Property(u => u.Email).HasMaxLength(256).IsRequired();
+        builder.Property(u => u.Password).HasMaxLength(512).IsRequired();
+        builder.Property(u => u.Role).HasMaxLength(50).IsRequired();
+        builder.Property(u => u.CreatedAt).IsRequired();
+
+        builder.HasIndex(u => u.Email).IsUnique();
+
+        builder.HasMany(u => u.StockTransactions)
+            .WithOne(st => st.CreatedByUser)
+            .HasForeignKey(st => st.CreatedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasData(SeedData.UsersSeed.Data);
+    }
+}
