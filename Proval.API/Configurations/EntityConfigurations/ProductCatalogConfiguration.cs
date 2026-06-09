@@ -24,11 +24,6 @@ public class ProductCatalogConfiguration : IEntityTypeConfiguration<ProductCatal
         builder.Property(pc => pc.IsArchived).HasDefaultValue(false);
         builder.Property(pc => pc.CreatedAt).IsRequired();
 
-        builder.HasMany(pc => pc.ProductInventoryItems)
-            .WithOne(pi => pi.ProductCatalog)
-            .HasForeignKey(pi => pi.ProductCatalogId)
-            .OnDelete(DeleteBehavior.Restrict);
-
         builder.HasData(SeedData.ProductCatalogsSeed.Data);
     }
 }

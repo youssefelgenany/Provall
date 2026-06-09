@@ -1,5 +1,7 @@
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.FileProviders;
 using Proval.API.Configurations;
+using Proval.API.Filters;
 using Proval.API.Middleware;
 using Proval.API.Repositories.Implementations;
 using Proval.API.Repositories.Interfaces;
@@ -22,7 +24,14 @@ builder.Services.AddDatabaseConfiguration(builder.Configuration);
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+// AutoMapper — scans MappingProfile and all Profile classes in the assembly.
 builder.Services.AddAutoMapperConfiguration();
+
+// JWT authentication and role-based authorization.
+builder.Services.AddJwtConfiguration(builder.Configuration);
+
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<TreasuryPinAuthorizationFilter>();
 builder.Services.AddApplicationServices();
 builder.Services.AddSwaggerConfiguration();
 builder.Services.AddValidationConfiguration();
@@ -37,7 +46,17 @@ app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseSwaggerConfiguration();
 app.UseHttpsRedirection();
+
+var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "uploads");
+Directory.CreateDirectory(uploadsPath);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadsPath),
+    RequestPath = "/uploads"
+});
+
 app.UseCorsConfiguration();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 

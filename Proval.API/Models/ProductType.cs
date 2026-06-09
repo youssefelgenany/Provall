@@ -10,4 +10,5 @@ public class ProductType
     public DateTime CreatedAt { get; set; }
 
     public ICollection<ProductCatalog> ProductCatalogs { get; set; } = [];
+    public ICollection<ProductInventory> ProductInventoryItems { get; set; } = [];
 }

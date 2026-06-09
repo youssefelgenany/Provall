@@ -1,14 +1,266 @@
 using AutoMapper;
+using Proval.API.DTOs.Animals;
+using Proval.API.DTOs.Auth;
+using Proval.API.DTOs.Clients;
+using Proval.API.DTOs.Orders;
+using Proval.API.DTOs.Payments;
+using Proval.API.DTOs.Refunds;
+using Proval.API.DTOs.Treasury;
+using Proval.API.DTOs.ProductBatches;
+using Proval.API.DTOs.ProductCatalogs;
+using Proval.API.DTOs.ProductInventory;
+using Proval.API.DTOs.ProductTypes;
+using Proval.API.DTOs.Tags;
+using Proval.API.Models;
 
 namespace Proval.API.Mappings;
 
 /// <summary>
-/// Central AutoMapper profile. Add entity-to-DTO mappings here as features are built.
+/// Central AutoMapper profile. Register entity-to-DTO mappings here as features are built.
 /// </summary>
 public class MappingProfile : Profile
 {
     public MappingProfile()
     {
-        // Example: CreateMap<User, UserDto>().ReverseMap();
+        RegisterAuthMappings();
+        RegisterUserMappings();
+        RegisterProductTypeMappings();
+        RegisterTagMappings();
+        RegisterAnimalMappings();
+        RegisterProductCatalogMappings();
+        RegisterProductInventoryMappings();
+        RegisterProductBatchMappings();
+        RegisterClientMappings();
+        RegisterOrderMappings();
+        RegisterPaymentMappings();
+        RegisterRefundMappings();
+        RegisterTreasuryMappings();
+        RegisterDashboardMappings();
+    }
+
+    private void RegisterAuthMappings()
+    {
+        CreateMap<User, LoginResponseDto>()
+            .ForMember(dest => dest.Token, opt => opt.Ignore());
+
+        CreateMap<RegisterUserDto, User>()
+            .ForMember(dest => dest.UserId, opt => opt.Ignore())
+            .ForMember(dest => dest.Password, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.StockTransactions, opt => opt.Ignore())
+            .ForMember(dest => dest.Payments, opt => opt.Ignore())
+            .ForMember(dest => dest.Orders, opt => opt.Ignore())
+            .ForMember(dest => dest.Refunds, opt => opt.Ignore())
+            .ForMember(dest => dest.SafePinHash, opt => opt.Ignore())
+            .ForMember(dest => dest.TreasuryTransactions, opt => opt.Ignore());
+    }
+
+    private void RegisterUserMappings()
+    {
+        // CreateMap<...>();
+    }
+
+    private void RegisterProductTypeMappings()
+    {
+        CreateMap<ProductType, ProductTypeDto>();
+
+        CreateMap<CreateProductTypeDto, ProductType>()
+            .ForMember(dest => dest.ProductTypeId, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductCatalogs, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductInventoryItems, opt => opt.Ignore());
+
+        CreateMap<UpdateProductTypeDto, ProductType>()
+            .ForMember(dest => dest.ProductTypeId, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductCatalogs, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductInventoryItems, opt => opt.Ignore());
+    }
+
+    private void RegisterTagMappings()
+    {
+        CreateMap<Tag, TagDto>();
+
+        CreateMap<CreateTagDto, Tag>()
+            .ForMember(dest => dest.TagId, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductTags, opt => opt.Ignore());
+
+        CreateMap<UpdateTagDto, Tag>()
+            .ForMember(dest => dest.TagId, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductTags, opt => opt.Ignore());
+    }
+
+    private void RegisterAnimalMappings()
+    {
+        CreateMap<Animal, AnimalDto>();
+
+        CreateMap<CreateAnimalDto, Animal>()
+            .ForMember(dest => dest.AnimalId, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductAnimals, opt => opt.Ignore());
+
+        CreateMap<UpdateAnimalDto, Animal>()
+            .ForMember(dest => dest.AnimalId, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductAnimals, opt => opt.Ignore());
+    }
+
+    private void RegisterProductCatalogMappings()
+    {
+        CreateMap<ProductCatalog, ProductCatalogDto>()
+            .ForMember(dest => dest.ProductTypeNameEn, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductTypeNameAr, opt => opt.Ignore())
+            .ForMember(dest => dest.Tags, opt => opt.Ignore())
+            .ForMember(dest => dest.Animals, opt => opt.Ignore())
+            .ForMember(dest => dest.Images, opt => opt.Ignore());
+
+        CreateMap<ProductImage, ProductImageDto>();
+
+        CreateMap<CreateProductCatalogDto, ProductCatalog>()
+            .ForMember(dest => dest.ProductCatalogId, opt => opt.Ignore())
+            .ForMember(dest => dest.IsPublished, opt => opt.Ignore())
+            .ForMember(dest => dest.IsArchived, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductType, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductTags, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductAnimals, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductImages, opt => opt.Ignore());
+
+        CreateMap<UpdateProductCatalogDto, ProductCatalog>()
+            .ForMember(dest => dest.ProductCatalogId, opt => opt.Ignore())
+            .ForMember(dest => dest.IsPublished, opt => opt.Ignore())
+            .ForMember(dest => dest.IsArchived, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductType, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductTags, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductAnimals, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductImages, opt => opt.Ignore());
+    }
+
+    private void RegisterProductInventoryMappings()
+    {
+        CreateMap<ProductInventory, ProductInventoryDto>()
+            .ForMember(dest => dest.ProductTypeNameEn, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductTypeNameAr, opt => opt.Ignore())
+            .ForMember(dest => dest.TotalStock, opt => opt.Ignore());
+
+        CreateMap<CreateProductInventoryDto, ProductInventory>()
+            .ForMember(dest => dest.ProductInventoryId, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductCode, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.IsArchived, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductType, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductBatches, opt => opt.Ignore())
+            .ForMember(dest => dest.OrderDetails, opt => opt.Ignore());
+
+        CreateMap<UpdateProductInventoryDto, ProductInventory>()
+            .ForMember(dest => dest.ProductInventoryId, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductCode, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.IsArchived, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductType, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductBatches, opt => opt.Ignore())
+            .ForMember(dest => dest.OrderDetails, opt => opt.Ignore());
+    }
+
+    private void RegisterProductBatchMappings()
+    {
+        CreateMap<ProductBatch, ProductBatchDto>();
+
+        CreateMap<CreateProductBatchDto, ProductBatch>()
+            .ForMember(dest => dest.ProductBatchId, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.IsArchived, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductInventory, opt => opt.Ignore())
+            .ForMember(dest => dest.StockTransactions, opt => opt.Ignore());
+
+        CreateMap<UpdateProductBatchDto, ProductBatch>()
+            .ForMember(dest => dest.ProductBatchId, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductInventoryId, opt => opt.Ignore())
+            .ForMember(dest => dest.Quantity, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.IsArchived, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductInventory, opt => opt.Ignore())
+            .ForMember(dest => dest.StockTransactions, opt => opt.Ignore());
+    }
+
+    private void RegisterClientMappings()
+    {
+        CreateMap<Client, ClientDto>();
+
+        CreateMap<CreateClientDto, Client>()
+            .ForMember(dest => dest.ClientId, opt => opt.Ignore())
+            .ForMember(dest => dest.YearlySales, opt => opt.Ignore())
+            .ForMember(dest => dest.YearlyRefunds, opt => opt.Ignore())
+            .ForMember(dest => dest.NetProfit, opt => opt.Ignore())
+            .ForMember(dest => dest.TotalPaid, opt => opt.Ignore())
+            .ForMember(dest => dest.CurrentDebt, opt => opt.Ignore())
+            .ForMember(dest => dest.CurrentBalance, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.Orders, opt => opt.Ignore())
+            .ForMember(dest => dest.Payments, opt => opt.Ignore());
+
+        CreateMap<UpdateClientDto, Client>()
+            .ForMember(dest => dest.ClientId, opt => opt.Ignore())
+            .ForMember(dest => dest.OpeningBalance, opt => opt.Ignore())
+            .ForMember(dest => dest.YearlySales, opt => opt.Ignore())
+            .ForMember(dest => dest.YearlyRefunds, opt => opt.Ignore())
+            .ForMember(dest => dest.NetProfit, opt => opt.Ignore())
+            .ForMember(dest => dest.TotalPaid, opt => opt.Ignore())
+            .ForMember(dest => dest.CurrentDebt, opt => opt.Ignore())
+            .ForMember(dest => dest.CurrentBalance, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.Orders, opt => opt.Ignore())
+            .ForMember(dest => dest.Payments, opt => opt.Ignore());
+    }
+
+    private void RegisterOrderMappings()
+    {
+        CreateMap<Models.Order, OrderDto>()
+            .ForMember(dest => dest.ClientName, opt => opt.Ignore())
+            .ForMember(dest => dest.Details, opt => opt.Ignore());
+
+        CreateMap<OrderDetail, OrderDetailDto>()
+            .ForMember(dest => dest.ProductNameAr, opt => opt.Ignore());
+
+        CreateMap<OrderItemDto, OrderDetail>()
+            .ForMember(dest => dest.OrderDetailId, opt => opt.Ignore())
+            .ForMember(dest => dest.OrderId, opt => opt.Ignore())
+            .ForMember(dest => dest.LineTotal, opt => opt.Ignore())
+            .ForMember(dest => dest.Order, opt => opt.Ignore())
+            .ForMember(dest => dest.ProductInventory, opt => opt.Ignore());
+    }
+
+    private void RegisterRefundMappings()
+    {
+        CreateMap<Refund, RefundDto>()
+            .ForMember(dest => dest.RefundMethod, opt => opt.MapFrom(src => src.RefundMethod.ToString()));
+    }
+
+    private void RegisterTreasuryMappings()
+    {
+        CreateMap<TreasuryTransaction, TreasuryTransactionDto>()
+            .ForMember(dest => dest.TransactionType, opt => opt.MapFrom(src => src.TransactionType.ToString()))
+            .ForMember(dest => dest.CategoryName, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedByUserName, opt => opt.Ignore());
+
+        CreateMap<TreasuryCategory, TreasuryCategoryDto>()
+            .ForMember(dest => dest.TransactionType, opt => opt.MapFrom(src => src.TransactionType.ToString()));
+    }
+
+    private void RegisterPaymentMappings()
+    {
+        CreateMap<Payment, PaymentDto>()
+            .ForMember(dest => dest.ClientName, opt => opt.Ignore());
+
+        CreateMap<CreatePaymentDto, Payment>()
+            .ForMember(dest => dest.PaymentId, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedByUserId, opt => opt.Ignore())
+            .ForMember(dest => dest.Client, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedByUser, opt => opt.Ignore());
+    }
+
+    private void RegisterDashboardMappings()
+    {
+        // Dashboard DTOs are built manually in DashboardService.
     }
 }

@@ -25,16 +25,6 @@ public class ClientConfiguration : IEntityTypeConfiguration<Client>
         builder.Property(c => c.CurrentBalance).HasPrecision(18, 2);
         builder.Property(c => c.CreatedAt).IsRequired();
 
-        builder.HasMany(c => c.Orders)
-            .WithOne(o => o.Client)
-            .HasForeignKey(o => o.ClientId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasMany(c => c.Bills)
-            .WithOne(b => b.Client)
-            .HasForeignKey(b => b.ClientId)
-            .OnDelete(DeleteBehavior.Restrict);
-
         builder.HasData(SeedData.ClientsSeed.Data);
     }
 }

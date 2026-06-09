@@ -15,5 +15,6 @@ public class Client
     public DateTime CreatedAt { get; set; }
 
     public ICollection<Order> Orders { get; set; } = [];
-    public ICollection<Bill> Bills { get; set; } = [];
+    public ICollection<Payment> Payments { get; set; } = [];
+    public ICollection<Refund> Refunds { get; set; } = [];
 }

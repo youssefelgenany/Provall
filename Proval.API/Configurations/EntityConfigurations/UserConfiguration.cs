@@ -21,13 +21,14 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Email).HasMaxLength(256).IsRequired();
         builder.Property(u => u.Password).HasMaxLength(512).IsRequired();
         builder.Property(u => u.Role).HasMaxLength(50).IsRequired();
+        builder.Property(u => u.SafePinHash).HasMaxLength(512);
         builder.Property(u => u.CreatedAt).IsRequired();
 
         builder.HasIndex(u => u.Email).IsUnique();
 
         builder.HasMany(u => u.StockTransactions)
-            .WithOne(st => st.CreatedByUser)
-            .HasForeignKey(st => st.CreatedByUserId)
+            .WithOne(st => st.User)
+            .HasForeignKey(st => st.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasData(SeedData.UsersSeed.Data);

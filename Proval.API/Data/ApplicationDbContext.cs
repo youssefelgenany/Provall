@@ -19,12 +19,18 @@ public class ApplicationDbContext : DbContext
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<Animal> Animals => Set<Animal>();
     public DbSet<ProductCatalog> ProductCatalogs => Set<ProductCatalog>();
+    public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<ProductTag> ProductTags => Set<ProductTag>();
     public DbSet<ProductAnimal> ProductAnimals => Set<ProductAnimal>();
     public DbSet<ProductInventory> ProductInventory => Set<ProductInventory>();
+    public DbSet<ProductBatch> ProductBatches => Set<ProductBatch>();
     public DbSet<Models.Order> Orders => Set<Models.Order>();
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
-    public DbSet<Bill> Bills => Set<Bill>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<Refund> Refunds => Set<Refund>();
+    public DbSet<RefundDetail> RefundDetails => Set<RefundDetail>();
+    public DbSet<TreasuryCategory> TreasuryCategories => Set<TreasuryCategory>();
+    public DbSet<TreasuryTransaction> TreasuryTransactions => Set<TreasuryTransaction>();
     public DbSet<StockTransaction> StockTransactions => Set<StockTransaction>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -15,25 +15,24 @@ public class ProductInventoryConfiguration : IEntityTypeConfiguration<ProductInv
 
         builder.Property(pi => pi.ProductInventoryId).ValueGeneratedOnAdd();
         builder.Property(pi => pi.ProductCode).HasMaxLength(50).IsRequired();
+        builder.Property(pi => pi.ProductNameAr).HasMaxLength(200).IsRequired();
+        builder.Property(pi => pi.ProductNameEn).HasMaxLength(200);
+        builder.Property(pi => pi.ProductionCompanyAr).HasMaxLength(200).IsRequired();
+        builder.Property(pi => pi.ProductionCompanyEn).HasMaxLength(200);
         builder.Property(pi => pi.Unit).HasMaxLength(50).IsRequired();
-        builder.Property(pi => pi.StockQuantity).HasPrecision(18, 2);
-        builder.Property(pi => pi.ProductionMonth).HasColumnType("date");
-        builder.Property(pi => pi.ExpiryMonth).HasColumnType("date");
-        builder.Property(pi => pi.PurchasePrice).HasPrecision(18, 2);
-        builder.Property(pi => pi.SellingPrice).HasPrecision(18, 2);
         builder.Property(pi => pi.CreatedAt).IsRequired();
         builder.Property(pi => pi.IsArchived).HasDefaultValue(false);
 
         builder.HasIndex(pi => pi.ProductCode).IsUnique();
 
+        builder.HasOne(pi => pi.ProductType)
+            .WithMany(pt => pt.ProductInventoryItems)
+            .HasForeignKey(pi => pi.ProductTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasMany(pi => pi.OrderDetails)
             .WithOne(od => od.ProductInventory)
             .HasForeignKey(od => od.ProductInventoryId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasMany(pi => pi.StockTransactions)
-            .WithOne(st => st.ProductInventory)
-            .HasForeignKey(st => st.ProductInventoryId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasData(SeedData.ProductInventorySeed.Data);

@@ -14,20 +14,30 @@ public class OrderConfiguration : IEntityTypeConfiguration<Models.Order>
         builder.HasKey(o => o.OrderId);
 
         builder.Property(o => o.OrderId).ValueGeneratedOnAdd();
-        builder.Property(o => o.OrderDate).IsRequired();
-        builder.Property(o => o.PaymentMethod).HasMaxLength(50);
+        builder.Property(o => o.OrderNumber).HasMaxLength(20).IsRequired();
         builder.Property(o => o.TotalAmount).HasPrecision(18, 2);
+        builder.Property(o => o.AmountPaidAtPurchase).HasPrecision(18, 2);
         builder.Property(o => o.Notes).HasMaxLength(1000);
+        builder.Property(o => o.CreatedAt).IsRequired();
+
+        builder.HasIndex(o => o.OrderNumber).IsUnique();
+        builder.HasIndex(o => o.ClientId);
+        builder.HasIndex(o => o.CreatedByUserId);
+
+        builder.HasOne(o => o.Client)
+            .WithMany(c => c.Orders)
+            .HasForeignKey(o => o.ClientId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(o => o.CreatedByUser)
+            .WithMany(u => u.Orders)
+            .HasForeignKey(o => o.CreatedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasMany(o => o.OrderDetails)
             .WithOne(od => od.Order)
             .HasForeignKey(od => od.OrderId)
             .OnDelete(DeleteBehavior.Cascade);
-
-        builder.HasOne(o => o.Bill)
-            .WithOne(b => b.Order)
-            .HasForeignKey<Bill>(b => b.OrderId)
-            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasData(SeedData.OrdersSeed.Data);
     }

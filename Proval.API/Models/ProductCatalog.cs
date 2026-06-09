@@ -17,5 +17,5 @@ public class ProductCatalog
     public ProductType ProductType { get; set; } = null!;
     public ICollection<ProductTag> ProductTags { get; set; } = [];
     public ICollection<ProductAnimal> ProductAnimals { get; set; } = [];
-    public ICollection<ProductInventory> ProductInventoryItems { get; set; } = [];
+    public ICollection<ProductImage> ProductImages { get; set; } = [];
 }

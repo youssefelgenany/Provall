@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.OpenApi;
 using Proval.API.Constants;
 
 namespace Proval.API.Configurations;
@@ -12,11 +14,26 @@ public static class SwaggerConfig
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(options =>
         {
-            options.SwaggerDoc(AppConstants.ApiVersion, new()
+            options.SwaggerDoc(AppConstants.ApiVersion, new OpenApiInfo
             {
                 Title = AppConstants.ApiTitle,
                 Version = AppConstants.ApiVersion,
                 Description = "Proval REST API — Clean Architecture foundation."
+            });
+
+            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+            {
+                Name = "Authorization",
+                Description = "JWT Authorization header using the Bearer scheme. Enter: Bearer {token}",
+                In = ParameterLocation.Header,
+                Type = SecuritySchemeType.Http,
+                Scheme = "Bearer",
+                BearerFormat = "JWT"
+            });
+
+            options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("Bearer", document)] = []
             });
         });
 
@@ -25,8 +42,6 @@ public static class SwaggerConfig
 
     public static WebApplication UseSwaggerConfiguration(this WebApplication app)
     {
-        // Swagger is enabled in all environments so the API is discoverable during development
-        // and can be gated behind authentication in production deployments if required.
         app.UseSwagger();
         app.UseSwaggerUI(options =>
         {

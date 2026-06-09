@@ -11,4 +11,5 @@ public class OrderDetail
 
     public Order Order { get; set; } = null!;
     public ProductInventory ProductInventory { get; set; } = null!;
+    public ICollection<RefundDetail> RefundDetails { get; set; } = [];
 }

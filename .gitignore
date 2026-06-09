@@ -30,6 +30,8 @@ obj/
 
 appsettings.Development.json
 
+Proval.API/uploads/
+
 *.user
 *.suo
 

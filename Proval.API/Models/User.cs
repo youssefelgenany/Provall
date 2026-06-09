@@ -10,7 +10,12 @@ public class User
     public string Email { get; set; } = null!;
     public string Password { get; set; } = null!;
     public string Role { get; set; } = null!;
+    public string? SafePinHash { get; set; }
     public DateTime CreatedAt { get; set; }
 
     public ICollection<StockTransaction> StockTransactions { get; set; } = [];
+    public ICollection<Payment> Payments { get; set; } = [];
+    public ICollection<Order> Orders { get; set; } = [];
+    public ICollection<Refund> Refunds { get; set; } = [];
+    public ICollection<TreasuryTransaction> TreasuryTransactions { get; set; } = [];
 }
