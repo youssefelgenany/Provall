@@ -9,4 +9,9 @@ public class RefundDto
     public string RefundMethod { get; set; } = string.Empty;
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; }
+    public int CreatedByUserId { get; set; }
+    public string CreatedByUserName { get; set; } = string.Empty;
+    public decimal ClientCurrentDebt { get; set; }
+    public decimal ClientCurrentCredit { get; set; }
+    public List<RefundDetailDto> Details { get; set; } = [];
 }

@@ -1,0 +1,18 @@
+<button
+  mat-button
+  type="button"
+  class="language-switcher"
+  [matMenuTriggerFor]="languageMenu"
+  [attr.aria-label]="'LANGUAGE.SWITCH' | translate">
+  <mat-icon fontSet="material-symbols-outlined" class="language-switcher__icon">language</mat-icon>
+  <span class="language-switcher__code">{{ currentLanguage() | uppercase }}</span>
+</button>
+
+<mat-menu #languageMenu="matMenu">
+  <button mat-menu-item type="button" (click)="selectLanguage('en')">
+    {{ 'LANGUAGE.EN' | translate }}
+  </button>
+  <button mat-menu-item type="button" (click)="selectLanguage('ar')">
+    {{ 'LANGUAGE.AR' | translate }}
+  </button>
+</mat-menu>

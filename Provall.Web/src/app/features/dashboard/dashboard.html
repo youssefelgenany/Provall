@@ -1,0 +1,251 @@
+<div class="dashboard-page page-content">
+  <header class="dashboard-page__header">
+    <h1 class="dashboard-page__title">{{ 'DASHBOARD.TITLE' | translate }}</h1>
+  </header>
+
+  <section class="dashboard-page__section" aria-labelledby="summary-heading">
+    <h2 id="summary-heading" class="visually-hidden">{{ 'DASHBOARD.TITLE' | translate }}</h2>
+
+    @if (loadingSummary()) {
+      <div class="dashboard-page__cards">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="summary-card provall-surface summary-card--skeleton">
+            <div class="skeleton skeleton--icon"></div>
+            <div class="skeleton skeleton--label"></div>
+            <div class="skeleton skeleton--value"></div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="dashboard-page__cards">
+        @for (card of summaryCards(); track card.key) {
+          <article class="summary-card provall-surface">
+            <div class="summary-card__icon-wrap">
+              <mat-icon class="summary-card__icon" fontSet="material-symbols-outlined">{{ card.icon }}</mat-icon>
+            </div>
+            <p class="summary-card__label">{{ card.labelKey | translate }}</p>
+            <p class="summary-card__value">{{ card.value }}</p>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  @if (isAdmin()) {
+    <section class="dashboard-page__section" aria-labelledby="admin-summary-heading">
+      <h2 id="admin-summary-heading" class="dashboard-page__section-title">
+        {{ 'DASHBOARD.ADMIN_SUMMARY.TITLE' | translate }}
+      </h2>
+
+      @if (loadingAdminSummary()) {
+        <div class="dashboard-page__cards dashboard-page__cards--admin">
+          @for (i of [1, 2, 3]; track i) {
+            <div class="summary-card provall-surface summary-card--skeleton">
+              <div class="skeleton skeleton--icon"></div>
+              <div class="skeleton skeleton--label"></div>
+              <div class="skeleton skeleton--value"></div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="dashboard-page__cards dashboard-page__cards--admin">
+          @for (card of adminCards(); track card.key) {
+            <article class="summary-card provall-surface">
+              <div class="summary-card__icon-wrap">
+                <mat-icon class="summary-card__icon" fontSet="material-symbols-outlined">{{ card.icon }}</mat-icon>
+              </div>
+              <p class="summary-card__label">{{ card.labelKey | translate }}</p>
+              <p class="summary-card__value">{{ card.value }}</p>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  <div class="dashboard-page__body">
+    <div class="dashboard-page__main">
+      <section class="panel-card provall-surface provall-surface--static">
+        <header class="panel-card__header">
+          <h2 class="panel-card__title">{{ 'DASHBOARD.RECENT_ORDERS.TITLE' | translate }}</h2>
+        </header>
+
+        @if (loadingRecentOrders()) {
+          <mat-progress-bar mode="indeterminate" />
+          <div class="panel-card__content">
+            @for (i of [1, 2, 3, 4]; track i) {
+              <div class="skeleton skeleton--row"></div>
+            }
+          </div>
+        } @else if (recentOrders().length === 0) {
+          <div class="empty-state">
+            <mat-icon fontSet="material-symbols-outlined">receipt_long</mat-icon>
+            <p>{{ 'DASHBOARD.RECENT_ORDERS.EMPTY' | translate }}</p>
+          </div>
+        } @else {
+          <div class="table-wrap">
+            <table mat-table [dataSource]="recentOrders()" class="data-table">
+              <ng-container matColumnDef="orderNumber">
+                <th mat-header-cell *matHeaderCellDef>{{ 'DASHBOARD.RECENT_ORDERS.ORDER_NUMBER' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ row.orderNumber }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="clientName">
+                <th mat-header-cell *matHeaderCellDef>{{ 'DASHBOARD.RECENT_ORDERS.CLIENT' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ row.clientName }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="createdAt">
+                <th mat-header-cell *matHeaderCellDef>{{ 'DASHBOARD.RECENT_ORDERS.DATE' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ row.createdAt | date: 'mediumDate' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="totalAmount">
+                <th mat-header-cell *matHeaderCellDef>{{ 'DASHBOARD.RECENT_ORDERS.AMOUNT' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ row.totalAmount | number: '1.2-2' }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="orderColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: orderColumns"></tr>
+            </table>
+          </div>
+        }
+      </section>
+
+      <section class="panel-card provall-surface provall-surface--static">
+        <header class="panel-card__header">
+          <h2 class="panel-card__title">{{ 'DASHBOARD.RECENT_TRANSACTIONS.TITLE' | translate }}</h2>
+        </header>
+
+        @if (loadingTransactions()) {
+          <mat-progress-bar mode="indeterminate" />
+          <div class="panel-card__content">
+            @for (i of [1, 2, 3, 4]; track i) {
+              <div class="skeleton skeleton--row"></div>
+            }
+          </div>
+        } @else if (recentTransactions().length === 0) {
+          <div class="empty-state">
+            <mat-icon fontSet="material-symbols-outlined">sync_alt</mat-icon>
+            <p>{{ 'DASHBOARD.RECENT_TRANSACTIONS.EMPTY' | translate }}</p>
+          </div>
+        } @else {
+          <div class="table-wrap">
+            <table mat-table [dataSource]="recentTransactions()" class="data-table">
+              <ng-container matColumnDef="productName">
+                <th mat-header-cell *matHeaderCellDef>{{ 'DASHBOARD.RECENT_TRANSACTIONS.PRODUCT' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ transactionProductName(row) }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="transactionType">
+                <th mat-header-cell *matHeaderCellDef>{{ 'DASHBOARD.RECENT_TRANSACTIONS.TYPE' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ transactionTypeKey(row.transactionType) | translate }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="quantity">
+                <th mat-header-cell *matHeaderCellDef>{{ 'DASHBOARD.RECENT_TRANSACTIONS.QUANTITY' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ row.quantity | number: '1.0-2' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="createdAt">
+                <th mat-header-cell *matHeaderCellDef>{{ 'DASHBOARD.RECENT_TRANSACTIONS.DATE' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ row.createdAt | date: 'mediumDate' }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="transactionColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: transactionColumns"></tr>
+            </table>
+          </div>
+        }
+      </section>
+    </div>
+
+    <aside class="dashboard-page__alerts">
+      <section class="panel-card provall-surface provall-surface--static">
+        <header class="panel-card__header">
+          <h2 class="panel-card__title">{{ 'DASHBOARD.EXPIRING.TITLE' | translate }}</h2>
+        </header>
+
+        @if (loadingExpiring()) {
+          <mat-progress-bar mode="indeterminate" />
+          <div class="panel-card__content">
+            @for (i of [1, 2, 3]; track i) {
+              <div class="skeleton skeleton--row"></div>
+            }
+          </div>
+        } @else if (expiringProducts().length === 0) {
+          <div class="empty-state empty-state--compact">
+            <mat-icon fontSet="material-symbols-outlined">event_busy</mat-icon>
+            <p>{{ 'DASHBOARD.EXPIRING.EMPTY' | translate }}</p>
+          </div>
+        } @else {
+          <div class="alert-list">
+            @for (item of expiringProducts(); track item.productInventoryId + item.batchNumber) {
+              <div class="alert-item alert-item--warning">
+                <div class="alert-item__main">
+                  <span class="alert-item__title">{{ productName(item) }}</span>
+                  <span class="alert-item__meta">{{ 'DASHBOARD.EXPIRING.BATCH' | translate }}: {{ item.batchNumber }}</span>
+                </div>
+                <div class="alert-item__details">
+                  <span>{{ item.quantity | number: '1.0-2' }}</span>
+                  <span>{{ formatExpiry(item.expiryMonthNumber, item.expiryYear) }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="panel-card provall-surface provall-surface--static">
+        <header class="panel-card__header">
+          <h2 class="panel-card__title">{{ 'DASHBOARD.LOW_STOCK.TITLE' | translate }}</h2>
+        </header>
+
+        @if (loadingLowStock()) {
+          <mat-progress-bar mode="indeterminate" />
+          <div class="panel-card__content">
+            @for (i of [1, 2, 3]; track i) {
+              <div class="skeleton skeleton--row"></div>
+            }
+          </div>
+        } @else if (lowStockProducts().length === 0) {
+          <div class="empty-state empty-state--compact">
+            <mat-icon fontSet="material-symbols-outlined">trending_down</mat-icon>
+            <p>{{ 'DASHBOARD.LOW_STOCK.EMPTY' | translate }}</p>
+          </div>
+        } @else {
+          <div class="alert-list">
+            @for (item of lowStockProducts(); track item.productInventoryId) {
+              <div class="alert-item">
+                <div class="alert-item__main">
+                  <span class="alert-item__title">{{ productName(item) }}</span>
+                  <span class="alert-item__meta">{{ item.productCode }}</span>
+                </div>
+                <span class="alert-item__badge">{{ item.totalStock | number: '1.0-2' }}</span>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      @if (!loadingOutOfStock() && outOfStockProducts().length > 0) {
+        <section class="panel-card provall-surface provall-surface--static">
+          <header class="panel-card__header">
+            <h2 class="panel-card__title">{{ 'DASHBOARD.OUT_OF_STOCK.TITLE' | translate }}</h2>
+          </header>
+
+          <div class="alert-list">
+            @for (item of outOfStockProducts(); track item.productInventoryId) {
+              <div class="alert-item">
+                <div class="alert-item__main">
+                  <span class="alert-item__title">{{ productName(item) }}</span>
+                  <span class="alert-item__meta">{{ item.productCode }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </aside>
+  </div>
+</div>

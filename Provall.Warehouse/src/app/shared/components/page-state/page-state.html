@@ -1,0 +1,20 @@
+<div class="page-state" [class]="'page-state--' + kind()">
+  @switch (kind()) {
+    @case ('loading') {
+      <div class="page-state__spinner" aria-hidden="true"></div>
+      <p>Loading…</p>
+    }
+    @case ('empty') {
+      <p>{{ message() }}</p>
+    }
+    @case ('offline') {
+      <p>You appear to be offline.</p>
+      <p class="page-state__hint">{{ message() }}</p>
+      <button class="page-state__retry" type="button" (click)="onRetry()">{{ retryLabel() }}</button>
+    }
+    @case ('error') {
+      <p>{{ message() }}</p>
+      <button class="page-state__retry" type="button" (click)="onRetry()">{{ retryLabel() }}</button>
+    }
+  }
+</div>

@@ -1,0 +1,32 @@
+.language-switcher {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.375rem !important;
+  min-width: auto !important;
+  height: 32px !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--provall-border) !important;
+  border-radius: var(--provall-radius-pill) !important;
+  color: var(--provall-text-secondary) !important;
+  background: var(--provall-background) !important;
+  line-height: 1 !important;
+
+  &:hover {
+    background-color: var(--provall-surface-tint) !important;
+  }
+}
+
+.language-switcher__icon {
+  --provall-icon-size: 14px;
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--provall-text-muted);
+}
+
+.language-switcher__code {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}

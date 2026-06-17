@@ -1,0 +1,25 @@
+<div class="report-print-page" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'">
+  @if (loading()) {
+    <div class="report-print-page__loading">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+    </div>
+  } @else if (loadError() || !summary()) {
+    <div class="report-print-page__error">
+      {{ lang() === 'ar' ? 'تعذر تحميل تقرير الخزينة.' : 'Unable to load treasury report.' }}
+    </div>
+  } @else {
+    <app-treasury-statement-printable
+      [summary]="summary()!"
+      [transactions]="transactions()"
+      [exportedAt]="exportedAt()"
+      [language]="language()"
+    />
+
+    <div class="report-print-page__actions no-print">
+      <button type="button" mat-flat-button color="primary" (click)="print()">
+        <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+        {{ lang() === 'ar' ? 'طباعة' : 'Print' }}
+      </button>
+    </div>
+  }
+</div>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Provall</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0" rel="stylesheet">
+</head>
+<body>
+  <script>
+    window.__treasuryRuntime = { logs: [], errors: [] };
+    ['log', 'warn', 'error'].forEach(function (level) {
+      var original = console[level];
+      console[level] = function () {
+        var entry = {
+          level: level,
+          time: new Date().toISOString(),
+          args: Array.prototype.slice.call(arguments).map(function (arg) {
+            if (arg instanceof Error) {
+              return { message: arg.message, stack: arg.stack };
+            }
+            try {
+              return JSON.parse(JSON.stringify(arg));
+            } catch (e) {
+              return String(arg);
+            }
+          })
+        };
+        window.__treasuryRuntime.logs.push(entry);
+        try {
+          sessionStorage.setItem('treasuryRuntimeLogs', JSON.stringify(window.__treasuryRuntime.logs));
+        } catch (e) {}
+        original.apply(console, arguments);
+      };
+    });
+    window.addEventListener('error', function (event) {
+      window.__treasuryRuntime.errors.push({
+        type: 'error',
+        message: event.message,
+        filename: event.filename,
+        lineno: event.lineno,
+        colno: event.colno,
+        stack: event.error && event.error.stack
+      });
+      try {
+        sessionStorage.setItem('treasuryRuntimeErrors', JSON.stringify(window.__treasuryRuntime.errors));
+      } catch (e) {}
+    });
+    window.addEventListener('unhandledrejection', function (event) {
+      window.__treasuryRuntime.errors.push({
+        type: 'unhandledrejection',
+        reason: event.reason && (event.reason.stack || event.reason.message || String(event.reason))
+      });
+      try {
+        sessionStorage.setItem('treasuryRuntimeErrors', JSON.stringify(window.__treasuryRuntime.errors));
+      } catch (e) {}
+    });
+  </script>
+  <app-root></app-root>
+</body>
+</html>

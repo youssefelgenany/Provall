@@ -1,0 +1,226 @@
+@use '@angular/material' as mat;
+@use 'app/shared/styles/form-dialog';
+@use 'app/shared/styles/provall-form-controls';
+
+:root {
+  --provall-primary: #0f1644;
+  --provall-primary-light: #1b2569;
+  --provall-background: #f8fafc;
+  --provall-surface: #ffffff;
+  --provall-surface-secondary: #ffffff;
+  --provall-surface-tint: #f8fafc;
+  --provall-card: #ffffff;
+  --provall-border: #e5e7eb;
+  --provall-text: #111827;
+  --provall-text-secondary: #6b7280;
+  --provall-text-muted: #6b7280;
+  --provall-success: #16a34a;
+  --provall-warning: #f59e0b;
+  --provall-danger: #dc2626;
+  --provall-radius-lg: 20px;
+  --provall-radius-md: 14px;
+  --provall-radius-pill: 9999px;
+  --provall-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --provall-shadow-card-hover: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --provall-icon-size: 18px;
+  --provall-icon-size-sm: 16px;
+  --provall-icon-weight: 300;
+  --provall-header-height: 56px;
+  --provall-sidebar-expanded: 260px;
+  --provall-sidebar-collapsed: 72px;
+  --provall-nav-height: 40px;
+  --provall-font-nav: 0.875rem;
+  --provall-font-label: 0.75rem;
+  --provall-font-title: 1.75rem;
+  --provall-font-card-title: 0.875rem;
+}
+
+html {
+  @include mat.theme((
+    color: (
+      primary: mat.$violet-palette,
+      tertiary: mat.$violet-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+
+  --mat-sys-primary: #0f1644;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-surface: #ffffff;
+  --mat-sys-background: #f8fafc;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  color-scheme: light;
+  background-color: var(--provall-background);
+  color: var(--provall-text);
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+// Global elevated card surface
+.provall-surface {
+  background-color: var(--provall-surface);
+  border-radius: var(--provall-radius-lg);
+  box-shadow: var(--provall-shadow-card);
+  border: 1px solid var(--provall-border);
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: var(--provall-shadow-card-hover);
+  }
+}
+
+.provall-surface--static:hover {
+  box-shadow: var(--provall-shadow-card);
+}
+
+.login-snackbar {
+  --mat-snack-bar-button-color: var(--provall-primary);
+}
+
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-container-shape: 12px;
+}
+
+.mat-mdc-unelevated-button.mat-primary {
+  --mdc-filled-button-container-color: var(--provall-primary);
+  --mdc-filled-button-label-text-color: #ffffff;
+}
+
+.mat-mdc-unelevated-button.mat-primary:hover {
+  --mdc-filled-button-container-color: var(--provall-primary-light);
+}
+
+.mat-mdc-outlined-button:not(.mat-primary) {
+  --mdc-outlined-button-outline-color: #d1d5db;
+  --mdc-outlined-button-label-text-color: var(--provall-primary);
+  background-color: #ffffff;
+}
+
+// Global numeric input protections — no spinners, no wheel/arrow increments
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+mat-icon[fontSet='material-symbols-outlined'] {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: var(--provall-icon-size);
+  width: var(--provall-icon-size);
+  height: var(--provall-icon-size);
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' var(--provall-icon-weight),
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+.provall-icon-sm mat-icon[fontSet='material-symbols-outlined'],
+mat-icon.provall-icon-sm[fontSet='material-symbols-outlined'] {
+  --provall-icon-size: var(--provall-icon-size-sm);
+  font-size: var(--provall-icon-size-sm);
+  width: var(--provall-icon-size-sm);
+  height: var(--provall-icon-size-sm);
+}
+
+.app-shell__main,
+.page-content {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.mat-mdc-table .mat-mdc-header-cell,
+.mat-mdc-table .mdc-data-table__header-cell,
+.mat-mdc-table .mat-mdc-cell,
+.data-table th,
+.data-table td {
+  text-align: start;
+}
+
+.mat-mdc-table .mat-mdc-header-cell,
+.mat-mdc-table .mdc-data-table__header-cell,
+.data-table th {
+  background-color: var(--provall-background);
+  color: var(--provall-primary);
+  font-weight: 700;
+}
+
+.mat-mdc-table,
+.data-table {
+  background-color: #ffffff;
+  border: 1px solid var(--provall-border);
+  box-shadow: var(--provall-shadow-card);
+}
+
+.mat-mdc-toolbar {
+  flex-direction: row;
+}
+
+.app-shell__nav-item.active-nav-item {
+  background-color: var(--provall-background) !important;
+  color: var(--provall-primary) !important;
+  box-shadow: none !important;
+
+  mat-icon {
+    color: var(--provall-primary) !important;
+  }
+
+  .app-shell__nav-label {
+    color: var(--provall-primary);
+    font-weight: 600;
+  }
+}
+
+.status-badge--success,
+.badge-success,
+.status-success {
+  background-color: color-mix(in srgb, var(--provall-success) 14%, white);
+  color: var(--provall-success);
+}
+
+.status-badge--warning,
+.badge-warning,
+.status-warning {
+  background-color: color-mix(in srgb, var(--provall-warning) 16%, white);
+  color: #b45309;
+}
+
+.status-badge--danger,
+.badge-danger,
+.status-danger {
+  background-color: color-mix(in srgb, var(--provall-danger) 14%, white);
+  color: var(--provall-danger);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,5 +1,6 @@
 using AutoMapper;
 using Proval.API.Constants;
+using Proval.API.DTOs.Audit;
 using Proval.API.DTOs.Auth;
 using Proval.API.Helpers;
 using Proval.API.Models;
@@ -13,12 +14,18 @@ public class AuthService : IAuthService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IJwtService _jwtService;
     private readonly IMapper _mapper;
+    private readonly IAuditService _auditService;
 
-    public AuthService(IUnitOfWork unitOfWork, IJwtService jwtService, IMapper mapper)
+    public AuthService(
+        IUnitOfWork unitOfWork,
+        IJwtService jwtService,
+        IMapper mapper,
+        IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _jwtService = jwtService;
         _mapper = mapper;
+        _auditService = auditService;
     }
 
     public async Task<LoginResponseDto> RegisterAsync(
@@ -32,6 +39,19 @@ public class AuthService : IAuthService
         }
 
         var userRepository = _unitOfWork.Repository<User>();
+        var hasUsers = await userRepository.GetAllAsync(cancellationToken);
+        if (hasUsers.Count > 0)
+        {
+            throw new InvalidOperationException(
+                "Public registration is disabled. Contact an administrator to create an account.");
+        }
+
+        if (!string.Equals(request.Role, AppRoles.Admin, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "The first account must be created with the Admin role.");
+        }
+
         var existingUsers = await userRepository.FindAsync(
             u => u.Email == request.Email,
             cancellationToken);
@@ -42,7 +62,9 @@ public class AuthService : IAuthService
         }
 
         var user = _mapper.Map<User>(request);
+        user.Username = BuildUsernameFromEmail(request.Email);
         user.Password = PasswordHasher.Hash(request.Password);
+        user.IsActive = true;
         user.CreatedAt = DateTime.UtcNow;
 
         await userRepository.AddAsync(user, cancellationToken);
@@ -63,10 +85,37 @@ public class AuthService : IAuthService
         var user = users.FirstOrDefault()
             ?? throw new UnauthorizedAccessException("Invalid email or password.");
 
+        if (!user.IsActive)
+        {
+            throw new UnauthorizedAccessException(AuthMessages.AccountDisabled);
+        }
+
         if (!PasswordHasher.Verify(request.Password, user.Password))
         {
             throw new UnauthorizedAccessException("Invalid email or password.");
         }
+
+        user.LastLoginAt = DateTime.UtcNow;
+        userRepository.Update(user);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var auditUser = new AuditUserDto
+        {
+            UserId = user.UserId,
+            UserName = UserDisplayHelper.BuildDisplayName(user)
+        };
+
+        await AuditLoggingHelper.LogAndSaveAsync(
+            _auditService,
+            _unitOfWork,
+            auditUser,
+            AuditActionTypes.Login,
+            AuditEntityTypes.User,
+            user.UserId.ToString(),
+            $"User {auditUser.UserName} logged in",
+            null,
+            null,
+            cancellationToken);
 
         return BuildLoginResponse(user);
     }
@@ -76,5 +125,11 @@ public class AuthService : IAuthService
         var response = _mapper.Map<LoginResponseDto>(user);
         response.Token = _jwtService.GenerateToken(user);
         return response;
+    }
+
+    private static string BuildUsernameFromEmail(string email)
+    {
+        var atIndex = email.IndexOf('@');
+        return atIndex > 0 ? email[..atIndex] : email;
     }
 }

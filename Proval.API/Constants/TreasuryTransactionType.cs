@@ -2,6 +2,11 @@ namespace Proval.API.Constants;
 
 public enum TreasuryTransactionType
 {
-    Deposit,
-    Withdrawal
+    PaymentReceived,
+    RefundIssued,
+    ManualDeposit,
+    ManualWithdrawal,
+    OpeningBalance,
+    Adjustment,
+    SupplierPayment
 }

@@ -1,0 +1,214 @@
+<provall-form-dialog-shell
+  [title]="'ORDERS.VIEW.TITLE' | translate"
+  [subtitle]="order.orderNumber"
+  [closeAriaLabel]="'ORDERS.MODAL.CANCEL' | translate"
+  (closed)="close()"
+>
+  <div class="provall-dialog__body order-view">
+    <section class="order-view__section provall-surface provall-surface--static">
+      <h3 class="order-view__section-title">{{ 'ORDERS.MODAL.SECTIONS.CUSTOMER_INFORMATION' | translate }}</h3>
+      <dl class="order-view__grid">
+        <div class="order-view__item">
+          <dt>{{ 'ORDERS.INVOICE.CUSTOMER_NAME_EN' | translate }}</dt>
+          <dd>{{ order.clientNameEn || '—' }}</dd>
+        </div>
+        <div class="order-view__item">
+          <dt>{{ 'ORDERS.INVOICE.CUSTOMER_NAME_AR' | translate }}</dt>
+          <dd dir="rtl">{{ order.clientNameAr || '—' }}</dd>
+        </div>
+        <div class="order-view__item">
+          <dt>{{ 'ORDERS.INVOICE.PHONE' | translate }}</dt>
+          <dd>{{ order.clientPhone || '—' }}</dd>
+        </div>
+        <div class="order-view__item">
+          <dt>{{ 'ORDERS.INVOICE.ADDRESS' | translate }}</dt>
+          <dd>{{ order.clientAddress || '—' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="order-view__section provall-surface provall-surface--static">
+      <h3 class="order-view__section-title">{{ 'ORDERS.MODAL.SECTIONS.ORDER_INFORMATION' | translate }}</h3>
+      <dl class="order-view__grid">
+        <div class="order-view__item">
+          <dt>{{ 'ORDERS.MODAL.CREATED_AT' | translate }}</dt>
+          <dd>{{ formatDate(order.createdAt) }}</dd>
+        </div>
+        <div class="order-view__item">
+          <dt>{{ 'ORDERS.MODAL.CREATED_BY' | translate }}</dt>
+          <dd>{{ order.createdByUserName || '—' }}</dd>
+        </div>
+        <div class="order-view__item">
+          <dt>{{ 'ORDERS.TABLE.STATUS' | translate }}</dt>
+          <dd>
+            <span class="status-badge status-badge--{{ statusClass() }}">{{ statusKey() | translate }}</span>
+          </dd>
+        </div>
+        @if (order.notes?.trim()) {
+          <div class="order-view__item order-view__item--full">
+            <dt>{{ 'ORDERS.MODAL.NOTES' | translate }}</dt>
+            <dd>{{ order.notes }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <section class="order-view__section provall-surface provall-surface--static">
+      <h3 class="order-view__section-title">{{ 'ORDERS.MODAL.SECTIONS.PAYMENT' | translate }}</h3>
+      <dl class="order-view__grid">
+        <div class="order-view__item">
+          <dt>{{ 'ORDERS.PAYMENT.PAYMENT_STATUS' | translate }}</dt>
+          <dd>{{ paymentStatusLabel() | translate }}</dd>
+        </div>
+        <div class="order-view__item">
+          <dt>{{ 'ORDERS.PAYMENT.PAYMENT_METHOD' | translate }}</dt>
+          <dd>{{ paymentMethodLabel() | translate }}</dd>
+        </div>
+        <div class="order-view__item">
+          <dt>{{ 'ORDERS.PAYMENT.AMOUNT_PAID' | translate }}</dt>
+          <dd>{{ order.amountPaidAtPurchase | number:'1.2-2' }}</dd>
+        </div>
+        <div class="order-view__item">
+          <dt>{{ 'ORDERS.PAYMENT.REMAINING_BALANCE' | translate }}</dt>
+          <dd>{{ order.remainingBalance | number:'1.2-2' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="order-view__section provall-surface provall-surface--static">
+      <h3 class="order-view__section-title">{{ 'ORDERS.MODAL.SECTIONS.PRODUCTS' | translate }}</h3>
+      <div class="table-wrap">
+        <table class="data-table order-view__table">
+          <thead>
+            <tr>
+              <th>{{ 'ORDERS.MODAL.PRODUCT' | translate }}</th>
+              <th>{{ 'ORDERS.MODAL.QUANTITY' | translate }}</th>
+              <th>{{ 'ORDERS.MODAL.UNIT_PRICE' | translate }}</th>
+              <th>{{ 'ORDERS.MODAL.LINE_TOTAL' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of order.details; track line.orderDetailId) {
+              <tr>
+                <td>{{ productLabel(line) }}</td>
+                <td>{{ line.quantity | number:'1.0-2' }}</td>
+                <td>{{ line.unitPrice | number:'1.2-2' }}</td>
+                <td>{{ line.lineTotal | number:'1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="order-view__summary provall-surface provall-surface--static">
+      <h3 class="order-view__section-title">{{ 'ORDERS.MODAL.ORDER_SUMMARY' | translate }}</h3>
+      <div class="order-view__summary-row">
+        <span>{{ 'ORDERS.MODAL.SUBTOTAL' | translate }}</span>
+        <strong>{{ subtotal() | number:'1.2-2' }}</strong>
+      </div>
+      <div class="order-view__summary-row">
+        <span>{{ 'ORDERS.PAYMENT.AMOUNT_PAID' | translate }}</span>
+        <strong>{{ order.amountPaidAtPurchase | number:'1.2-2' }}</strong>
+      </div>
+      <div class="order-view__summary-row">
+        <span>{{ 'ORDERS.PAYMENT.REMAINING_BALANCE' | translate }}</span>
+        <strong>{{ order.remainingBalance | number:'1.2-2' }}</strong>
+      </div>
+      <div class="order-view__summary-row order-view__summary-row--total">
+        <span>{{ 'ORDERS.MODAL.GRAND_TOTAL' | translate }}</span>
+        <strong>{{ grandTotal() | number:'1.2-2' }}</strong>
+      </div>
+    </section>
+
+    <section class="order-view__section provall-surface provall-surface--static">
+      <h3 class="order-view__section-title">{{ 'ORDERS.REFUND.HISTORY_TITLE' | translate }}</h3>
+      @if (loadingRefunds()) {
+        <div class="order-view__refunds-loading">
+          <mat-progress-spinner diameter="28" mode="indeterminate" />
+        </div>
+      } @else if (refunds().length === 0) {
+        <p class="order-view__empty">{{ 'ORDERS.REFUND.NO_REFUNDS' | translate }}</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table order-view__table">
+            <thead>
+              <tr>
+                <th>{{ 'ORDERS.REFUND.HISTORY_DATE' | translate }}</th>
+                <th>{{ 'ORDERS.REFUND.TYPE' | translate }}</th>
+                <th>{{ 'ORDERS.REFUND.METHOD' | translate }}</th>
+                <th>{{ 'ORDERS.REFUND.HISTORY_PRODUCTS' | translate }}</th>
+                <th>{{ 'ORDERS.REFUND.HISTORY_AMOUNT' | translate }}</th>
+                <th>{{ 'ORDERS.REFUND.REASON' | translate }}</th>
+                <th>{{ 'ORDERS.REFUND.HISTORY_USER' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (refund of refunds(); track refund.refundId) {
+                <tr>
+                  <td>{{ formatDate(refund.createdAt) }}</td>
+                  <td>{{ refundTypeKey(refund) | translate }}</td>
+                  <td>{{ refundMethodLabel(refund) | translate }}</td>
+                  <td>{{ refundProductsSummary(refund) }}</td>
+                  <td>{{ refund.refundAmount | number:'1.2-2' }}</td>
+                  <td>{{ refund.notes || '—' }}</td>
+                  <td>{{ refund.createdByUserName || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+
+  <footer class="provall-dialog__footer">
+    <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="close()">
+      {{ 'ORDERS.MODAL.CANCEL' | translate }}
+    </button>
+    @if (canRefund()) {
+      <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="openRefund()">
+        <mat-icon fontSet="material-symbols-outlined">undo</mat-icon>
+        {{ 'ORDERS.ACTIONS.REFUND' | translate }}
+      </button>
+    }
+    <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="printEnglish()">
+      <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+      {{ 'ORDERS.INVOICE.PRINT_EN' | translate }}
+    </button>
+    <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="printArabic()">
+      <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+      {{ 'ORDERS.INVOICE.PRINT_AR' | translate }}
+    </button>
+    <div class="order-view__export-group">
+      <button
+        type="button"
+        class="provall-dialog__btn provall-dialog__btn--primary order-view__export-main"
+        [disabled]="exporting()"
+        (click)="exportOrderPdf('EN')"
+      >
+        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+        {{ exporting() ? ('ORDERS.ACTIONS.EXPORTING' | translate) : ('ORDERS.ACTIONS.EXPORT_REPORT' | translate) }}
+      </button>
+      <button
+        type="button"
+        class="provall-dialog__btn provall-dialog__btn--primary order-view__export-toggle"
+        [disabled]="exporting()"
+        [matMenuTriggerFor]="orderExportMenu"
+        [attr.aria-label]="'ORDERS.ACTIONS.EXPORT_REPORT' | translate"
+      >
+        <mat-icon fontSet="material-symbols-outlined">arrow_drop_down</mat-icon>
+      </button>
+    </div>
+    <mat-menu #orderExportMenu="matMenu" xPosition="before">
+      <button mat-menu-item type="button" (click)="exportOrderPdf('EN')">
+        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+        <span>{{ 'ORDERS.ACTIONS.EXPORT_ENGLISH_REPORT' | translate }}</span>
+      </button>
+      <button mat-menu-item type="button" (click)="exportOrderPdf('AR')">
+        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+        <span>{{ 'ORDERS.ACTIONS.EXPORT_ARABIC_REPORT' | translate }}</span>
+      </button>
+    </mat-menu>
+  </footer>
+</provall-form-dialog-shell>

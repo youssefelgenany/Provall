@@ -1,0 +1,197 @@
+@if (pinVerified()) {
+  <div class="treasury-page page-content">
+    <header class="treasury-page__header">
+      <div class="treasury-page__header-text">
+        <h1 class="treasury-page__title">{{ 'TREASURY.TITLE' | translate }}</h1>
+        <p class="treasury-page__subtitle">{{ 'TREASURY.SUBTITLE' | translate }}</p>
+      </div>
+
+      <div class="treasury-page__header-actions">
+        <button
+          type="button"
+          mat-stroked-button
+          class="treasury-page__btn"
+          [disabled]="loading() || !summary()"
+          (click)="exportExcel()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">table_view</mat-icon>
+          {{ 'TREASURY.ACTIONS.EXPORT_EXCEL' | translate }}
+        </button>
+
+        <button
+          type="button"
+          mat-stroked-button
+          class="treasury-page__btn"
+          [disabled]="loading() || !summary()"
+          (click)="exportPdf()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          {{ 'TREASURY.ACTIONS.EXPORT_PDF' | translate }}
+        </button>
+
+        <button
+          type="button"
+          mat-flat-button
+          color="primary"
+          class="treasury-page__btn"
+          (click)="openDepositDialog()"
+          [disabled]="loading() || !summary()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">add_circle</mat-icon>
+          {{ 'TREASURY.ACTIONS.ADD_DEPOSIT' | translate }}
+        </button>
+
+        <button
+          type="button"
+          mat-flat-button
+          color="warn"
+          class="treasury-page__btn"
+          (click)="openWithdrawalDialog()"
+          [disabled]="loading() || !summary()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">remove_circle</mat-icon>
+          {{ 'TREASURY.ACTIONS.ADD_WITHDRAWAL' | translate }}
+        </button>
+      </div>
+    </header>
+
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" class="treasury-page__progress"></mat-progress-bar>
+    }
+
+    <section class="treasury-page__section">
+      @if (loading()) {
+        <div class="treasury-page__cards">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <div class="summary-card provall-surface summary-card--skeleton">
+              <div class="skeleton skeleton--icon"></div>
+              <div class="skeleton skeleton--label"></div>
+              <div class="skeleton skeleton--value"></div>
+            </div>
+          }
+        </div>
+      } @else if (loadError()) {
+        <div class="empty-state provall-surface">
+          <mat-icon fontSet="material-symbols-outlined">error</mat-icon>
+          <p>{{ 'TREASURY.ERRORS.LOAD_FAILED' | translate }}</p>
+        </div>
+      } @else {
+        <div class="treasury-page__cards">
+          @for (card of summaryCards(); track card.key) {
+            <article class="summary-card provall-surface">
+              <div class="summary-card__icon-wrap">
+                <mat-icon class="summary-card__icon" fontSet="material-symbols-outlined">{{ card.icon }}</mat-icon>
+              </div>
+              <p class="summary-card__label">{{ card.labelKey | translate }}</p>
+              <p class="summary-card__value">{{ card.value }}</p>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="treasury-page__filters provall-surface provall-surface--static">
+      <div class="treasury-filters">
+        <label class="treasury-filters__search">
+          <mat-icon fontSet="material-symbols-outlined">search</mat-icon>
+          <input
+            type="search"
+            [value]="searchQuery()"
+            [placeholder]="'TREASURY.FILTERS.SEARCH' | translate"
+            (input)="onSearchInput($any($event.target).value)"
+          />
+        </label>
+
+        <mat-form-field appearance="outline" class="treasury-filters__field treasury-filters__field--select">
+          <mat-label>{{ 'TREASURY.FILTERS.TRANSACTION_TYPE' | translate }}</mat-label>
+          <mat-select [value]="typeFilter()" (valueChange)="onTypeChange($event)">
+            <mat-option value="ALL">{{ 'TREASURY.FILTERS.ALL_TYPES' | translate }}</mat-option>
+            <mat-option value="PaymentReceived">{{ 'TREASURY.TYPES.PAYMENTRECEIVED' | translate }}</mat-option>
+            <mat-option value="RefundIssued">{{ 'TREASURY.TYPES.REFUNDISSUED' | translate }}</mat-option>
+            <mat-option value="ManualDeposit">{{ 'TREASURY.TYPES.MANUALDEPOSIT' | translate }}</mat-option>
+            <mat-option value="ManualWithdrawal">{{ 'TREASURY.TYPES.MANUALWITHDRAWAL' | translate }}</mat-option>
+            <mat-option value="OpeningBalance">{{ 'TREASURY.TYPES.OPENINGBALANCE' | translate }}</mat-option>
+            <mat-option value="Adjustment">{{ 'TREASURY.TYPES.ADJUSTMENT' | translate }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="treasury-filters__field">
+          <mat-label>{{ 'TREASURY.FILTERS.FROM_DATE' | translate }}</mat-label>
+          <input
+            matInput
+            [matDatepicker]="fromPicker"
+            [ngModel]="dateFrom()"
+            (ngModelChange)="onDateFromChange($event)"
+          />
+          <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
+          <mat-datepicker #fromPicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="treasury-filters__field">
+          <mat-label>{{ 'TREASURY.FILTERS.TO_DATE' | translate }}</mat-label>
+          <input
+            matInput
+            [matDatepicker]="toPicker"
+            [ngModel]="dateTo()"
+            (ngModelChange)="onDateToChange($event)"
+          />
+          <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>
+          <mat-datepicker #toPicker></mat-datepicker>
+        </mat-form-field>
+
+        <button type="button" mat-stroked-button class="treasury-filters__reset" (click)="resetFilters()">
+          {{ 'TREASURY.FILTERS.RESET_FILTERS' | translate }}
+        </button>
+      </div>
+    </section>
+
+    <section class="treasury-page__table-section provall-surface provall-surface--static">
+      @if (!loading() && !loadError()) {
+        <div class="treasury-table-wrap">
+          <table class="treasury-table">
+            <thead>
+              <tr>
+                <th>{{ 'TREASURY.TABLE.ID' | translate }}</th>
+                <th>{{ 'TREASURY.TABLE.DATE' | translate }}</th>
+                <th>{{ 'TREASURY.TABLE.TYPE' | translate }}</th>
+                <th>{{ 'TREASURY.TABLE.REFERENCE' | translate }}</th>
+                <th>{{ 'TREASURY.TABLE.DESCRIPTION' | translate }}</th>
+                <th>{{ 'TREASURY.TABLE.INCOMING' | translate }}</th>
+                <th>{{ 'TREASURY.TABLE.OUTGOING' | translate }}</th>
+                <th>{{ 'TREASURY.TABLE.BALANCE' | translate }}</th>
+                <th>{{ 'TREASURY.TABLE.RECORDED_BY' | translate }}</th>
+                <th>{{ 'TREASURY.TABLE.RECORDED_AT' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (transaction of filteredTransactions(); track transaction.treasuryTransactionId) {
+                <tr>
+                  <td>#{{ transaction.treasuryTransactionId }}</td>
+                  <td>{{ transaction.transactionDate | date: 'mediumDate' }}</td>
+                  <td><span class="treasury-type-badge">{{ typeLabel(transaction.transactionType) | translate }}</span></td>
+                  <td>{{ transaction.referenceNumber }}</td>
+                  <td>{{ transaction.description }}</td>
+                  <td class="treasury-table__money treasury-table__money--in">
+                    {{ transaction.incomingAmount ? formatMoney(transaction.incomingAmount) : '—' }}
+                  </td>
+                  <td class="treasury-table__money treasury-table__money--out">
+                    {{ transaction.outgoingAmount ? formatMoney(transaction.outgoingAmount) : '—' }}
+                  </td>
+                  <td class="treasury-table__money">{{ formatMoney(transaction.balanceAfterTransaction) }}</td>
+                  <td>{{ transaction.createdByUserName || '—' }}</td>
+                  <td>{{ transaction.createdAt | date: 'medium' }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="10" class="treasury-table__empty">{{ 'TREASURY.TABLE.EMPTY' | translate }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+} @else if (!pinStatusLoading()) {
+  <app-treasury-pin-page [hasPin]="hasPin()" (verified)="onPinVerified()" />
+}

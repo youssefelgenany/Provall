@@ -1,0 +1,397 @@
+<div class="inventory-page page-content">
+  <header class="inventory-page__header">
+    <div class="inventory-page__header-text">
+      <h1 class="inventory-page__title">{{ 'INVENTORY.TITLE' | translate }}</h1>
+      <p class="inventory-page__subtitle">{{ 'INVENTORY.SUBTITLE' | translate }}</p>
+    </div>
+
+    <div class="inventory-page__header-actions">
+      <div class="inventory-page__export-group">
+        <button
+          type="button"
+          mat-stroked-button
+          class="inventory-page__btn inventory-page__btn--secondary inventory-page__export-main"
+          [disabled]="exporting() || loading() || filteredRows().length === 0"
+          (click)="exportInventoryPdf('EN')"
+        >
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          {{ exporting() ? ('INVENTORY.ACTIONS.EXPORTING' | translate) : ('INVENTORY.ACTIONS.EXPORT' | translate) }}
+        </button>
+        <button
+          type="button"
+          mat-stroked-button
+          class="inventory-page__btn inventory-page__btn--secondary inventory-page__export-toggle"
+          [disabled]="exporting() || loading() || filteredRows().length === 0"
+          [matMenuTriggerFor]="inventoryExportMenu"
+          [attr.aria-label]="'INVENTORY.ACTIONS.EXPORT' | translate"
+        >
+          <mat-icon fontSet="material-symbols-outlined">arrow_drop_down</mat-icon>
+        </button>
+      </div>
+      <mat-menu #inventoryExportMenu="matMenu" xPosition="before">
+        <button mat-menu-item type="button" (click)="exportInventoryPdf('EN')">
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          <span>{{ 'INVENTORY.ACTIONS.EXPORT_ENGLISH_PDF' | translate }}</span>
+        </button>
+        <button mat-menu-item type="button" (click)="exportInventoryPdf('AR')">
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          <span>{{ 'INVENTORY.ACTIONS.EXPORT_ARABIC_PDF' | translate }}</span>
+        </button>
+      </mat-menu>
+
+      <button
+        type="button"
+        mat-flat-button
+        color="primary"
+        class="inventory-page__btn inventory-page__btn--primary"
+        (click)="addProduct()"
+      >
+        <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+        {{ 'INVENTORY.ACTIONS.ADD_PRODUCT' | translate }}
+      </button>
+    </div>
+  </header>
+
+  <section class="inventory-page__section" aria-labelledby="inventory-summary-heading">
+    <h2 id="inventory-summary-heading" class="visually-hidden">{{ 'INVENTORY.TITLE' | translate }}</h2>
+
+    @if (loading()) {
+      <div class="inventory-page__cards">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="summary-card provall-surface summary-card--skeleton">
+            <div class="skeleton skeleton--icon"></div>
+            <div class="skeleton skeleton--label"></div>
+            <div class="skeleton skeleton--value"></div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="inventory-page__cards">
+        @for (card of summaryCards(); track card.key) {
+          <article class="summary-card provall-surface">
+            <div class="summary-card__icon-wrap">
+              <mat-icon class="summary-card__icon" fontSet="material-symbols-outlined">{{ card.icon }}</mat-icon>
+            </div>
+            <p class="summary-card__label">{{ card.labelKey | translate }}</p>
+            <p class="summary-card__value">{{ card.value }}</p>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="inventory-page__filters provall-surface provall-surface--static" aria-label="Filters">
+    <div class="inventory-filters">
+      <label class="inventory-filters__search">
+        <mat-icon class="inventory-filters__search-icon" fontSet="material-symbols-outlined">search</mat-icon>
+        <input
+          type="search"
+          class="inventory-filters__search-input"
+          [value]="searchQuery()"
+          [placeholder]="'INVENTORY.FILTERS.SEARCH_PLACEHOLDER' | translate"
+          (input)="onSearchInput($any($event.target).value)"
+        />
+      </label>
+
+      <mat-select
+        class="inventory-filters__select provall-mat-select"
+        panelClass="provall-mat-select-panel"
+        [placeholder]="'INVENTORY.FILTERS.PRODUCT_TYPE' | translate"
+        [value]="selectedProductTypeId()"
+        (valueChange)="onProductTypeChange($event)"
+      >
+        <mat-option [value]="null">{{ 'INVENTORY.FILTERS.ALL_TYPES' | translate }}</mat-option>
+        @for (type of productTypes(); track type.productTypeId) {
+          <mat-option [value]="type.productTypeId">{{ productTypeName(type) }}</mat-option>
+        }
+      </mat-select>
+
+      <mat-slide-toggle
+        class="inventory-filters__toggle"
+        [checked]="lowStockOnly()"
+        (change)="lowStockOnly.set($event.checked)"
+      >
+        {{ 'INVENTORY.FILTERS.LOW_STOCK' | translate }}
+      </mat-slide-toggle>
+
+      <mat-slide-toggle
+        class="inventory-filters__toggle"
+        [checked]="expiringSoonOnly()"
+        (change)="expiringSoonOnly.set($event.checked)"
+      >
+        {{ 'INVENTORY.FILTERS.EXPIRING_SOON' | translate }}
+      </mat-slide-toggle>
+
+      <button
+        type="button"
+        mat-stroked-button
+        class="inventory-filters__reset"
+        [disabled]="!hasActiveFilters()"
+        (click)="resetFilters()"
+      >
+        {{ 'INVENTORY.FILTERS.RESET' | translate }}
+      </button>
+    </div>
+  </section>
+
+  <section class="inventory-page__table-section provall-surface provall-surface--static">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+      <div class="inventory-page__table-skeleton">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <div class="skeleton skeleton--row"></div>
+        }
+      </div>
+    } @else if (loadError()) {
+      <div class="empty-state">
+        <mat-icon fontSet="material-symbols-outlined">error_outline</mat-icon>
+        <p>{{ 'INVENTORY.LOAD_ERROR' | translate }}</p>
+      </div>
+    } @else if (rows().length === 0) {
+      <div class="empty-state">
+        <mat-icon fontSet="material-symbols-outlined">inventory_2</mat-icon>
+        <p>{{ 'INVENTORY.EMPTY.TITLE' | translate }}</p>
+        <button type="button" mat-flat-button color="primary" (click)="addProduct()">
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          {{ 'INVENTORY.ACTIONS.ADD_PRODUCT' | translate }}
+        </button>
+      </div>
+    } @else if (filteredRows().length === 0) {
+      <div class="empty-state empty-state--compact">
+        <mat-icon fontSet="material-symbols-outlined">filter_alt_off</mat-icon>
+        <p>{{ 'INVENTORY.EMPTY.FILTERED' | translate }}</p>
+        <button type="button" mat-stroked-button (click)="resetFilters()">
+          {{ 'INVENTORY.FILTERS.RESET' | translate }}
+        </button>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table inventory-table">
+          <thead>
+            <tr>
+              <th>{{ 'INVENTORY.TABLE.PRODUCT_CODE' | translate }}</th>
+              <th>{{ 'INVENTORY.TABLE.PRODUCT_NAME_EN' | translate }}</th>
+              <th>{{ 'INVENTORY.TABLE.PRODUCT_NAME_AR' | translate }}</th>
+              <th>{{ 'INVENTORY.TABLE.PRODUCT_TYPE' | translate }}</th>
+              <th>{{ 'INVENTORY.TABLE.UNIT' | translate }}</th>
+              <th>{{ 'INVENTORY.TABLE.TOTAL_QUANTITY' | translate }}</th>
+              <th>{{ 'INVENTORY.TABLE.BATCH_COUNT' | translate }}</th>
+              <th>{{ 'INVENTORY.TABLE.NEAREST_EXPIRY' | translate }}</th>
+              <th>{{ 'INVENTORY.TABLE.STATUS' | translate }}</th>
+              <th>{{ 'INVENTORY.TABLE.ACTIONS' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of filteredRows(); track row.product.productInventoryId) {
+              <tr
+                class="inventory-table__row"
+                [class.inventory-table__row--expanded]="isExpanded(row.product.productInventoryId)"
+              >
+                <td>{{ row.product.productCode }}</td>
+                <td>{{ row.product.productNameEn || '—' }}</td>
+                <td>{{ row.product.productNameAr }}</td>
+                <td>{{ rowProductTypeName(row) }}</td>
+                <td>{{ row.product.unit || '—' }}</td>
+                <td>{{ row.product.totalStock | number: '1.0-2' }}</td>
+                <td>{{ row.batchCount }}</td>
+                <td>{{ formatExpiry(row.nearestExpiryMonth, row.nearestExpiryYear) }}</td>
+                <td>
+                  <span class="status-badge status-badge--{{ row.status.toLowerCase() }}">
+                    {{ statusKey(row.status) | translate }}
+                  </span>
+                </td>
+                <td>
+                  <div class="inventory-table__actions">
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="inventory-table__action-btn"
+                      [class.inventory-table__action-btn--active]="isExpanded(row.product.productInventoryId)"
+                      [matTooltip]="'INVENTORY.ACTIONS.VIEW_DETAILS' | translate"
+                      (click)="toggleProductDetails(row)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">visibility</mat-icon>
+                    </button>
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="inventory-table__action-btn"
+                      [matTooltip]="'INVENTORY.ACTIONS.EDIT' | translate"
+                      (click)="editProduct(row)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              @if (isExpanded(row.product.productInventoryId)) {
+                <tr class="inventory-table__expand-row">
+                  <td colspan="10">
+                    <div class="product-details-panel">
+                      <div class="product-details-panel__header">
+                        <div>
+                          <h3 class="product-details-panel__title">{{ 'INVENTORY.DETAILS.TITLE' | translate }}</h3>
+                          <p class="product-details-panel__subtitle">
+                            {{ row.product.productNameEn || row.product.productNameAr }}
+                            <span class="product-details-panel__unit">
+                              · {{ 'INVENTORY.TABLE.UNIT' | translate }}: {{ row.product.unit || '—' }}
+                            </span>
+                          </p>
+                        </div>
+                        <div class="product-details-panel__export">
+                          <button
+                            type="button"
+                            mat-stroked-button
+                            class="product-details-panel__export-btn"
+                            [disabled]="exportingProductId() === row.product.productInventoryId"
+                            (click)="exportProductPdf(row, 'EN')"
+                          >
+                            <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+                            {{ 'INVENTORY.ACTIONS.EXPORT_ENGLISH_REPORT' | translate }}
+                          </button>
+                          <button
+                            type="button"
+                            mat-stroked-button
+                            class="product-details-panel__export-btn"
+                            [disabled]="exportingProductId() === row.product.productInventoryId"
+                            (click)="exportProductPdf(row, 'AR')"
+                          >
+                            <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+                            {{ 'INVENTORY.ACTIONS.EXPORT_ARABIC_REPORT' | translate }}
+                          </button>
+                        </div>
+                      </div>
+
+                      <section class="product-details-panel__section">
+                        <h4 class="product-details-panel__section-title">{{ 'INVENTORY.DETAILS.PRODUCT_INFO' | translate }}</h4>
+                        <dl class="product-details-panel__info-grid">
+                          <div>
+                            <dt>{{ 'INVENTORY.TABLE.PRODUCT_CODE' | translate }}</dt>
+                            <dd>{{ row.product.productCode }}</dd>
+                          </div>
+                          <div>
+                            <dt>{{ 'INVENTORY.TABLE.UNIT' | translate }}</dt>
+                            <dd>{{ row.product.unit || '—' }}</dd>
+                          </div>
+                          <div>
+                            <dt>{{ 'INVENTORY.TABLE.PRODUCT_TYPE' | translate }}</dt>
+                            <dd>{{ rowProductTypeName(row) }}</dd>
+                          </div>
+                          <div>
+                            <dt>{{ 'INVENTORY.TABLE.TOTAL_QUANTITY' | translate }}</dt>
+                            <dd>{{ row.product.totalStock | number: '1.0-2' }}</dd>
+                          </div>
+                          <div>
+                            <dt>{{ 'INVENTORY.MODAL.PRODUCT.PRODUCTION_COMPANY_EN' | translate }}</dt>
+                            <dd>{{ row.product.productionCompanyEn || '—' }}</dd>
+                          </div>
+                          <div>
+                            <dt>{{ 'INVENTORY.MODAL.PRODUCT.PRODUCTION_COMPANY_AR' | translate }}</dt>
+                            <dd>{{ row.product.productionCompanyAr || '—' }}</dd>
+                          </div>
+                          <div>
+                            <dt>{{ 'INVENTORY.DETAILS.CREATED_AT' | translate }}</dt>
+                            <dd>{{ formatDate(row.product.createdAt) }}</dd>
+                          </div>
+                          <div>
+                            <dt>{{ 'INVENTORY.DETAILS.CREATED_BY' | translate }}</dt>
+                            <dd>{{ row.product.createdByUserName || '—' }}</dd>
+                          </div>
+                        </dl>
+                      </section>
+
+                      <section class="product-details-panel__section">
+                        <h4 class="product-details-panel__section-title">{{ 'INVENTORY.BATCHES.TITLE' | translate }}</h4>
+                        @if (row.batches.length === 0) {
+                          <p class="product-details-panel__empty">{{ 'INVENTORY.BATCHES.EMPTY' | translate }}</p>
+                        } @else {
+                          <div class="product-details-panel__table-wrap">
+                            <table class="product-details-panel__table">
+                              <thead>
+                                <tr>
+                                  <th>{{ 'INVENTORY.BATCHES.BATCH_NUMBER' | translate }}</th>
+                                  <th>{{ 'INVENTORY.BATCHES.QUANTITY' | translate }}</th>
+                                  <th>{{ 'INVENTORY.BATCHES.PURCHASE_PRICE' | translate }}</th>
+                                  <th>{{ 'INVENTORY.MODAL.BATCH.SELLING_PRICE' | translate }}</th>
+                                  <th>{{ 'INVENTORY.BATCHES.PRODUCTION_MONTH' | translate }}</th>
+                                  <th>{{ 'INVENTORY.BATCHES.EXPIRY_MONTH' | translate }}</th>
+                                  <th>{{ 'INVENTORY.DETAILS.SUPPLIER' | translate }}</th>
+                                  <th>{{ 'INVENTORY.BATCHES.CREATED_AT' | translate }}</th>
+                                  <th>{{ 'INVENTORY.BATCHES.CREATED_BY' | translate }}</th>
+                                  <th>{{ 'INVENTORY.BATCHES.STATUS' | translate }}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                @for (batch of row.batches; track batch.productBatchId) {
+                                  <tr>
+                                    <td>{{ batch.batchNumber }}</td>
+                                    <td>{{ batch.quantity | number: '1.0-2' }}</td>
+                                    <td>{{ batch.purchasePrice | number: '1.2-2' }}</td>
+                                    <td>{{ batch.sellingPrice | number: '1.2-2' }}</td>
+                                    <td>{{ formatExpiry(batch.productionMonthNumber, batch.productionYear) }}</td>
+                                    <td>{{ formatExpiry(batch.expiryMonthNumber, batch.expiryYear) }}</td>
+                                    <td>{{ supplierLabel(batch) }}</td>
+                                    <td>{{ formatDate(batch.createdAt) }}</td>
+                                    <td>{{ batch.createdByUserName || '—' }}</td>
+                                    <td>
+                                      <span class="status-badge status-badge--{{ batchStatus(batch).toLowerCase() }}">
+                                        {{ statusKey(batchStatus(batch)) | translate }}
+                                      </span>
+                                    </td>
+                                  </tr>
+                                }
+                              </tbody>
+                            </table>
+                          </div>
+                        }
+                      </section>
+
+                      <section class="product-details-panel__section">
+                        <h4 class="product-details-panel__section-title">{{ 'INVENTORY.DETAILS.HISTORY' | translate }}</h4>
+                        @if (isHistoryLoading(row.product.productInventoryId)) {
+                          <div class="product-details-panel__loading">
+                            <mat-progress-spinner diameter="32" mode="indeterminate" />
+                          </div>
+                        } @else if (hasHistoryError(row.product.productInventoryId)) {
+                          <p class="product-details-panel__empty">{{ 'INVENTORY.DETAILS.HISTORY_ERROR' | translate }}</p>
+                        } @else if (stockHistory(row.product.productInventoryId).length === 0) {
+                          <p class="product-details-panel__empty">{{ 'INVENTORY.DETAILS.HISTORY_EMPTY' | translate }}</p>
+                        } @else {
+                          <div class="product-details-panel__table-wrap">
+                            <table class="product-details-panel__table">
+                              <thead>
+                                <tr>
+                                  <th>{{ 'INVENTORY.DETAILS.HISTORY_DATE' | translate }}</th>
+                                  <th>{{ 'INVENTORY.DETAILS.HISTORY_TYPE' | translate }}</th>
+                                  <th>{{ 'INVENTORY.BATCHES.QUANTITY' | translate }}</th>
+                                  <th>{{ 'INVENTORY.DETAILS.HISTORY_USER' | translate }}</th>
+                                  <th>{{ 'INVENTORY.DETAILS.HISTORY_NOTES' | translate }}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                @for (tx of stockHistory(row.product.productInventoryId); track tx.stockTransactionId) {
+                                  <tr>
+                                    <td>{{ formatDate(tx.createdAt) }}</td>
+                                    <td>{{ tx.transactionType }}</td>
+                                    <td>{{ tx.quantity | number: '1.0-2' }}</td>
+                                    <td>{{ tx.userName || '—' }}</td>
+                                    <td>{{ tx.notes || '—' }}</td>
+                                  </tr>
+                                }
+                              </tbody>
+                            </table>
+                          </div>
+                        }
+                      </section>
+                    </div>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

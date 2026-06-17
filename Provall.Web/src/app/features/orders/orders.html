@@ -1,0 +1,240 @@
+<div class="orders-page page-content">
+  <header class="orders-page__header">
+    <div class="orders-page__header-text">
+      <h1 class="orders-page__title">{{ 'ORDERS.TITLE' | translate }}</h1>
+      <p class="orders-page__subtitle">{{ 'ORDERS.SUBTITLE' | translate }}</p>
+    </div>
+
+    <div class="orders-page__header-actions">
+      <div class="orders-page__export-group">
+        <button
+          type="button"
+          mat-stroked-button
+          class="orders-page__btn orders-page__btn--secondary orders-page__export-main"
+          [disabled]="exporting() || loading() || filteredOrders().length === 0"
+          (click)="exportOrdersPdf('EN')"
+        >
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          {{ exporting() ? ('ORDERS.ACTIONS.EXPORTING' | translate) : ('ORDERS.ACTIONS.EXPORT' | translate) }}
+        </button>
+        <button
+          type="button"
+          mat-stroked-button
+          class="orders-page__btn orders-page__btn--secondary orders-page__export-toggle"
+          [disabled]="exporting() || loading() || filteredOrders().length === 0"
+          [matMenuTriggerFor]="ordersExportMenu"
+          [attr.aria-label]="'ORDERS.ACTIONS.EXPORT' | translate"
+        >
+          <mat-icon fontSet="material-symbols-outlined">arrow_drop_down</mat-icon>
+        </button>
+      </div>
+      <mat-menu #ordersExportMenu="matMenu" xPosition="before">
+        <button mat-menu-item type="button" (click)="exportOrdersPdf('EN')">
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          <span>{{ 'ORDERS.ACTIONS.EXPORT_ENGLISH_PDF' | translate }}</span>
+        </button>
+        <button mat-menu-item type="button" (click)="exportOrdersPdf('AR')">
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          <span>{{ 'ORDERS.ACTIONS.EXPORT_ARABIC_PDF' | translate }}</span>
+        </button>
+      </mat-menu>
+
+      <button
+        type="button"
+        mat-flat-button
+        color="primary"
+        class="orders-page__btn orders-page__btn--primary"
+        (click)="newOrder()"
+      >
+        <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+        {{ 'ORDERS.ACTIONS.NEW_ORDER' | translate }}
+      </button>
+    </div>
+  </header>
+
+  <section class="orders-page__section" aria-labelledby="orders-summary-heading">
+    <h2 id="orders-summary-heading" class="visually-hidden">{{ 'ORDERS.TITLE' | translate }}</h2>
+
+    @if (loading()) {
+      <div class="orders-page__cards">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="summary-card provall-surface summary-card--skeleton">
+            <div class="skeleton skeleton--icon"></div>
+            <div class="skeleton skeleton--label"></div>
+            <div class="skeleton skeleton--value"></div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="orders-page__cards">
+        @for (card of summaryCards(); track card.key) {
+          <article class="summary-card provall-surface">
+            <div class="summary-card__icon-wrap">
+              <mat-icon class="summary-card__icon" fontSet="material-symbols-outlined">{{ card.icon }}</mat-icon>
+            </div>
+            <p class="summary-card__label">{{ card.labelKey | translate }}</p>
+            <p class="summary-card__value">{{ card.value }}</p>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="orders-page__filters provall-surface provall-surface--static" aria-label="Filters">
+    <div class="orders-filters">
+      <label class="orders-filters__search">
+        <mat-icon class="orders-filters__search-icon" fontSet="material-symbols-outlined">search</mat-icon>
+        <input
+          type="search"
+          class="orders-filters__search-input"
+          [value]="searchQuery()"
+          [placeholder]="'ORDERS.FILTERS.SEARCH_PLACEHOLDER' | translate"
+          (input)="onSearchInput($any($event.target).value)"
+        />
+      </label>
+
+      <mat-select
+        class="orders-filters__select provall-mat-select"
+        panelClass="provall-mat-select-panel"
+        [value]="statusFilter()"
+        (valueChange)="onStatusChange($event)"
+      >
+        <mat-option value="ALL">{{ 'ORDERS.FILTERS.ALL' | translate }}</mat-option>
+        <mat-option value="COMPLETED">{{ 'ORDERS.STATUS.COMPLETED' | translate }}</mat-option>
+        <mat-option value="REFUNDED">{{ 'ORDERS.STATUS.REFUNDED' | translate }}</mat-option>
+      </mat-select>
+
+      <div class="orders-filters__date">
+        <span class="orders-filters__date-label">{{ 'ORDERS.FILTERS.FROM' | translate }}</span>
+        <provall-date-picker
+          class="orders-filters__date-picker"
+          [value]="dateFrom()"
+          (valueChange)="dateFrom.set($event)"
+        />
+      </div>
+
+      <div class="orders-filters__date">
+        <span class="orders-filters__date-label">{{ 'ORDERS.FILTERS.TO' | translate }}</span>
+        <provall-date-picker
+          class="orders-filters__date-picker"
+          [value]="dateTo()"
+          (valueChange)="dateTo.set($event)"
+        />
+      </div>
+
+      <button
+        type="button"
+        mat-stroked-button
+        class="orders-filters__reset"
+        [disabled]="!hasActiveFilters()"
+        (click)="resetFilters()"
+      >
+        {{ 'ORDERS.FILTERS.RESET' | translate }}
+      </button>
+    </div>
+  </section>
+
+  <section class="orders-page__table-section provall-surface provall-surface--static">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+      <div class="orders-page__table-skeleton">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <div class="skeleton skeleton--row"></div>
+        }
+      </div>
+    } @else if (loadError()) {
+      <div class="empty-state">
+        <mat-icon fontSet="material-symbols-outlined">error_outline</mat-icon>
+        <p>{{ 'ORDERS.LOAD_ERROR' | translate }}</p>
+      </div>
+    } @else if (orders().length === 0) {
+      <div class="empty-state">
+        <mat-icon fontSet="material-symbols-outlined">receipt_long</mat-icon>
+        <p>{{ 'ORDERS.EMPTY.TITLE' | translate }}</p>
+        <button type="button" mat-flat-button color="primary" (click)="newOrder()">
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          {{ 'ORDERS.ACTIONS.NEW_ORDER' | translate }}
+        </button>
+      </div>
+    } @else if (filteredOrders().length === 0) {
+      <div class="empty-state empty-state--compact">
+        <mat-icon fontSet="material-symbols-outlined">filter_alt_off</mat-icon>
+        <p>{{ 'ORDERS.EMPTY.FILTERED' | translate }}</p>
+        <button type="button" mat-stroked-button (click)="resetFilters()">
+          {{ 'ORDERS.FILTERS.RESET' | translate }}
+        </button>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table orders-table">
+          <thead>
+            <tr>
+              <th>{{ 'ORDERS.TABLE.ORDER_NUMBER' | translate }}</th>
+              <th>{{ 'ORDERS.TABLE.CLIENT' | translate }}</th>
+              <th>{{ 'ORDERS.TABLE.DATE' | translate }}</th>
+              <th>{{ 'ORDERS.TABLE.TOTAL_AMOUNT' | translate }}</th>
+              <th>{{ 'ORDERS.TABLE.STATUS' | translate }}</th>
+              <th>{{ 'ORDERS.TABLE.ACTIONS' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of filteredOrders(); track order.orderId) {
+              <tr>
+                <td>{{ order.orderNumber }}</td>
+                <td>{{ order.clientName }}</td>
+                <td>{{ formatDate(order.createdAt) }}</td>
+                <td>{{ order.totalAmount | number:'1.2-2' }}</td>
+                <td>
+                  <span class="status-badge status-badge--{{ statusClass(order) }}">
+                    {{ statusKey(order) | translate }}
+                  </span>
+                </td>
+                <td>
+                  <div class="orders-table__actions">
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="orders-table__action-btn"
+                      [matTooltip]="'ORDERS.ACTIONS.VIEW' | translate"
+                      (click)="viewOrder(order)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">visibility</mat-icon>
+                    </button>
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="orders-table__action-btn"
+                      [matTooltip]="'ORDERS.INVOICE.PRINT' | translate"
+                      [matMenuTriggerFor]="printMenu"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+                    </button>
+                    <mat-menu #printMenu="matMenu">
+                      <button mat-menu-item type="button" (click)="printInvoiceEnglish(order)">
+                        {{ 'ORDERS.INVOICE.PRINT_EN' | translate }}
+                      </button>
+                      <button mat-menu-item type="button" (click)="printInvoiceArabic(order)">
+                        {{ 'ORDERS.INVOICE.PRINT_AR' | translate }}
+                      </button>
+                    </mat-menu>
+                    @if (canRefund(order)) {
+                      <button
+                        type="button"
+                        mat-icon-button
+                        class="orders-table__action-btn orders-table__action-btn--refund"
+                        [matTooltip]="'ORDERS.ACTIONS.REFUND' | translate"
+                        (click)="refundOrder(order)"
+                      >
+                        <mat-icon fontSet="material-symbols-outlined">undo</mat-icon>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

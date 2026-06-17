@@ -163,4 +163,34 @@ public class ProductCatalogsController : BaseApiController
         var result = await _productCatalogService.DeleteImageAsync(imageId, cancellationToken);
         return result.Success ? Ok(result) : NotFound(result);
     }
+
+    [HttpPut("{id:int}/images/reorder")]
+    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<ProductImageDto>>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<ProductImageDto>>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<ProductImageDto>>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<ProductImageDto>>>> ReorderImages(
+        int id,
+        [FromBody] ReorderProductImagesDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _productCatalogService.ReorderImagesAsync(id, request, cancellationToken);
+
+        if (result.Success)
+        {
+            return Ok(result);
+        }
+
+        return result.Message == "Product catalog not found." ? NotFound(result) : BadRequest(result);
+    }
+
+    [HttpPut("images/{imageId:int}/set-primary")]
+    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<ProductImageDto>>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<ProductImageDto>>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<ProductImageDto>>>> SetPrimaryImage(
+        int imageId,
+        CancellationToken cancellationToken)
+    {
+        var result = await _productCatalogService.SetPrimaryImageAsync(imageId, cancellationToken);
+        return result.Success ? Ok(result) : NotFound(result);
+    }
 }

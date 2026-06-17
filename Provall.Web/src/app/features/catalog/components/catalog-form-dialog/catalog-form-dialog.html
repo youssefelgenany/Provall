@@ -1,0 +1,174 @@
+<provall-form-dialog-shell
+  [title]="(isEditMode ? 'CATALOG.MODAL.TITLE_EDIT' : 'CATALOG.MODAL.TITLE_ADD') | translate"
+  [subtitle]="(isEditMode ? 'CATALOG.MODAL.SUBTITLE_EDIT' : 'CATALOG.MODAL.SUBTITLE_ADD') | translate"
+  [closeAriaLabel]="'CATALOG.MODAL.CANCEL' | translate"
+  (closed)="cancel()"
+>
+  <form class="provall-dialog__form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="provall-dialog__body">
+      @if (apiError()) {
+        <div class="provall-dialog__error" role="alert">{{ apiError() }}</div>
+      }
+
+      <provall-form-dialog-section [title]="'CATALOG.MODAL.SECTIONS.PRODUCT_INFORMATION' | translate">
+        <provall-form-dialog-grid>
+          <provall-form-field
+            [label]="'CATALOG.MODAL.PRODUCT_NAME_EN' | translate"
+            controlId="cat-name-en"
+            [error]="hasError('productNameEn') ? ('CATALOG.MODAL.ERRORS.PRODUCT_NAME_EN_REQUIRED' | translate) : null"
+          >
+            <input
+              id="cat-name-en"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('productNameEn')"
+              type="text"
+              formControlName="productNameEn"
+            />
+          </provall-form-field>
+
+          <provall-form-field
+            [label]="'CATALOG.MODAL.PRODUCT_NAME_AR' | translate"
+            controlId="cat-name-ar"
+            [error]="hasError('productNameAr') ? ('CATALOG.MODAL.ERRORS.PRODUCT_NAME_AR_REQUIRED' | translate) : null"
+          >
+            <input
+              id="cat-name-ar"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('productNameAr')"
+              type="text"
+              formControlName="productNameAr"
+              dir="rtl"
+            />
+          </provall-form-field>
+
+          <provall-form-field
+            [label]="'CATALOG.MODAL.PRODUCTION_COMPANY_EN' | translate"
+            controlId="cat-company-en"
+            [error]="hasError('productionCompanyEn') ? ('CATALOG.MODAL.ERRORS.PRODUCTION_COMPANY_EN_REQUIRED' | translate) : null"
+          >
+            <input
+              id="cat-company-en"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('productionCompanyEn')"
+              type="text"
+              formControlName="productionCompanyEn"
+            />
+          </provall-form-field>
+
+          <provall-form-field
+            [label]="'CATALOG.MODAL.PRODUCTION_COMPANY_AR' | translate"
+            controlId="cat-company-ar"
+            [error]="hasError('productionCompanyAr') ? ('CATALOG.MODAL.ERRORS.PRODUCTION_COMPANY_AR_REQUIRED' | translate) : null"
+          >
+            <input
+              id="cat-company-ar"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('productionCompanyAr')"
+              type="text"
+              formControlName="productionCompanyAr"
+              dir="rtl"
+            />
+          </provall-form-field>
+
+          <provall-form-field
+            [label]="'CATALOG.MODAL.PRODUCT_TYPE' | translate"
+            controlId="cat-type"
+            [error]="hasError('productTypeId') ? ('CATALOG.MODAL.ERRORS.PRODUCT_TYPE_REQUIRED' | translate) : null"
+          >
+            <select
+              id="cat-type"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('productTypeId')"
+              formControlName="productTypeId"
+            >
+              <option [value]="0" disabled>{{ 'CATALOG.MODAL.SELECT_TYPE' | translate }}</option>
+              @for (type of data.productTypes; track type.productTypeId) {
+                <option [value]="type.productTypeId">{{ type.typeNameEn }} - {{ type.typeNameAr }}</option>
+              }
+            </select>
+          </provall-form-field>
+
+          <provall-form-field
+            [label]="'CATALOG.MODAL.STATUS' | translate"
+            controlId="cat-status"
+            [error]="hasError('status') ? ('CATALOG.MODAL.ERRORS.STATUS_REQUIRED' | translate) : null"
+          >
+            <select
+              id="cat-status"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('status')"
+              formControlName="status"
+            >
+              <option value="ACTIVE">{{ 'CATALOG.STATUS.ACTIVE' | translate }}</option>
+              <option value="INACTIVE">{{ 'CATALOG.STATUS.INACTIVE' | translate }}</option>
+            </select>
+          </provall-form-field>
+        </provall-form-dialog-grid>
+      </provall-form-dialog-section>
+
+      <provall-form-dialog-section [title]="'CATALOG.MODAL.SECTIONS.CLASSIFICATION' | translate">
+        <provall-form-field
+          [fullWidth]="true"
+          [error]="hasError('tagIds') ? ('CATALOG.MODAL.ERRORS.TAGS_REQUIRED' | translate) : null"
+        >
+          <app-tag-multi-select
+            formControlName="tagIds"
+            [tags]="data.tags"
+            [label]="'CATALOG.MODAL.TAGS' | translate"
+            [invalid]="hasError('tagIds')"
+          />
+        </provall-form-field>
+      </provall-form-dialog-section>
+
+      <provall-form-dialog-section [title]="'CATALOG.MODAL.SECTIONS.DESCRIPTIONS' | translate">
+        <provall-form-dialog-grid>
+          <provall-form-field
+            [label]="'CATALOG.MODAL.DESCRIPTION_EN' | translate"
+            controlId="cat-desc-en"
+            [fullWidth]="true"
+            [error]="hasError('descriptionEn') ? ('CATALOG.MODAL.ERRORS.DESCRIPTION_EN_REQUIRED' | translate) : null"
+          >
+            <textarea
+              id="cat-desc-en"
+              class="provall-field__control provall-field__control--textarea"
+              [class.provall-field__control--error]="hasError('descriptionEn')"
+              formControlName="descriptionEn"
+            ></textarea>
+          </provall-form-field>
+
+          <provall-form-field
+            [label]="'CATALOG.MODAL.DESCRIPTION_AR' | translate"
+            controlId="cat-desc-ar"
+            [fullWidth]="true"
+            [error]="hasError('descriptionAr') ? ('CATALOG.MODAL.ERRORS.DESCRIPTION_AR_REQUIRED' | translate) : null"
+          >
+            <textarea
+              id="cat-desc-ar"
+              class="provall-field__control provall-field__control--textarea"
+              [class.provall-field__control--error]="hasError('descriptionAr')"
+              formControlName="descriptionAr"
+              dir="rtl"
+            ></textarea>
+          </provall-form-field>
+        </provall-form-dialog-grid>
+      </provall-form-dialog-section>
+    </div>
+
+    <footer class="provall-dialog__footer">
+      <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="cancel()">
+        {{ 'CATALOG.MODAL.CANCEL' | translate }}
+      </button>
+      <button
+        type="submit"
+        class="provall-dialog__btn provall-dialog__btn--primary"
+        [disabled]="form.invalid || saving()"
+      >
+        @if (saving()) {
+          <mat-spinner diameter="18" />
+        } @else {
+          {{ 'CATALOG.MODAL.SAVE' | translate }}
+        }
+      </button>
+    </footer>
+  </form>
+</provall-form-dialog-shell>

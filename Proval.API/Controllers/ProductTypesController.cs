@@ -41,7 +41,7 @@ public class ProductTypesController : BaseApiController
     }
 
     [HttpPost]
-    [Authorize(Roles = AppRoles.Admin)]
+    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
     [ProducesResponseType(typeof(ApiResponse<ProductTypeDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<ProductTypeDto>), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<ProductTypeDto>>> Create(

@@ -14,14 +14,19 @@ public interface IProductBatchService : IService
 
     Task<ApiResponse<ProductBatchDto>> CreateAsync(
         CreateProductBatchDto request,
+        int userId,
+        bool warehouseRestrictions = false,
         CancellationToken cancellationToken = default);
 
     Task<ApiResponse<ProductBatchDto>> UpdateAsync(
         int id,
         UpdateProductBatchDto request,
+        int userId,
+        bool preservePurchasePrice = false,
         CancellationToken cancellationToken = default);
 
     Task<ApiResponse<object?>> DeleteAsync(
         int id,
+        int userId,
         CancellationToken cancellationToken = default);
 }

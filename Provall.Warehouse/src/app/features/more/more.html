@@ -1,0 +1,21 @@
+<section class="provall-page">
+  <app-page-header title="More" />
+
+  <div class="provall-list more-menu">
+    <app-provall-card [clickable]="true" (click)="navigate('/clients')">
+      <p class="more-menu__item">Clients</p>
+    </app-provall-card>
+
+    <app-provall-card [clickable]="true" (click)="navigate('/suppliers')">
+      <p class="more-menu__item">Suppliers</p>
+    </app-provall-card>
+
+    <app-provall-card [clickable]="true" (click)="navigate('/profile')">
+      <p class="more-menu__item">Profile</p>
+    </app-provall-card>
+
+    <app-provall-card [clickable]="true" (click)="logout()">
+      <p class="more-menu__item more-menu__item--danger">Logout</p>
+    </app-provall-card>
+  </div>
+</section>

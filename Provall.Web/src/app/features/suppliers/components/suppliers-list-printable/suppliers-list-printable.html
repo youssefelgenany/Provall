@@ -1,0 +1,39 @@
+<article class="printable-report" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'" id="suppliers-list-print">
+  <header class="printable-report__header">
+    <h1 class="printable-report__brand">{{ labels.brand }}</h1>
+    <p class="printable-report__title">{{ labels.title }}</p>
+    <p class="printable-report__meta">{{ labels.exported }}: {{ formatExportedAt() }}</p>
+    <p class="printable-report__meta">{{ labels.currency }}</p>
+    <p class="printable-report__meta">
+      {{ suppliers().length }} {{ lang() === 'ar' ? 'موردين' : 'Suppliers' }}
+    </p>
+  </header>
+
+  <section class="printable-report__section">
+    <table class="printable-report__table printable-report__table--wide">
+      <thead>
+        <tr>
+          @for (column of labels.columns; track column) {
+            <th>{{ column }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (supplier of suppliers(); track supplier.supplierId) {
+          <tr>
+            <td>{{ supplier.supplierId }}</td>
+            <td>{{ supplier.supplierNameEn || labels.empty }}</td>
+            <td>{{ supplier.supplierNameAr || labels.empty }}</td>
+            <td>{{ supplier.phoneNumber || labels.empty }}</td>
+            <td>{{ formatMoney(supplier.totalPurchases) }}</td>
+            <td>{{ formatMoney(supplier.totalPaid) }}</td>
+            <td>{{ formatMoney(supplier.currentDebt) }}</td>
+            <td>{{ formatMoney(supplier.currentCredit) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="printable-report__footer">{{ labels.footer }}</footer>
+</article>

@@ -1,0 +1,42 @@
+<provall-form-dialog-shell
+  [title]="'TREASURY.OPENING.TITLE' | translate"
+  [subtitle]="'TREASURY.OPENING.SUBTITLE' | translate"
+  (closed)="close()"
+>
+  <form class="treasury-form-dialog" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline" class="treasury-form-dialog__field">
+      <mat-label>{{ 'TREASURY.FORM.OPENING_BALANCE' | translate }}</mat-label>
+      <input
+        matInput
+        type="number"
+        min="0"
+        step="0.01"
+        [ngModel]="amount()"
+        (ngModelChange)="amount.set($event === '' ? null : +$event)"
+        name="amount"
+        required
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="treasury-form-dialog__field">
+      <mat-label>{{ 'TREASURY.FORM.DATE' | translate }}</mat-label>
+      <input matInput type="date" [ngModel]="transactionDate()" (ngModelChange)="transactionDate.set($event)" name="date" required />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="treasury-form-dialog__field">
+      <mat-label>{{ 'TREASURY.FORM.NOTES' | translate }}</mat-label>
+      <textarea matInput rows="3" [ngModel]="notes()" (ngModelChange)="notes.set($event)" name="notes"></textarea>
+    </mat-form-field>
+
+    @if (errorMessage()) {
+      <p class="treasury-form-dialog__error">{{ errorMessage() }}</p>
+    }
+
+    <div class="treasury-form-dialog__actions">
+      <button type="button" mat-stroked-button (click)="close()">{{ 'TREASURY.ACTIONS.CANCEL' | translate }}</button>
+      <button type="submit" mat-flat-button color="primary" [disabled]="submitting()">
+        @if (submitting()) { <mat-spinner diameter="18"></mat-spinner> } @else { {{ 'TREASURY.OPENING.SUBMIT' | translate }} }
+      </button>
+    </div>
+  </form>
+</provall-form-dialog-shell>

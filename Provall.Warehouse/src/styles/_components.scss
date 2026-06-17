@@ -1,0 +1,92 @@
+.provall-page {
+  min-height: 100%;
+  padding: var(--provall-page-padding);
+  padding-bottom: calc(var(--provall-bottom-nav-height) + var(--provall-page-padding) + 16px);
+  background: var(--provall-background);
+  transition: opacity var(--provall-transition);
+
+  &--no-nav {
+    padding-bottom: var(--provall-page-padding);
+  }
+}
+
+.provall-page-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--provall-text);
+  line-height: 1.2;
+}
+
+.provall-section-title {
+  margin: 0 0 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--provall-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.provall-card-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.provall-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.provall-fade-in {
+  animation: provallFadeIn var(--provall-transition) ease;
+}
+
+@keyframes provallFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.provall-search-bar {
+  margin-bottom: 20px;
+}
+
+.provall-empty-state {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--provall-text-secondary);
+  font-size: 0.9375rem;
+}
+
+.provall-back-row {
+  margin-bottom: 8px;
+}
+
+.provall-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--provall-touch-min);
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--provall-primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity var(--provall-transition);
+
+  &:active {
+    opacity: 0.7;
+  }
+}

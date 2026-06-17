@@ -15,4 +15,6 @@ public class ProductInventoryDto
     public decimal TotalStock { get; set; }
     public DateTime CreatedAt { get; set; }
     public bool IsArchived { get; set; }
+    public int? CreatedByUserId { get; set; }
+    public string? CreatedByUserName { get; set; }
 }

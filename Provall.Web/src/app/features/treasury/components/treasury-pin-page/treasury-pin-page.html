@@ -1,0 +1,40 @@
+<div class="treasury-pin-page">
+  <div class="treasury-pin-page__card provall-surface">
+    <div class="treasury-pin-page__icon-wrap">
+      <mat-icon fontSet="material-symbols-outlined">account_balance</mat-icon>
+    </div>
+
+    <h1 class="treasury-pin-page__title">
+      {{ (hasPin() ? 'TREASURY.PIN.TITLE' : 'TREASURY.PIN.SETUP_TITLE') | translate }}
+    </h1>
+
+    <p class="treasury-pin-page__subtitle">
+      {{ stepLabelKey() | translate }}
+    </p>
+
+    <div class="treasury-pin-page__divider"></div>
+
+    <app-pin-input />
+
+    @if (errorMessage()) {
+      <p class="treasury-pin-page__error" role="alert">
+        {{ errorMessage() | translate }}
+      </p>
+    }
+
+    <button
+      type="button"
+      mat-flat-button
+      color="primary"
+      class="treasury-pin-page__submit"
+      [disabled]="submitting() || !pinReady()"
+      (click)="submit()"
+    >
+      @if (submitting()) {
+        <mat-spinner diameter="20"></mat-spinner>
+      } @else {
+        {{ actionLabelKey() | translate }}
+      }
+    </button>
+  </div>
+</div>

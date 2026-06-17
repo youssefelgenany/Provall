@@ -1,0 +1,45 @@
+.orders-list__create {
+  width: 100%;
+  margin-bottom: 20px;
+  min-height: var(--provall-input-height);
+  border: 1px dashed var(--provall-border);
+  border-radius: var(--provall-radius-card);
+  background: var(--provall-card);
+  color: var(--provall-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.order-item__number {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.order-item__client {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--provall-text-secondary);
+}
+
+.order-item__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.order-item__total {
+  font-weight: 700;
+  color: var(--provall-primary);
+}
+
+.order-item__status {
+  font-size: 0.75rem;
+  color: var(--provall-text-secondary);
+}

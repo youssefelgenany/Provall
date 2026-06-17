@@ -3,13 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using Proval.API.Constants;
 using Proval.API.DTOs.Common;
 using Proval.API.DTOs.StockTransactions;
-using Proval.API.Helpers;
 using Proval.API.Services.Interfaces;
 
 namespace Proval.API.Controllers;
 
 [Route("api/stock-transactions")]
-[Authorize]
+[Authorize(Roles = AppRoles.Admin)]
 public class StockTransactionsController : BaseApiController
 {
     private readonly IStockTransactionService _stockTransactionService;
@@ -20,7 +19,6 @@ public class StockTransactionsController : BaseApiController
     }
 
     [HttpPost("purchase")]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
     [ProducesResponseType(typeof(ApiResponse<StockTransactionDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<StockTransactionDto>), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<StockTransactionDto>>> Purchase(
@@ -37,7 +35,6 @@ public class StockTransactionsController : BaseApiController
     }
 
     [HttpPost("sale")]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<StockTransactionDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<StockTransactionDto>>), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<StockTransactionDto>>>> Sale(
@@ -54,7 +51,6 @@ public class StockTransactionsController : BaseApiController
     }
 
     [HttpPost("return")]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
     [ProducesResponseType(typeof(ApiResponse<StockTransactionDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<StockTransactionDto>), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<StockTransactionDto>>> Return(
@@ -71,7 +67,6 @@ public class StockTransactionsController : BaseApiController
     }
 
     [HttpPost("adjustment")]
-    [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<StockTransactionDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<StockTransactionDto>), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<StockTransactionDto>>> Adjustment(
@@ -88,7 +83,6 @@ public class StockTransactionsController : BaseApiController
     }
 
     [HttpGet]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<StockTransactionDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<StockTransactionDto>>>> GetAll(
         CancellationToken cancellationToken)
@@ -98,7 +92,6 @@ public class StockTransactionsController : BaseApiController
     }
 
     [HttpGet("product/{productInventoryId:int}")]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<StockTransactionDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<StockTransactionDto>>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<StockTransactionDto>>>> GetByProduct(
@@ -107,21 +100,5 @@ public class StockTransactionsController : BaseApiController
     {
         var result = await _stockTransactionService.GetByProductAsync(productInventoryId, cancellationToken);
         return result.Success ? Ok(result) : NotFound(result);
-    }
-
-    private bool TryGetCurrentUserId(out int userId, out ActionResult? unauthorizedResult)
-    {
-        unauthorizedResult = null;
-        userId = 0;
-
-        var claimValue = User.FindFirst("UserId")?.Value;
-        if (claimValue is null || !int.TryParse(claimValue, out userId))
-        {
-            unauthorizedResult = Unauthorized(ApiResponseHelper.ErrorResponse<object?>(
-                "Unable to determine the current user from the token."));
-            return false;
-        }
-
-        return true;
     }
 }

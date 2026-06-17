@@ -1,0 +1,38 @@
+<section class="provall-page provall-page--no-nav">
+  <div class="provall-back-row">
+    <button class="provall-back-button" type="button" (click)="goBack()">← Back</button>
+  </div>
+
+  @if (loading()) {
+    <app-page-state kind="loading" />
+  } @else if (failureKind()) {
+    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+  } @else if (batch()) {
+    <app-page-header title="Edit Batch" [subtitle]="batchNumber()" [showLogo]="false" />
+
+    <form class="batch-form" [formGroup]="form" (submit)="$event.preventDefault(); save()">
+      <label class="batch-form__field">
+        <span>Supplier</span>
+        <select formControlName="supplierId">
+          <option value="">Select supplier</option>
+          @for (supplier of suppliers(); track supplier.supplierId) {
+            <option [value]="supplier.supplierId">{{ supplierLabel(supplier) }}</option>
+          }
+        </select>
+      </label>
+
+      <app-provall-input label="Quantity" type="number" placeholder="100" formControlName="quantity" />
+      <app-provall-input label="Expiry Date (MM/YYYY)" placeholder="12/2027" formControlName="expiryDate" />
+
+      @if (saveError()) {
+        <p class="batch-form__error">{{ saveError() }}</p>
+      }
+
+      <button class="batch-form__submit" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Update Batch' }}
+      </button>
+    </form>
+  } @else {
+    <app-page-state kind="empty" message="Batch not found." />
+  }
+</section>

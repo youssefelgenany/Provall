@@ -1,0 +1,69 @@
+<section class="provall-page provall-page--no-nav">
+  <div class="provall-back-row">
+    <button class="provall-back-button" type="button" (click)="goBack()">← Back</button>
+  </div>
+
+  @if (loading()) {
+    <app-page-state kind="loading" />
+  } @else if (failureKind()) {
+    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+  } @else if (product(); as item) {
+    <app-page-header [title]="title()" [showLogo]="false" />
+
+    <app-provall-card>
+      <p class="detail-row"><span>English Name</span><strong>{{ item.productNameEn || '—' }}</strong></p>
+      <p class="detail-row"><span>Arabic Name</span><strong>{{ item.productNameAr }}</strong></p>
+      <p class="detail-row"><span>Product Type</span><strong>{{ productTypeName() }}</strong></p>
+      <p class="detail-row"><span>Unit</span><strong>{{ item.unit }}</strong></p>
+      <p class="detail-row">
+        <span>Selling Price</span>
+        <strong>
+          @if (sellingPrice() !== null) {
+            {{ sellingPrice() | currency }}
+          } @else {
+            —
+          }
+        </strong>
+      </p>
+      <p class="detail-row"><span>Current Stock</span><strong>{{ item.totalStock | number }}</strong></p>
+    </app-provall-card>
+
+    <div class="detail-actions">
+      <button class="detail-actions__btn" type="button" (click)="addBatch()">Add Batch</button>
+    </div>
+
+    <h2 class="provall-section-title">Batches</h2>
+    @if (batches().length === 0) {
+      <app-page-state kind="empty" message="No batches for this product yet." />
+    } @else {
+      <div class="provall-list">
+        @for (batch of batches(); track batch.productBatchId) {
+          <app-provall-card>
+            <div class="batch-card">
+              <div class="batch-card__header">
+                <p class="batch-card__number">{{ batch.batchNumber }}</p>
+                <span class="batch-card__expiry" [class]="expiryClass(batch)">
+                  {{ expiryLabel(batch) }} · {{ daysRemaining(batch) }} days
+                </span>
+              </div>
+              <p class="batch-card__row"><span>Supplier</span><strong>{{ supplierName(batch) }}</strong></p>
+              <p class="batch-card__row">
+                <span>Quantity</span><strong>{{ batch.quantity | number }} {{ batch.unit || item.unit }}</strong>
+              </p>
+              <p class="batch-card__row">
+                <span>Manufacturing</span><strong>{{ productionLabel(batch) }}</strong>
+              </p>
+              <p class="batch-card__row"><span>Created By</span><strong>{{ createdBy(batch) }}</strong></p>
+              <p class="batch-card__row"><span>Created At</span><strong>{{ createdAt(batch) }}</strong></p>
+              <button class="batch-card__edit" type="button" (click)="editBatch(batch.productBatchId)">
+                Edit Batch
+              </button>
+            </div>
+          </app-provall-card>
+        }
+      </div>
+    }
+  } @else {
+    <app-page-state kind="empty" message="Product not found." />
+  }
+</section>

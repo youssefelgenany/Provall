@@ -1,0 +1,44 @@
+<article class="printable-report" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'" id="payment-report-print">
+  <header class="printable-report__header">
+    <h1 class="printable-report__brand">{{ labels.brand }}</h1>
+    <p class="printable-report__title">{{ labels.title }}</p>
+    <p class="printable-report__subtitle">{{ referenceLabel() }}</p>
+    <p class="printable-report__meta">{{ labels.exported }}: {{ formatExportedAt() }}</p>
+  </header>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels.sectionPayment }}</h2>
+    <dl class="printable-report__grid">
+      <div><dt>{{ labels.paymentFields[0] }}</dt><dd>{{ referenceLabel() }}</dd></div>
+      <div><dt>{{ labels.paymentFields[1] }}</dt><dd>{{ formatDate(payment().createdAt) }}</dd></div>
+      <div><dt>{{ labels.paymentFields[2] }}</dt><dd>{{ formatMoney(payment().amount) }}</dd></div>
+      <div><dt>{{ labels.paymentFields[3] }}</dt><dd>{{ methodLabel() }}</dd></div>
+      <div><dt>{{ labels.paymentFields[4] }}</dt><dd>{{ typeLabel() }}</dd></div>
+      <div><dt>{{ labels.paymentFields[5] }}</dt><dd>{{ payment().notes?.trim() || labels.empty }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels.sectionClient }}</h2>
+    <dl class="printable-report__grid">
+      <div><dt>{{ labels.clientFields[0] }}</dt><dd>{{ client().clientId }}</dd></div>
+      <div><dt>{{ labels.clientFields[1] }}</dt><dd>{{ client().clientNameEn || labels.empty }}</dd></div>
+      <div><dt>{{ labels.clientFields[2] }}</dt><dd>{{ client().clientNameAr || labels.empty }}</dd></div>
+      <div><dt>{{ labels.clientFields[3] }}</dt><dd>{{ client().phoneNumber || labels.empty }}</dd></div>
+      <div><dt>{{ labels.clientFields[4] }}</dt><dd>{{ formatMoney(client().currentDebt) }}</dd></div>
+      <div><dt>{{ labels.clientFields[5] }}</dt><dd>{{ formatMoney(client().currentBalance) }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels.sectionOrder }}</h2>
+    <dl class="printable-report__grid">
+      <div><dt>{{ labels.orderFields[0] }}</dt><dd>{{ orderNumberLabel() }}</dd></div>
+      <div><dt>{{ labels.orderFields[1] }}</dt><dd>{{ orderTotal() }}</dd></div>
+      <div><dt>{{ labels.orderFields[2] }}</dt><dd>{{ orderPaid() }}</dd></div>
+      <div><dt>{{ labels.orderFields[3] }}</dt><dd>{{ orderRemaining() }}</dd></div>
+    </dl>
+  </section>
+
+  <footer class="printable-report__footer">{{ labels.footer }}</footer>
+</article>

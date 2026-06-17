@@ -1,0 +1,322 @@
+.clients-page {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.clients-page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.clients-page__title {
+  margin: 0;
+  font-size: var(--provall-font-title);
+  font-weight: 700;
+  color: var(--provall-primary);
+  letter-spacing: -0.025em;
+}
+
+.clients-page__subtitle {
+  margin: 0.375rem 0 0;
+  font-size: var(--provall-font-nav);
+  color: var(--provall-text-muted);
+}
+
+.clients-page__export {
+  height: 2rem;
+  font-size: var(--provall-font-label);
+  font-weight: 600;
+}
+
+.clients-page__export-group {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.clients-page__export-main {
+  height: 2rem;
+  font-size: var(--provall-font-label);
+  font-weight: 600;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-inline-end: none;
+}
+
+.clients-page__export-toggle {
+  min-width: 2rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+
+  mat-icon {
+    margin: 0;
+  }
+}
+
+.clients-page__filters {
+  margin-bottom: 1.25rem;
+  padding: 0.875rem 1rem;
+}
+
+.clients-filters__search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 480px;
+  height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--provall-border);
+  border-radius: var(--provall-radius-pill);
+  background-color: var(--provall-background);
+}
+
+.clients-filters__search-icon {
+  --provall-icon-size: 16px;
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  color: var(--provall-text-muted);
+}
+
+.clients-filters__search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: var(--provall-font-label);
+  color: var(--provall-text-secondary);
+}
+
+.clients-page__table-section {
+  overflow: hidden;
+}
+
+.clients-page__skeleton {
+  padding: 20px 24px 24px;
+}
+
+.skeleton {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #f2f1ed 25%, #eceae4 50%, #f2f1ed 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.2s ease-in-out infinite;
+}
+
+.skeleton--row {
+  height: 3.5rem;
+  margin-bottom: 0.375rem;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.clients-table-wrap {
+  overflow-x: auto;
+  padding: 20px 24px 24px;
+}
+
+.clients-table {
+  width: max-content;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--provall-font-nav);
+
+  th,
+  td {
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-bottom: 1px solid #f2f1ed;
+    vertical-align: middle;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  th {
+    font-size: var(--provall-font-label);
+    font-weight: 700;
+    color: var(--provall-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    background: var(--provall-surface);
+    text-align: start;
+  }
+
+  td {
+    color: var(--provall-text-secondary);
+    text-align: start;
+  }
+
+  tbody tr {
+    height: auto;
+    max-height: 72px;
+  }
+
+  tbody tr:hover td {
+    background-color: var(--provall-surface-tint);
+  }
+}
+
+.clients-table__col-id {
+  width: 60px;
+}
+
+.clients-table__col-name {
+  width: 220px;
+}
+
+.clients-table__col-phone {
+  width: 140px;
+}
+
+.clients-table__col-opening,
+.clients-table__col-sales,
+.clients-table__col-refunds,
+.clients-table__col-profit,
+.clients-table__col-paid,
+.clients-table__col-debt,
+.clients-table__col-credit {
+  width: 130px;
+}
+
+.clients-table__col-actions {
+  width: 80px;
+}
+
+.clients-table th.clients-table__col-opening,
+.clients-table th.clients-table__col-sales,
+.clients-table th.clients-table__col-refunds,
+.clients-table th.clients-table__col-profit,
+.clients-table th.clients-table__col-paid,
+.clients-table th.clients-table__col-debt,
+.clients-table th.clients-table__col-credit,
+.clients-table td.clients-table__col-opening,
+.clients-table td.clients-table__col-sales,
+.clients-table td.clients-table__col-refunds,
+.clients-table td.clients-table__col-profit,
+.clients-table td.clients-table__col-paid,
+.clients-table td.clients-table__col-debt,
+.clients-table td.clients-table__col-credit {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clients-table td.clients-table__col-name {
+  vertical-align: top;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.clients-table th.clients-table__col-actions,
+.clients-table td.clients-table__col-actions {
+  text-align: center;
+  padding-inline: 4px;
+}
+
+.clients-table__name-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.clients-table__name-en {
+  display: block;
+  width: 100%;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--provall-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clients-table__name-ar {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  color: var(--provall-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clients-table__amount--debt {
+  color: #dc2626;
+}
+
+.clients-table__amount--credit {
+  color: #16a34a;
+}
+
+.clients-table td.clients-table__col-phone {
+  white-space: nowrap;
+}
+
+.clients-table__action-btn {
+  --mdc-icon-button-state-layer-size: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  color: var(--provall-text-muted);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--provall-text-muted);
+
+  mat-icon {
+    --provall-icon-size: 40px;
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    opacity: 0.6;
+  }
+
+  p {
+    margin: 0;
+    font-size: var(--provall-font-nav);
+  }
+}
+
+.empty-state--compact {
+  padding: 2rem 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .clients-page__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

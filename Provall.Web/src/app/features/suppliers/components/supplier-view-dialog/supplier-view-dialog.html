@@ -1,0 +1,289 @@
+<provall-form-dialog-shell
+  [title]="'SUPPLIERS.PROFILE.TITLE' | translate"
+  [hideHeaderText]="true"
+  [closeAriaLabel]="'SUPPLIERS.ACTIONS.CLOSE' | translate"
+  (closed)="close()"
+>
+  <div class="provall-dialog__body supplier-view">
+    @if (loading()) {
+      <div class="supplier-view__loading">
+        <mat-progress-spinner diameter="40" mode="indeterminate" />
+      </div>
+    } @else if (loadError() && !supplier()) {
+      <div class="supplier-view__error">{{ 'SUPPLIERS.LOAD_ERROR' | translate }}</div>
+    } @else if (supplier(); as profile) {
+      <header class="supplier-view__profile-header">
+        <div class="supplier-view__header-top">
+          <div>
+            <h2 class="supplier-view__name-en">{{ profile.supplierNameEn || '—' }}</h2>
+            <p class="supplier-view__name-ar">{{ profile.supplierNameAr || '—' }}</p>
+            <div class="supplier-view__meta">
+              <span class="supplier-view__meta-item">
+                <span class="supplier-view__meta-label">{{ 'SUPPLIERS.PROFILE.PHONE_LABEL' | translate }}:</span>
+                {{ profile.phoneNumber || '—' }}
+              </span>
+              <span class="supplier-view__meta-item">
+                <span class="supplier-view__meta-label">{{ 'SUPPLIERS.PROFILE.SUPPLIER_ID_LABEL' | translate }}:</span>
+                {{ profile.supplierId }}
+              </span>
+            </div>
+          </div>
+          <button type="button" mat-stroked-button class="supplier-view__record-btn" (click)="openPaymentDialog()">
+            <mat-icon fontSet="material-symbols-outlined">payments</mat-icon>
+            {{ 'SUPPLIERS.PAYMENTS.RECORD' | translate }}
+          </button>
+        </div>
+      </header>
+
+      <nav class="supplier-view__tabs" aria-label="Supplier details tabs">
+        <button type="button" class="supplier-view__tab" [class.supplier-view__tab--active]="activeTab() === 0" (click)="setTab(0)">
+          {{ 'SUPPLIERS.PROFILE.TAB_OVERVIEW' | translate }}
+        </button>
+        <button type="button" class="supplier-view__tab" [class.supplier-view__tab--active]="activeTab() === 1" (click)="setTab(1)">
+          {{ 'SUPPLIERS.PROFILE.TAB_PURCHASES' | translate }}
+        </button>
+        <button type="button" class="supplier-view__tab" [class.supplier-view__tab--active]="activeTab() === 2" (click)="setTab(2)">
+          {{ 'SUPPLIERS.PROFILE.TAB_PAYMENTS' | translate }}
+        </button>
+        <button type="button" class="supplier-view__tab" [class.supplier-view__tab--active]="activeTab() === 3" (click)="setTab(3)">
+          {{ 'SUPPLIERS.PROFILE.TAB_LEDGER' | translate }}
+        </button>
+      </nav>
+
+      @if (activeTab() === 0) {
+        <section class="supplier-view__card provall-surface provall-surface--static">
+          <h3 class="supplier-view__section-title">{{ 'SUPPLIERS.PROFILE.BASIC_INFO' | translate }}</h3>
+          <dl class="supplier-view__info-grid">
+            <div class="supplier-view__info-item">
+              <dt>{{ 'SUPPLIERS.TABLE.ID' | translate }}</dt>
+              <dd>{{ profile.supplierId }}</dd>
+            </div>
+            <div class="supplier-view__info-item">
+              <dt>{{ 'SUPPLIERS.TABLE.NAME_EN' | translate }}</dt>
+              <dd>{{ profile.supplierNameEn || '—' }}</dd>
+            </div>
+            <div class="supplier-view__info-item">
+              <dt>{{ 'SUPPLIERS.TABLE.NAME_AR' | translate }}</dt>
+              <dd>{{ profile.supplierNameAr || '—' }}</dd>
+            </div>
+            <div class="supplier-view__info-item">
+              <dt>{{ 'SUPPLIERS.TABLE.PHONE' | translate }}</dt>
+              <dd>{{ profile.phoneNumber || '—' }}</dd>
+            </div>
+            <div class="supplier-view__info-item">
+              <dt>{{ 'SUPPLIERS.TABLE.ADDRESS' | translate }}</dt>
+              <dd>{{ profile.address || '—' }}</dd>
+            </div>
+            <div class="supplier-view__info-item">
+              <dt>{{ 'SUPPLIERS.PROFILE.CREATED' | translate }}</dt>
+              <dd>{{ formatDate(profile.createdAt) }}</dd>
+            </div>
+            <div class="supplier-view__info-item">
+              <dt>{{ 'SUPPLIERS.PROFILE.LAST_PURCHASE' | translate }}</dt>
+              <dd>{{ formatDate(lastPurchaseDate()) }}</dd>
+            </div>
+            <div class="supplier-view__info-item">
+              <dt>{{ 'SUPPLIERS.PROFILE.LAST_PAYMENT' | translate }}</dt>
+              <dd>{{ formatDate(lastPaymentDate()) }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="supplier-view__section">
+          <h3 class="supplier-view__section-title">{{ 'SUPPLIERS.PROFILE.FINANCIAL_SUMMARY' | translate }}</h3>
+          <div class="supplier-view__kpi-grid">
+            @for (card of financialCards(); track card.key) {
+              <article class="supplier-kpi provall-surface supplier-kpi--{{ card.tone }}">
+                <div class="supplier-kpi__icon-wrap">
+                  <mat-icon class="supplier-kpi__icon" fontSet="material-symbols-outlined">{{ card.icon }}</mat-icon>
+                </div>
+                <p class="supplier-kpi__label">{{ card.labelKey | translate }}</p>
+                <p class="supplier-kpi__value">{{ card.value }}</p>
+              </article>
+            }
+          </div>
+        </section>
+      }
+
+      @if (activeTab() === 1) {
+        <section class="supplier-view__card provall-surface provall-surface--static">
+          <h3 class="supplier-view__section-title">{{ 'SUPPLIERS.PROFILE.TAB_PURCHASES' | translate }}</h3>
+          @if (sortedBatches().length === 0) {
+            <p class="supplier-view__empty">{{ 'SUPPLIERS.PROFILE.NO_PURCHASES' | translate }}</p>
+          } @else {
+            <div class="supplier-view__table-wrap">
+              <table class="supplier-view__table">
+                <thead>
+                  <tr>
+                    <th>{{ 'SUPPLIERS.PURCHASES.BATCH' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.PURCHASES.PRODUCT' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.PURCHASES.QUANTITY' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.PURCHASES.PRICE' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.PURCHASES.COST' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.PURCHASES.PAID' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.PURCHASES.REMAINING' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.PURCHASES.DATE' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.PURCHASES.STATUS' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (batch of paginatedBatches(); track batch.productBatchId) {
+                    <tr>
+                      <td>{{ batch.batchNumber }}</td>
+                      <td>{{ productName(batch) }}</td>
+                      <td class="supplier-view__cell--numeric">{{ batch.quantity }}</td>
+                      <td class="supplier-view__cell--numeric">{{ formatMoney(batch.purchasePrice) }}</td>
+                      <td class="supplier-view__cell--numeric">{{ formatMoney(batch.totalBatchCost) }}</td>
+                      <td class="supplier-view__cell--numeric">{{ formatMoney(batch.amountPaidAtCreation) }}</td>
+                      <td class="supplier-view__cell--numeric">{{ formatMoney(batch.remainingAmount) }}</td>
+                      <td>{{ formatDate(batch.purchaseDate) }}</td>
+                      <td>
+                        <span class="status-badge status-badge--{{ batch.paymentStatus.toLowerCase() }}">
+                          {{ batchStatusKey(batch.paymentStatus) | translate }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <mat-paginator
+              class="supplier-view__paginator"
+              [length]="sortedBatches().length"
+              [pageIndex]="purchasesPageIndex()"
+              [pageSize]="purchasesPageSize()"
+              [pageSizeOptions]="[5, 10, 25]"
+              [showFirstLastButtons]="true"
+              (page)="onPurchasesPageChange($event)"
+            />
+          }
+        </section>
+      }
+
+      @if (activeTab() === 2) {
+        <section class="supplier-view__card provall-surface provall-surface--static">
+          <h3 class="supplier-view__section-title">{{ 'SUPPLIERS.PROFILE.TAB_PAYMENTS' | translate }}</h3>
+          @if (sortedPayments().length === 0) {
+            <p class="supplier-view__empty">{{ 'SUPPLIERS.PROFILE.NO_PAYMENTS' | translate }}</p>
+          } @else {
+            <div class="supplier-view__table-wrap">
+              <table class="supplier-view__table">
+                <thead>
+                  <tr>
+                    <th>{{ 'SUPPLIERS.PAYMENTS.AMOUNT' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.PAYMENTS.METHOD' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.PAYMENTS.REFERENCE' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.PAYMENTS.RECORDED_BY' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.PAYMENTS.RECORDED_AT' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.PAYMENTS.NOTES' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (payment of paginatedPayments(); track payment.supplierPaymentId) {
+                    <tr>
+                      <td class="supplier-view__cell--numeric">{{ formatMoney(payment.amount) }}</td>
+                      <td>{{ paymentMethodLabel(payment.paymentMethod) | translate }}</td>
+                      <td>#{{ payment.supplierPaymentId }}</td>
+                      <td>{{ payment.createdByUserName || '—' }}</td>
+                      <td>{{ formatDate(payment.createdAt) }}</td>
+                      <td>{{ payment.notes || '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <mat-paginator
+              class="supplier-view__paginator"
+              [length]="sortedPayments().length"
+              [pageIndex]="paymentsPageIndex()"
+              [pageSize]="paymentsPageSize()"
+              [pageSizeOptions]="[5, 10, 25]"
+              [showFirstLastButtons]="true"
+              (page)="onPaymentsPageChange($event)"
+            />
+          }
+        </section>
+      }
+
+      @if (activeTab() === 3) {
+        <section class="supplier-view__card provall-surface provall-surface--static">
+          <h3 class="supplier-view__section-title">{{ 'SUPPLIERS.PROFILE.TAB_LEDGER' | translate }}</h3>
+          @if (sortedLedger().length === 0) {
+            <p class="supplier-view__empty">{{ 'SUPPLIERS.PROFILE.NO_LEDGER' | translate }}</p>
+          } @else {
+            <div class="supplier-view__table-wrap">
+              <table class="supplier-view__table">
+                <thead>
+                  <tr>
+                    <th>{{ 'SUPPLIERS.LEDGER.DATE' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.LEDGER.TYPE' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.LEDGER.REFERENCE' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.LEDGER.DEBIT' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.LEDGER.CREDIT' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.LEDGER.BALANCE' | translate }}</th>
+                    <th>{{ 'SUPPLIERS.LEDGER.NOTES' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (entry of paginatedLedger(); track entry.ledgerId) {
+                    <tr>
+                      <td>{{ formatDate(entry.createdAt) }}</td>
+                      <td>{{ ledgerTypeLabel(entry.transactionType) | translate }}</td>
+                      <td>{{ entry.referenceLabel || '—' }}</td>
+                      <td class="supplier-view__cell--numeric">{{ entry.debit > 0 ? formatMoney(entry.debit) : '—' }}</td>
+                      <td class="supplier-view__cell--numeric">{{ entry.credit > 0 ? formatMoney(entry.credit) : '—' }}</td>
+                      <td class="supplier-view__cell--numeric">{{ formatMoney(entry.runningBalance) }}</td>
+                      <td>{{ entry.notes || '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <mat-paginator
+              class="supplier-view__paginator"
+              [length]="sortedLedger().length"
+              [pageIndex]="ledgerPageIndex()"
+              [pageSize]="ledgerPageSize()"
+              [pageSizeOptions]="[5, 10, 25]"
+              [showFirstLastButtons]="true"
+              (page)="onLedgerPageChange($event)"
+            />
+          }
+        </section>
+      }
+    }
+  </div>
+
+  <footer class="provall-dialog__footer">
+    <div class="supplier-view__export-group">
+      <button
+        type="button"
+        class="provall-dialog__btn provall-dialog__btn--primary supplier-view__export-main"
+        [disabled]="exporting() || !supplier()"
+        (click)="exportSupplierReport('EN')"
+      >
+        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+        {{ exporting() ? ('SUPPLIERS.ACTIONS.EXPORTING' | translate) : ('SUPPLIERS.ACTIONS.EXPORT_REPORT' | translate) }}
+      </button>
+      <button
+        type="button"
+        class="provall-dialog__btn provall-dialog__btn--primary supplier-view__export-toggle"
+        [disabled]="exporting() || !supplier()"
+        [matMenuTriggerFor]="supplierExportMenu"
+        [attr.aria-label]="'SUPPLIERS.ACTIONS.EXPORT_REPORT' | translate"
+      >
+        <mat-icon fontSet="material-symbols-outlined">arrow_drop_down</mat-icon>
+      </button>
+    </div>
+    <mat-menu #supplierExportMenu="matMenu" xPosition="before">
+      <button mat-menu-item type="button" (click)="exportSupplierReport('EN')">
+        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+        <span>{{ 'SUPPLIERS.ACTIONS.EXPORT_ENGLISH_REPORT' | translate }}</span>
+      </button>
+      <button mat-menu-item type="button" (click)="exportSupplierReport('AR')">
+        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+        <span>{{ 'SUPPLIERS.ACTIONS.EXPORT_ARABIC_REPORT' | translate }}</span>
+      </button>
+    </mat-menu>
+  </footer>
+</provall-form-dialog-shell>

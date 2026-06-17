@@ -3,6 +3,7 @@ namespace Proval.API.DTOs.ProductBatches;
 public class CreateProductBatchDto
 {
     public int ProductInventoryId { get; set; }
+    public int? SupplierId { get; set; }
     public string BatchNumber { get; set; } = string.Empty;
     public decimal Quantity { get; set; }
     public decimal PurchasePrice { get; set; }

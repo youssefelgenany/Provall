@@ -1,0 +1,32 @@
+.provall-card {
+  background: var(--provall-card);
+  border: 1px solid var(--provall-border);
+  border-radius: var(--provall-radius-card);
+  box-shadow: var(--provall-shadow-card);
+  padding: 20px;
+  transition:
+    transform var(--provall-transition),
+    box-shadow var(--provall-transition),
+    border-color var(--provall-transition);
+
+  &--clickable {
+    cursor: pointer;
+
+    &:active {
+      transform: scale(0.985);
+      box-shadow: var(--provall-shadow-soft);
+    }
+  }
+
+  &--success {
+    border-color: rgba(34, 197, 94, 0.25);
+  }
+
+  &--warning {
+    border-color: rgba(245, 158, 11, 0.25);
+  }
+
+  &--danger {
+    border-color: rgba(239, 68, 68, 0.25);
+  }
+}

@@ -1,0 +1,22 @@
+<section class="provall-page provall-page--no-nav">
+  <div class="provall-back-row">
+    <button class="provall-back-button" type="button" (click)="goBack()">← Back</button>
+  </div>
+
+  @if (order) {
+    <app-page-header [title]="order.number" [showLogo]="false" />
+
+    <app-provall-card>
+      <p class="detail-row"><span>Client</span><strong>{{ order.client }}</strong></p>
+      <p class="detail-row"><span>Date</span><strong>{{ order.date }}</strong></p>
+      <p class="detail-row"><span>Status</span><strong>{{ order.status }}</strong></p>
+      <p class="detail-row"><span>Total</span><strong>{{ order.total | currency:'EGP':'symbol':'1.0-0' }}</strong></p>
+    </app-provall-card>
+
+    <button class="order-detail__action" type="button" (click)="openInvoiceActions()">
+      Invoice Actions
+    </button>
+  } @else {
+    <p class="provall-empty-state">Order not found.</p>
+  }
+</section>

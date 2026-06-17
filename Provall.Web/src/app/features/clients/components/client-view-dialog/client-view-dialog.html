@@ -1,0 +1,254 @@
+<provall-form-dialog-shell
+  [title]="'CLIENTS.PROFILE.TITLE' | translate"
+  [hideHeaderText]="true"
+  [closeAriaLabel]="'CLIENTS.ACTIONS.CLOSE' | translate"
+  (closed)="close()"
+>
+  <div class="provall-dialog__body client-view">
+    @if (loading()) {
+      <div class="client-view__loading">
+        <mat-progress-spinner diameter="40" mode="indeterminate" />
+      </div>
+    } @else if (loadError() && !client()) {
+      <div class="client-view__error">{{ 'CLIENTS.LOAD_ERROR' | translate }}</div>
+    } @else if (client(); as profile) {
+      <header class="client-view__profile-header">
+        <h2 class="client-view__name-en">{{ profile.clientNameEn || '—' }}</h2>
+        <p class="client-view__name-ar">{{ profile.clientNameAr || '—' }}</p>
+        <div class="client-view__meta">
+          <span class="client-view__meta-item">
+            <span class="client-view__meta-label">{{ 'CLIENTS.PROFILE.PHONE_LABEL' | translate }}:</span>
+            {{ profile.phoneNumber || '—' }}
+          </span>
+          <span class="client-view__meta-item">
+            <span class="client-view__meta-label">{{ 'CLIENTS.PROFILE.CLIENT_ID_LABEL' | translate }}:</span>
+            {{ profile.clientId }}
+          </span>
+        </div>
+      </header>
+
+      <section class="client-view__card provall-surface provall-surface--static">
+        <h3 class="client-view__section-title">{{ 'CLIENTS.PROFILE.BASIC_INFO' | translate }}</h3>
+        <dl class="client-view__info-grid">
+          <div class="client-view__info-item">
+            <dt>{{ 'CLIENTS.TABLE.ID' | translate }}</dt>
+            <dd>{{ profile.clientId }}</dd>
+          </div>
+          <div class="client-view__info-item">
+            <dt>{{ 'CLIENTS.TABLE.PHONE' | translate }}</dt>
+            <dd>{{ profile.phoneNumber || '—' }}</dd>
+          </div>
+          <div class="client-view__info-item">
+            <dt>{{ 'CLIENTS.TABLE.NAME_EN' | translate }}</dt>
+            <dd>{{ profile.clientNameEn || '—' }}</dd>
+          </div>
+          <div class="client-view__info-item">
+            <dt>{{ 'CLIENTS.TABLE.NAME_AR' | translate }}</dt>
+            <dd>{{ profile.clientNameAr || '—' }}</dd>
+          </div>
+          <div class="client-view__info-item">
+            <dt>{{ 'CLIENTS.TABLE.ADDRESS' | translate }}</dt>
+            <dd>{{ profile.address || '—' }}</dd>
+          </div>
+          <div class="client-view__info-item">
+            <dt>{{ 'CLIENTS.TABLE.CREATED' | translate }}</dt>
+            <dd>{{ formatDate(profile.createdAt) }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="client-view__section">
+        <h3 class="client-view__section-title">{{ 'CLIENTS.PROFILE.FINANCIAL_SUMMARY' | translate }}</h3>
+        <div class="client-view__kpi-grid">
+          @for (card of financialCards(); track card.key) {
+            <article class="client-kpi provall-surface client-kpi--{{ card.tone }}">
+              <div class="client-kpi__icon-wrap">
+                <mat-icon class="client-kpi__icon" fontSet="material-symbols-outlined">{{ card.icon }}</mat-icon>
+              </div>
+              <p class="client-kpi__label">{{ card.labelKey | translate }}</p>
+              <p class="client-kpi__value">{{ card.value }}</p>
+            </article>
+          }
+        </div>
+      </section>
+
+      <section class="client-view__card provall-surface provall-surface--static">
+        <h3 class="client-view__section-title">{{ 'CLIENTS.PROFILE.ORDERS_HISTORY' | translate }}</h3>
+        @if (sortedOrders().length === 0) {
+          <p class="client-view__empty">{{ 'CLIENTS.PROFILE.NO_ORDERS' | translate }}</p>
+        } @else {
+          <div class="client-view__table-wrap">
+            <table class="client-view__table">
+              <thead>
+                <tr>
+                  <th>{{ 'CLIENTS.ORDERS.ORDER_NUMBER' | translate }}</th>
+                  <th>{{ 'CLIENTS.ORDERS.DATE' | translate }}</th>
+                  <th>{{ 'CLIENTS.ORDERS.TOTAL' | translate }}</th>
+                  <th>{{ 'CLIENTS.ORDERS.PAYMENT_METHOD' | translate }}</th>
+                  <th>{{ 'CLIENTS.ORDERS.STATUS' | translate }}</th>
+                  <th>{{ 'CLIENTS.TABLE.ACTIONS' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (order of paginatedOrders(); track order.orderId) {
+                  <tr>
+                    <td>{{ order.orderNumber }}</td>
+                    <td>{{ formatDate(order.createdAt) }}</td>
+                    <td class="client-view__cell--numeric">{{ formatMoney(order.totalAmount) }}</td>
+                    <td>{{ paymentMethodLabel(order) | translate }}</td>
+                    <td>
+                      <span class="status-badge status-badge--{{ orderStatusCss(order) }}">
+                        {{ orderStatusLabel(order) | translate }}
+                      </span>
+                    </td>
+                    <td class="client-view__cell--actions">
+                      <button
+                        type="button"
+                        mat-icon-button
+                        class="client-view__action-btn"
+                        [matTooltip]="'CLIENTS.ACTIONS.VIEW' | translate"
+                        (click)="viewOrder(order)"
+                      >
+                        <mat-icon fontSet="material-symbols-outlined">visibility</mat-icon>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <mat-paginator
+            class="client-view__paginator"
+            [length]="sortedOrders().length"
+            [pageIndex]="ordersPageIndex()"
+            [pageSize]="ordersPageSize()"
+            [pageSizeOptions]="[5, 10, 25]"
+            [showFirstLastButtons]="true"
+            (page)="onOrdersPageChange($event)"
+          />
+        }
+      </section>
+
+      <section class="client-view__card provall-surface provall-surface--static">
+        <h3 class="client-view__section-title">{{ 'CLIENTS.PROFILE.PAYMENTS_HISTORY' | translate }}</h3>
+        @if (sortedPayments().length === 0) {
+          <p class="client-view__empty">{{ 'CLIENTS.PROFILE.NO_PAYMENTS' | translate }}</p>
+        } @else {
+          <div class="client-view__table-wrap">
+            <table class="client-view__table">
+              <thead>
+                <tr>
+                  <th>{{ 'CLIENTS.PAYMENTS.DATE' | translate }}</th>
+                  <th>{{ 'CLIENTS.PAYMENTS.AMOUNT' | translate }}</th>
+                  <th>{{ 'CLIENTS.PAYMENTS.METHOD' | translate }}</th>
+                  <th>{{ 'CLIENTS.PAYMENTS.REFERENCE' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (payment of paginatedPayments(); track payment.paymentId) {
+                  <tr>
+                    <td>{{ formatDate(payment.createdAt) }}</td>
+                    <td class="client-view__cell--numeric">{{ formatMoney(payment.amount) }}</td>
+                    <td>{{ clientPaymentMethodLabel(payment) | translate }}</td>
+                    <td>{{ payment.reference || '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <mat-paginator
+            class="client-view__paginator"
+            [length]="sortedPayments().length"
+            [pageIndex]="paymentsPageIndex()"
+            [pageSize]="paymentsPageSize()"
+            [pageSizeOptions]="[5, 10, 25]"
+            [showFirstLastButtons]="true"
+            (page)="onPaymentsPageChange($event)"
+          />
+        }
+      </section>
+
+      <section class="client-view__card provall-surface provall-surface--static">
+        <h3 class="client-view__section-title">{{ 'CLIENTS.PROFILE.REFUNDS_HISTORY' | translate }}</h3>
+        @if (sortedRefunds().length === 0) {
+          <p class="client-view__empty">{{ 'CLIENTS.PROFILE.NO_REFUNDS' | translate }}</p>
+        } @else {
+          <div class="client-view__table-wrap">
+            <table class="client-view__table">
+              <thead>
+                <tr>
+                  <th>{{ 'CLIENTS.REFUNDS.DATE' | translate }}</th>
+                  <th>{{ 'CLIENTS.REFUNDS.TYPE' | translate }}</th>
+                  <th>{{ 'CLIENTS.REFUNDS.METHOD' | translate }}</th>
+                  <th>{{ 'CLIENTS.REFUNDS.AMOUNT' | translate }}</th>
+                  <th>{{ 'CLIENTS.REFUNDS.REASON' | translate }}</th>
+                  <th>{{ 'CLIENTS.REFUNDS.USER' | translate }}</th>
+                  <th>{{ 'CLIENTS.REFUNDS.STATUS' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (refund of paginatedRefunds(); track refund.refundId) {
+                  <tr>
+                    <td>{{ formatDate(refund.createdAt) }}</td>
+                    <td>{{ refundTypeLabel(refund) | translate }}</td>
+                    <td>{{ refundMethodLabel(refund) | translate }}</td>
+                    <td class="client-view__cell--numeric">{{ formatMoney(refund.refundAmount) }}</td>
+                    <td>{{ refund.notes || '—' }}</td>
+                    <td>{{ refund.createdByUserName || '—' }}</td>
+                    <td>
+                      <span class="status-badge status-badge--{{ refundStatusCss(refund) }}">
+                        {{ refundStatusLabel(refund) | translate }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <mat-paginator
+            class="client-view__paginator"
+            [length]="sortedRefunds().length"
+            [pageIndex]="refundsPageIndex()"
+            [pageSize]="refundsPageSize()"
+            [pageSizeOptions]="[5, 10, 25]"
+            [showFirstLastButtons]="true"
+            (page)="onRefundsPageChange($event)"
+          />
+        }
+      </section>
+    }
+  </div>
+
+  <footer class="provall-dialog__footer">
+    <div class="client-view__export-group">
+      <button
+        type="button"
+        class="provall-dialog__btn provall-dialog__btn--primary client-view__export-main"
+        [disabled]="exporting()"
+        (click)="exportClientReport('EN')"
+      >
+        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+        {{ exporting() ? ('CLIENTS.ACTIONS.EXPORTING' | translate) : ('CLIENTS.ACTIONS.EXPORT_REPORT' | translate) }}
+      </button>
+      <button
+        type="button"
+        class="provall-dialog__btn provall-dialog__btn--primary client-view__export-toggle"
+        [disabled]="exporting()"
+        [matMenuTriggerFor]="clientExportMenu"
+        [attr.aria-label]="'CLIENTS.ACTIONS.EXPORT_REPORT' | translate"
+      >
+        <mat-icon fontSet="material-symbols-outlined">arrow_drop_down</mat-icon>
+      </button>
+    </div>
+    <mat-menu #clientExportMenu="matMenu" xPosition="before">
+      <button mat-menu-item type="button" (click)="exportClientReport('EN')">
+        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+        <span>{{ 'CLIENTS.ACTIONS.EXPORT_ENGLISH_REPORT' | translate }}</span>
+      </button>
+      <button mat-menu-item type="button" (click)="exportClientReport('AR')">
+        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+        <span>{{ 'CLIENTS.ACTIONS.EXPORT_ARABIC_REPORT' | translate }}</span>
+      </button>
+    </mat-menu>
+  </footer>
+</provall-form-dialog-shell>

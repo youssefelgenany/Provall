@@ -1,0 +1,73 @@
+<provall-form-dialog-shell
+  [title]="'PAYMENTS.VIEW.TITLE' | translate"
+  [closeAriaLabel]="'PAYMENTS.ACTIONS.CLOSE' | translate"
+  (closed)="close()"
+>
+  <div class="provall-dialog__body payment-view">
+    @if (loading()) {
+      <div class="payment-view__loading">
+        <mat-progress-spinner diameter="40" mode="indeterminate" />
+      </div>
+    } @else if (loadError() || !payment()) {
+      <div class="payment-view__error">{{ 'PAYMENTS.ERRORS.LOAD_FAILED' | translate }}</div>
+    } @else if (payment(); as row) {
+      <section class="payment-view__card provall-surface provall-surface--static">
+        <dl class="payment-view__grid">
+          <div class="payment-view__item">
+            <dt>{{ 'PAYMENTS.TABLE.ID' | translate }}</dt>
+            <dd>#{{ row.paymentId }}</dd>
+          </div>
+          <div class="payment-view__item">
+            <dt>{{ 'PAYMENTS.TABLE.DATE' | translate }}</dt>
+            <dd>{{ formatDate(row.createdAt) }}</dd>
+          </div>
+          <div class="payment-view__item">
+            <dt>{{ 'PAYMENTS.TABLE.CLIENT' | translate }}</dt>
+            <dd>{{ clientName(row) }}</dd>
+          </div>
+          <div class="payment-view__item">
+            <dt>{{ 'PAYMENTS.TABLE.PHONE' | translate }}</dt>
+            <dd>{{ row.clientPhone || '—' }}</dd>
+          </div>
+          <div class="payment-view__item">
+            <dt>{{ 'PAYMENTS.TABLE.AMOUNT' | translate }}</dt>
+            <dd class="payment-view__amount">{{ formatMoney(row.amount) }}</dd>
+          </div>
+          <div class="payment-view__item">
+            <dt>{{ 'PAYMENTS.TABLE.METHOD' | translate }}</dt>
+            <dd>{{ methodLabel(row) | translate }}</dd>
+          </div>
+          <div class="payment-view__item">
+            <dt>{{ 'PAYMENTS.TABLE.REFERENCE' | translate }}</dt>
+            <dd>{{ row.reference || '—' }}</dd>
+          </div>
+          <div class="payment-view__item payment-view__item--full">
+            <dt>{{ 'PAYMENTS.TABLE.NOTES' | translate }}</dt>
+            <dd>{{ row.notes || '—' }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      @if (row.orderId) {
+        <section class="payment-view__linked provall-surface provall-surface--static">
+          <div class="payment-view__linked-header">
+            <div>
+              <h3>{{ 'PAYMENTS.VIEW.LINKED_ORDER' | translate }}</h3>
+              <p>{{ row.orderNumber || ('#' + row.orderId) }}</p>
+            </div>
+            <button type="button" mat-stroked-button (click)="viewOrder(row)" [disabled]="loadingOrder()">
+              <mat-icon fontSet="material-symbols-outlined">visibility</mat-icon>
+              {{ 'PAYMENTS.ACTIONS.VIEW_ORDER' | translate }}
+            </button>
+          </div>
+        </section>
+      }
+    }
+  </div>
+
+  <footer class="provall-dialog__footer">
+    <button type="button" class="provall-dialog__btn provall-dialog__btn--primary" (click)="close()">
+      {{ 'PAYMENTS.ACTIONS.CLOSE' | translate }}
+    </button>
+  </footer>
+</provall-form-dialog-shell>

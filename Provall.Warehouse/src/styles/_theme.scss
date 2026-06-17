@@ -1,0 +1,15 @@
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+.mat-bottom-sheet-container {
+  border-radius: 24px 24px 0 0 !important;
+  padding: 0 !important;
+  background: var(--provall-card) !important;
+}
+
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: var(--provall-primary);
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  border-radius: var(--provall-radius-input);
+}

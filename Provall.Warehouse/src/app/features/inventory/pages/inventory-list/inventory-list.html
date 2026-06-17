@@ -1,0 +1,105 @@
+<section class="provall-page">
+  <app-page-header title="Inventory" />
+
+  @if (loading()) {
+    <app-page-state kind="loading" />
+  } @else if (failureKind()) {
+    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+  } @else {
+    <div class="provall-search-bar">
+      <app-provall-input
+        type="search"
+        placeholder="Search by English, Arabic, or code"
+        [formControl]="searchControl" />
+    </div>
+
+    <div class="inventory-filters">
+      <div class="inventory-filters__chips">
+        <button
+          type="button"
+          class="inventory-filters__chip"
+          [class.inventory-filters__chip--active]="activeFilter() === 'ALL'"
+          (click)="setFilter('ALL')">
+          All
+        </button>
+        <button
+          type="button"
+          class="inventory-filters__chip"
+          [class.inventory-filters__chip--active]="activeFilter() === 'LOW_STOCK'"
+          (click)="setFilter('LOW_STOCK')">
+          Low Stock
+        </button>
+        <button
+          type="button"
+          class="inventory-filters__chip"
+          [class.inventory-filters__chip--active]="activeFilter() === 'EXPIRING_SOON'"
+          (click)="setFilter('EXPIRING_SOON')">
+          Expiring Soon
+        </button>
+        <button
+          type="button"
+          class="inventory-filters__chip"
+          [class.inventory-filters__chip--active]="activeFilter() === 'IN_STOCK'"
+          (click)="setFilter('IN_STOCK')">
+          In Stock
+        </button>
+        <button
+          type="button"
+          class="inventory-filters__chip"
+          [class.inventory-filters__chip--active]="activeFilter() === 'OUT_OF_STOCK'"
+          (click)="setFilter('OUT_OF_STOCK')">
+          Out Of Stock
+        </button>
+      </div>
+
+      <label class="inventory-filters__type">
+        <span>Product Type</span>
+        <select (change)="setProductType($event)">
+          <option value="">All types</option>
+          @for (type of productTypes(); track type.productTypeId) {
+            <option [value]="type.productTypeId">{{ type.typeNameEn || type.typeNameAr }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (filteredProducts().length === 0) {
+      <app-page-state kind="empty" message="No products match your search or filters." />
+    } @else {
+      <ul class="provall-list">
+        @for (product of filteredProducts(); track product.productInventoryId) {
+          <li>
+            <app-provall-card [clickable]="true" (click)="openProduct(product.productInventoryId)">
+              <div class="inventory-item">
+                <div>
+                  <p class="inventory-item__code">{{ product.productCode }}</p>
+                  <p class="inventory-item__name">{{ productName(product) }}</p>
+                  <p class="inventory-item__arabic">{{ product.productNameAr }}</p>
+                </div>
+                <div class="inventory-item__grid">
+                  <span>{{ product.totalStock | number }} {{ product.unit }}</span>
+                  <span>
+                    @if (product.sellingPrice !== null) {
+                      {{ product.sellingPrice | currency }}
+                    } @else {
+                      —
+                    }
+                  </span>
+                  <span>{{ productTypeName(product) }}</span>
+                </div>
+                <div class="inventory-item__meta">
+                  <button
+                    class="inventory-item__action"
+                    type="button"
+                    (click)="addBatch(product.productInventoryId, $event)">
+                    Add Batch
+                  </button>
+                </div>
+              </div>
+            </app-provall-card>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

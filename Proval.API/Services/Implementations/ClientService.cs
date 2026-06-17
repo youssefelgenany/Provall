@@ -1,4 +1,6 @@
 using AutoMapper;
+using Proval.API.Constants;
+using Proval.API.DTOs.Audit;
 using Proval.API.DTOs.Clients;
 using Proval.API.DTOs.Common;
 using Proval.API.Helpers;
@@ -12,11 +14,13 @@ public class ClientService : IClientService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IAuditService _auditService;
 
-    public ClientService(IUnitOfWork unitOfWork, IMapper mapper)
+    public ClientService(IUnitOfWork unitOfWork, IMapper mapper, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
+        _auditService = auditService;
     }
 
     public async Task<ApiResponse<IReadOnlyList<ClientDto>>> GetAllAsync(
@@ -48,10 +52,18 @@ public class ClientService : IClientService
 
     public async Task<ApiResponse<ClientDto>> CreateAsync(
         CreateClientDto request,
+        int userId,
+        bool warehouseRestrictions = false,
         CancellationToken cancellationToken = default)
     {
+        if (warehouseRestrictions)
+        {
+            request.OpeningBalance = 0;
+        }
+
         var repository = _unitOfWork.Repository<Client>();
         var client = _mapper.Map<Client>(request);
+        client.ClientName = BuildClientDisplayName(request.ClientNameEn, request.ClientNameAr);
         client.YearlySales = 0;
         client.YearlyRefunds = 0;
         client.NetProfit = 0;
@@ -63,6 +75,19 @@ public class ClientService : IClientService
         await repository.AddAsync(client, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+        var auditUser = await AuditLoggingHelper.BuildAuditUserAsync(_unitOfWork, userId, cancellationToken);
+        await AuditLoggingHelper.LogAndSaveAsync(
+            _auditService,
+            _unitOfWork,
+            auditUser,
+            AuditActionTypes.Create,
+            AuditEntityTypes.Client,
+            client.ClientId.ToString(),
+            $"Client {client.ClientNameEn} created",
+            null,
+            AuditEntitySnapshots.Client(client),
+            cancellationToken);
+
         return ApiResponseHelper.SuccessResponse(
             _mapper.Map<ClientDto>(client),
             "Client created successfully.");
@@ -71,6 +96,7 @@ public class ClientService : IClientService
     public async Task<ApiResponse<ClientDto>> UpdateAsync(
         int id,
         UpdateClientDto request,
+        int userId,
         CancellationToken cancellationToken = default)
     {
         var repository = _unitOfWork.Repository<Client>();
@@ -81,9 +107,24 @@ public class ClientService : IClientService
             return ApiResponseHelper.ErrorResponse<ClientDto>("Client not found.");
         }
 
+        var oldSnapshot = AuditEntitySnapshots.Client(client);
         _mapper.Map(request, client);
+        client.ClientName = BuildClientDisplayName(request.ClientNameEn, request.ClientNameAr);
         repository.Update(client);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var auditUser = await AuditLoggingHelper.BuildAuditUserAsync(_unitOfWork, userId, cancellationToken);
+        await AuditLoggingHelper.LogAndSaveAsync(
+            _auditService,
+            _unitOfWork,
+            auditUser,
+            AuditActionTypes.Update,
+            AuditEntityTypes.Client,
+            client.ClientId.ToString(),
+            $"Client {client.ClientNameEn} updated",
+            oldSnapshot,
+            AuditEntitySnapshots.Client(client),
+            cancellationToken);
 
         return ApiResponseHelper.SuccessResponse(
             _mapper.Map<ClientDto>(client),
@@ -92,6 +133,7 @@ public class ClientService : IClientService
 
     public async Task<ApiResponse<object?>> DeleteAsync(
         int id,
+        int userId,
         CancellationToken cancellationToken = default)
     {
         var repository = _unitOfWork.Repository<Client>();
@@ -120,9 +162,26 @@ public class ClientService : IClientService
                 "Cannot delete client because it has associated payments.");
         }
 
+        var oldSnapshot = AuditEntitySnapshots.Client(client);
         repository.Delete(client);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+        var auditUser = await AuditLoggingHelper.BuildAuditUserAsync(_unitOfWork, userId, cancellationToken);
+        await AuditLoggingHelper.LogAndSaveAsync(
+            _auditService,
+            _unitOfWork,
+            auditUser,
+            AuditActionTypes.Delete,
+            AuditEntityTypes.Client,
+            id.ToString(),
+            $"Client {client.ClientNameEn} deleted",
+            oldSnapshot,
+            null,
+            cancellationToken);
+
         return ApiResponseHelper.SuccessResponse<object?>(null, "Client deleted successfully.");
     }
+
+    private static string BuildClientDisplayName(string nameEn, string nameAr)
+        => string.IsNullOrWhiteSpace(nameEn) ? nameAr : nameEn;
 }

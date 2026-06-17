@@ -52,12 +52,11 @@ public class ProductTypeService : IProductTypeService
     {
         var repository = _unitOfWork.Repository<ProductType>();
 
-        if (await CodePrefixExistsAsync(repository, request.CodePrefix, cancellationToken))
-        {
-            return ApiResponseHelper.ErrorResponse<ProductTypeDto>("CodePrefix must be unique.");
-        }
-
         var productType = _mapper.Map<ProductType>(request);
+        productType.CodePrefix = await ResolveAvailableCodePrefixAsync(
+            repository,
+            request.CodePrefix,
+            cancellationToken);
         productType.CreatedAt = DateTime.UtcNow;
 
         await repository.AddAsync(productType, cancellationToken);
@@ -122,6 +121,72 @@ public class ProductTypeService : IProductTypeService
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponseHelper.SuccessResponse<object?>(null, "Product type deleted successfully.");
+    }
+
+    private static async Task<string> ResolveAvailableCodePrefixAsync(
+        IGenericRepository<ProductType> repository,
+        string preferredPrefix,
+        CancellationToken cancellationToken)
+    {
+        var existing = (await repository.GetAllAsync(cancellationToken))
+            .Select(productType => productType.CodePrefix.ToUpperInvariant())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var normalized = NormalizeCodePrefix(preferredPrefix);
+
+        if (!existing.Contains(normalized))
+        {
+            return normalized;
+        }
+
+        var chars = normalized.ToCharArray();
+
+        for (var position = 2; position >= 0; position--)
+        {
+            var original = chars[position];
+
+            for (var code = 'A'; code <= 'Z'; code++)
+            {
+                chars[position] = code;
+                var candidate = new string(chars);
+
+                if (!existing.Contains(candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            chars[position] = original;
+        }
+
+        for (var suffix = 0; suffix < 26; suffix++)
+        {
+            var candidate = $"{normalized[..2]}{(char)('A' + suffix)}";
+
+            if (!existing.Contains(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        return normalized;
+    }
+
+    private static string NormalizeCodePrefix(string prefix)
+    {
+        var letters = new string(prefix.Where(char.IsLetter).ToArray()).ToUpperInvariant();
+
+        if (letters.Length >= 3)
+        {
+            return letters[..3];
+        }
+
+        if (letters.Length == 0)
+        {
+            return "TYP";
+        }
+
+        return (letters + letters + letters)[..3];
     }
 
     private static async Task<bool> CodePrefixExistsAsync(

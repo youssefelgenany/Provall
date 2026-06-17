@@ -1,0 +1,130 @@
+<div class="activity-log-page page-content">
+  <header class="activity-log-page__header">
+    <div class="activity-log-page__header-text">
+      <h1 class="activity-log-page__title">{{ 'ACTIVITY_LOG.TITLE' | translate }}</h1>
+      <p class="activity-log-page__subtitle">{{ 'ACTIVITY_LOG.SUBTITLE' | translate }}</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" class="activity-log-page__progress"></mat-progress-bar>
+  }
+
+  <section class="activity-log-page__filters provall-surface provall-surface--static" aria-label="Filters">
+    <div class="activity-log-filters">
+      <label class="activity-log-filters__search">
+        <mat-icon class="activity-log-filters__search-icon" fontSet="material-symbols-outlined">search</mat-icon>
+        <input
+          type="search"
+          class="activity-log-filters__search-input"
+          [value]="searchQuery()"
+          [placeholder]="'ACTIVITY_LOG.FILTERS.SEARCH' | translate"
+          (input)="onSearchInput($any($event.target).value)"
+        />
+      </label>
+
+      <mat-select
+        class="activity-log-filters__select provall-mat-select"
+        panelClass="provall-mat-select-panel"
+        [placeholder]="'ACTIVITY_LOG.FILTERS.ENTITY_TYPE' | translate"
+        [value]="entityTypeFilter()"
+        (valueChange)="onEntityTypeChange($event)"
+      >
+        <mat-option value="ALL">{{ 'ACTIVITY_LOG.FILTERS.ALL_ENTITY_TYPES' | translate }}</mat-option>
+        @for (entityType of entityTypes; track entityType) {
+          <mat-option [value]="entityType">{{ entityLabel(entityType) | translate }}</mat-option>
+        }
+      </mat-select>
+
+      <mat-select
+        class="activity-log-filters__select provall-mat-select"
+        panelClass="provall-mat-select-panel"
+        [placeholder]="'ACTIVITY_LOG.FILTERS.ACTION_TYPE' | translate"
+        [value]="actionTypeFilter()"
+        (valueChange)="onActionTypeChange($event)"
+      >
+        <mat-option value="ALL">{{ 'ACTIVITY_LOG.FILTERS.ALL_ACTION_TYPES' | translate }}</mat-option>
+        @for (actionType of actionTypes; track actionType) {
+          <mat-option [value]="actionType">{{ actionLabel(actionType) | translate }}</mat-option>
+        }
+      </mat-select>
+
+      <div class="activity-log-filters__date">
+        <span class="activity-log-filters__date-label">{{ 'ACTIVITY_LOG.FILTERS.FROM_DATE' | translate }}</span>
+        <provall-date-picker
+          class="activity-log-filters__date-picker"
+          [value]="dateFrom()"
+          (valueChange)="onDateFromChange($event)"
+        />
+      </div>
+
+      <div class="activity-log-filters__date">
+        <span class="activity-log-filters__date-label">{{ 'ACTIVITY_LOG.FILTERS.TO_DATE' | translate }}</span>
+        <provall-date-picker
+          class="activity-log-filters__date-picker"
+          [value]="dateTo()"
+          (valueChange)="onDateToChange($event)"
+        />
+      </div>
+
+      <button
+        type="button"
+        mat-stroked-button
+        class="activity-log-filters__reset"
+        [disabled]="!hasActiveFilters()"
+        (click)="resetFilters()"
+      >
+        {{ 'ACTIVITY_LOG.FILTERS.RESET_FILTERS' | translate }}
+      </button>
+    </div>
+  </section>
+
+  <section class="activity-log-page__table-section provall-surface provall-surface--static">
+    @if (loading()) {
+      <div class="activity-log-page__skeleton">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <div class="skeleton skeleton--row"></div>
+        }
+      </div>
+    } @else if (loadError()) {
+      <div class="empty-state">
+        <mat-icon fontSet="material-symbols-outlined">error_outline</mat-icon>
+        <p>{{ 'ACTIVITY_LOG.ERRORS.LOAD_FAILED' | translate }}</p>
+      </div>
+    } @else if (logs().length === 0) {
+      <div class="empty-state">
+        <mat-icon fontSet="material-symbols-outlined">history</mat-icon>
+        <p>{{ hasActiveFilters() ? ('ACTIVITY_LOG.EMPTY.FILTERED' | translate) : ('ACTIVITY_LOG.EMPTY.NO_LOGS' | translate) }}</p>
+      </div>
+    } @else {
+      <div class="activity-log-table-wrap">
+        <table class="activity-log-table">
+          <thead>
+            <tr>
+              <th>{{ 'ACTIVITY_LOG.TABLE.DATE' | translate }}</th>
+              <th>{{ 'ACTIVITY_LOG.TABLE.USER' | translate }}</th>
+              <th>{{ 'ACTIVITY_LOG.TABLE.ACTION' | translate }}</th>
+              <th>{{ 'ACTIVITY_LOG.TABLE.ENTITY' | translate }}</th>
+              <th>{{ 'ACTIVITY_LOG.TABLE.ENTITY_ID' | translate }}</th>
+              <th>{{ 'ACTIVITY_LOG.TABLE.DESCRIPTION' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of logs(); track log.auditLogId) {
+              <tr class="activity-log-table__row" (click)="openDetail(log)">
+                <td>{{ log.createdAt | date: 'medium' }}</td>
+                <td>{{ log.userName || '—' }}</td>
+                <td>
+                  <span class="activity-log-table__badge">{{ actionLabel(log.actionType) | translate }}</span>
+                </td>
+                <td>{{ entityLabel(log.entityType) | translate }}</td>
+                <td>{{ log.entityId || '—' }}</td>
+                <td class="activity-log-table__description">{{ log.description || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

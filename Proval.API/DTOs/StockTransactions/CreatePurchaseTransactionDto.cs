@@ -1,5 +1,7 @@
 namespace Proval.API.DTOs.StockTransactions;
 
+using Proval.API.DTOs.Suppliers;
+
 public class CreatePurchaseTransactionDto
 {
     public int ProductInventoryId { get; set; }
@@ -12,4 +14,10 @@ public class CreatePurchaseTransactionDto
     public int ExpiryMonthNumber { get; set; }
     public int ExpiryYear { get; set; }
     public string? Notes { get; set; }
+
+    public int? SupplierId { get; set; }
+    public CreateInlineSupplierDto? NewSupplier { get; set; }
+    public decimal AmountPaidAtCreation { get; set; }
+    public string? PaymentMethod { get; set; }
+    public DateTime? PurchaseDate { get; set; }
 }

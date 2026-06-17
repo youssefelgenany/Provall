@@ -1,0 +1,23 @@
+<provall-form-dialog-shell
+  class="invoice-dialog-shell"
+  [title]="'ORDERS.INVOICE.TITLE' | translate"
+  [subtitle]="order.orderNumber"
+  [closeAriaLabel]="'ORDERS.MODAL.CANCEL' | translate"
+  (closed)="close()"
+>
+  <div class="provall-dialog__body invoice-dialog__body">
+    <div class="invoice-print-root">
+      <app-order-invoice [order]="order" [autoPrint]="data.autoPrint ?? false" />
+    </div>
+  </div>
+
+  <footer class="provall-dialog__footer invoice-dialog__footer no-print">
+    <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="close()">
+      {{ 'ORDERS.MODAL.CANCEL' | translate }}
+    </button>
+    <button type="button" class="provall-dialog__btn provall-dialog__btn--primary" (click)="print()">
+      <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+      {{ 'ORDERS.INVOICE.PRINT' | translate }}
+    </button>
+  </footer>
+</provall-form-dialog-shell>

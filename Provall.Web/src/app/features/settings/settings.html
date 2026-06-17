@@ -1,0 +1,197 @@
+<div class="settings-page page-content">
+  <header class="settings-page__header">
+    <div>
+      <h1 class="settings-page__title">{{ 'SETTINGS_PAGE.TITLE' | translate }}</h1>
+      <p class="settings-page__subtitle">{{ 'SETTINGS_PAGE.SUBTITLE' | translate }}</p>
+    </div>
+  </header>
+
+  <section class="settings-grid">
+    <article class="settings-card provall-surface provall-surface--static">
+      <h2 class="settings-card__title">{{ 'SETTINGS_PAGE.COMPANY_INFORMATION.TITLE' | translate }}</h2>
+      <div class="settings-form-grid">
+        <label class="settings-field">
+          <span>{{ 'SETTINGS_PAGE.COMPANY_INFORMATION.COMPANY_NAME_EN' | translate }}</span>
+          <input class="settings-field__control" [value]="companyNameEn()" />
+        </label>
+        <label class="settings-field">
+          <span>{{ 'SETTINGS_PAGE.COMPANY_INFORMATION.COMPANY_NAME_AR' | translate }}</span>
+          <input class="settings-field__control" [value]="companyNameAr()" dir="rtl" />
+        </label>
+        <label class="settings-field">
+          <span>{{ 'SETTINGS_PAGE.COMPANY_INFORMATION.COMPANY_EMAIL' | translate }}</span>
+          <input class="settings-field__control" type="email" [value]="companyEmail()" />
+        </label>
+        <label class="settings-field">
+          <span>{{ 'SETTINGS_PAGE.COMPANY_INFORMATION.COMPANY_PHONE' | translate }}</span>
+          <input class="settings-field__control" [value]="companyPhone()" />
+        </label>
+        <label class="settings-field settings-field--full">
+          <span>{{ 'SETTINGS_PAGE.COMPANY_INFORMATION.COMPANY_ADDRESS' | translate }}</span>
+          <input class="settings-field__control" [value]="companyAddress()" />
+        </label>
+        <label class="settings-field">
+          <span>{{ 'SETTINGS_PAGE.COMPANY_INFORMATION.COMPANY_LOGO' | translate }}</span>
+          <input class="settings-field__control" [value]="companyLogo()" />
+        </label>
+        <label class="settings-field">
+          <span>{{ 'SETTINGS_PAGE.COMPANY_INFORMATION.WEBSITE' | translate }}</span>
+          <input class="settings-field__control" [value]="website()" />
+        </label>
+        <label class="settings-field">
+          <span>{{ 'SETTINGS_PAGE.COMPANY_INFORMATION.TAX_NUMBER' | translate }}</span>
+          <input class="settings-field__control" [value]="taxNumber()" />
+        </label>
+      </div>
+    </article>
+
+    <article class="settings-card provall-surface provall-surface--static">
+      <h2 class="settings-card__title">{{ 'SETTINGS_PAGE.BUSINESS_SETTINGS.TITLE' | translate }}</h2>
+      <div class="settings-form-grid">
+        <label class="settings-field">
+          <span>{{ 'SETTINGS_PAGE.BUSINESS_SETTINGS.DEFAULT_CURRENCY' | translate }}</span>
+          <select class="settings-field__control" [value]="defaultCurrency()">
+            @for (currency of currencies; track currency) {
+              <option [value]="currency">{{ currency }}</option>
+            }
+          </select>
+        </label>
+        <label class="settings-field">
+          <span>{{ 'SETTINGS_PAGE.BUSINESS_SETTINGS.DEFAULT_LANGUAGE' | translate }}</span>
+          <select class="settings-field__control" [value]="defaultLanguage()" (change)="onLanguageChange($any($event.target).value)">
+            @for (language of languages; track language.value) {
+              <option [value]="language.value">{{ language.labelKey | translate }}</option>
+            }
+          </select>
+        </label>
+        <label class="settings-field">
+          <span>{{ 'SETTINGS_PAGE.BUSINESS_SETTINGS.DATE_FORMAT' | translate }}</span>
+          <select class="settings-field__control" [value]="dateFormat()">
+            @for (format of dateFormats; track format) {
+              <option [value]="format">{{ format }}</option>
+            }
+          </select>
+        </label>
+        <label class="settings-field">
+          <span>{{ 'SETTINGS_PAGE.BUSINESS_SETTINGS.TIME_ZONE' | translate }}</span>
+          <select class="settings-field__control" [value]="timeZone()">
+            @for (zone of timeZones; track zone) {
+              <option [value]="zone">{{ zone }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    </article>
+
+    <article class="settings-card provall-surface provall-surface--static">
+      <h2 class="settings-card__title">{{ 'SETTINGS_PAGE.SECURITY_SETTINGS.TITLE' | translate }}</h2>
+      <div class="settings-form-grid">
+        <label class="settings-field">
+          <span>{{ 'SETTINGS_PAGE.SECURITY_SETTINGS.AUTO_LOGOUT_MINUTES' | translate }}</span>
+          <input class="settings-field__control" type="number" [value]="autoLogoutMinutes()" />
+        </label>
+        <label class="settings-field settings-field--switch">
+          <span>{{ 'SETTINGS_PAGE.SECURITY_SETTINGS.REQUIRE_TREASURY_PIN_EVERY_VISIT' | translate }}</span>
+          <input type="checkbox" [checked]="requireTreasuryPinEveryVisit()" />
+        </label>
+      </div>
+      <button type="button" mat-stroked-button class="settings-btn" (click)="changeTreasuryPin()">
+        <mat-icon fontSet="material-symbols-outlined">pin</mat-icon>
+        {{ 'SETTINGS_PAGE.SECURITY_SETTINGS.CHANGE_TREASURY_PIN' | translate }}
+      </button>
+    </article>
+
+    <article class="settings-card provall-surface provall-surface--static">
+      <h2 class="settings-card__title">{{ 'SETTINGS_PAGE.USER_MANAGEMENT_SETTINGS.TITLE' | translate }}</h2>
+      <div class="settings-stats">
+        <div class="settings-stats__item">
+          <span>{{ 'SETTINGS_PAGE.USER_MANAGEMENT_SETTINGS.TOTAL_USERS' | translate }}</span>
+          <strong>{{ usersSummary().totalUsers }}</strong>
+        </div>
+        <div class="settings-stats__item">
+          <span>{{ 'SETTINGS_PAGE.USER_MANAGEMENT_SETTINGS.TOTAL_ACTIVE_USERS' | translate }}</span>
+          <strong>{{ usersSummary().activeUsers }}</strong>
+        </div>
+        <div class="settings-stats__item">
+          <span>{{ 'SETTINGS_PAGE.USER_MANAGEMENT_SETTINGS.ADMIN_ACCOUNTS' | translate }}</span>
+          <strong>{{ adminAccounts() }}</strong>
+        </div>
+      </div>
+      <a mat-stroked-button class="settings-btn" routerLink="/users">
+        <mat-icon fontSet="material-symbols-outlined">manage_accounts</mat-icon>
+        {{ 'SETTINGS_PAGE.USER_MANAGEMENT_SETTINGS.MANAGE_USERS' | translate }}
+      </a>
+    </article>
+
+    <article class="settings-card provall-surface provall-surface--static">
+      <h2 class="settings-card__title">{{ 'SETTINGS_PAGE.SYSTEM_INFORMATION.TITLE' | translate }}</h2>
+      <dl class="settings-readonly-grid">
+        <div>
+          <dt>{{ 'SETTINGS_PAGE.SYSTEM_INFORMATION.APPLICATION_VERSION' | translate }}</dt>
+          <dd>{{ appVersion() }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'SETTINGS_PAGE.SYSTEM_INFORMATION.DATABASE_VERSION' | translate }}</dt>
+          <dd>{{ dbVersion() }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'SETTINGS_PAGE.SYSTEM_INFORMATION.ENVIRONMENT' | translate }}</dt>
+          <dd>{{ environmentName() }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'SETTINGS_PAGE.SYSTEM_INFORMATION.BUILD_DATE' | translate }}</dt>
+          <dd>{{ buildDate() }}</dd>
+        </div>
+      </dl>
+    </article>
+
+    <article class="settings-card provall-surface provall-surface--static">
+      <h2 class="settings-card__title">{{ 'SETTINGS_PAGE.BACKUP_RESTORE.TITLE' | translate }}</h2>
+      <p class="settings-card__hint">{{ 'SETTINGS_PAGE.BACKUP_RESTORE.ADMIN_ONLY' | translate }}</p>
+      <div class="settings-actions-row">
+        <button type="button" mat-stroked-button class="settings-btn" (click)="exportBackup()">
+          <mat-icon fontSet="material-symbols-outlined">database</mat-icon>
+          {{ 'SETTINGS_PAGE.BACKUP_RESTORE.EXPORT_DATABASE_BACKUP' | translate }}
+        </button>
+        <button type="button" mat-stroked-button class="settings-btn" (click)="importBackup()">
+          <mat-icon fontSet="material-symbols-outlined">upload_file</mat-icon>
+          {{ 'SETTINGS_PAGE.BACKUP_RESTORE.IMPORT_DATABASE_BACKUP' | translate }}
+        </button>
+      </div>
+    </article>
+
+    <article class="settings-card provall-surface provall-surface--static">
+      <h2 class="settings-card__title">{{ 'SETTINGS_PAGE.EXPORT_SETTINGS.TITLE' | translate }}</h2>
+      <label class="settings-field">
+        <span>{{ 'SETTINGS_PAGE.EXPORT_SETTINGS.PDF_LANGUAGE_DEFAULT' | translate }}</span>
+        <select class="settings-field__control" [value]="pdfLanguageDefault()">
+          @for (option of pdfLanguageOptions; track option) {
+            <option [value]="option">{{ ('SETTINGS_PAGE.OPTIONS.' + option.toUpperCase()) | translate }}</option>
+          }
+        </select>
+      </label>
+    </article>
+
+    <article class="settings-card provall-surface provall-surface--static">
+      <h2 class="settings-card__title">{{ 'SETTINGS_PAGE.LOOK_FEEL.TITLE' | translate }}</h2>
+      <div class="settings-form-grid">
+        <label class="settings-field">
+          <span>{{ 'SETTINGS_PAGE.LOOK_FEEL.THEME' | translate }}</span>
+          <select class="settings-field__control" [value]="theme()">
+            @for (option of themeOptions; track option) {
+              <option [value]="option">{{ ('SETTINGS_PAGE.OPTIONS.' + option.toUpperCase()) | translate }}</option>
+            }
+          </select>
+        </label>
+        <label class="settings-field">
+          <span>{{ 'SETTINGS_PAGE.LOOK_FEEL.LANGUAGE' | translate }}</span>
+          <select class="settings-field__control" [value]="currentLanguage()" (change)="onLanguageChange($any($event.target).value)">
+            @for (language of languages; track language.value) {
+              <option [value]="language.value">{{ language.labelKey | translate }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    </article>
+  </section>
+</div>

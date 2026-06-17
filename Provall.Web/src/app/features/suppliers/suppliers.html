@@ -1,0 +1,134 @@
+<div class="suppliers-page page-content">
+  <header class="suppliers-page__header">
+    <div class="suppliers-page__header-text">
+      <h1 class="suppliers-page__title">{{ 'SUPPLIERS.TITLE' | translate }}</h1>
+      <p class="suppliers-page__subtitle">{{ 'SUPPLIERS.SUBTITLE' | translate }}</p>
+    </div>
+    <div class="suppliers-page__actions">
+      <div class="suppliers-page__export-group">
+        <button
+          type="button"
+          mat-stroked-button
+          class="suppliers-page__btn suppliers-page__export-main"
+          [disabled]="loading() || exporting() || filteredSuppliers().length === 0"
+          (click)="exportSuppliersPdf('EN')"
+        >
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          {{ exporting() ? ('SUPPLIERS.ACTIONS.EXPORTING' | translate) : ('SUPPLIERS.ACTIONS.EXPORT' | translate) }}
+        </button>
+        <button
+          type="button"
+          mat-stroked-button
+          class="suppliers-page__btn suppliers-page__export-toggle"
+          [disabled]="loading() || exporting() || filteredSuppliers().length === 0"
+          [matMenuTriggerFor]="suppliersExportMenu"
+          [attr.aria-label]="'SUPPLIERS.ACTIONS.EXPORT' | translate"
+        >
+          <mat-icon fontSet="material-symbols-outlined">arrow_drop_down</mat-icon>
+        </button>
+      </div>
+      <mat-menu #suppliersExportMenu="matMenu" xPosition="before">
+        <button mat-menu-item type="button" (click)="exportSuppliersPdf('EN')">
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          <span>{{ 'SUPPLIERS.ACTIONS.EXPORT_ENGLISH_PDF' | translate }}</span>
+        </button>
+        <button mat-menu-item type="button" (click)="exportSuppliersPdf('AR')">
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          <span>{{ 'SUPPLIERS.ACTIONS.EXPORT_ARABIC_PDF' | translate }}</span>
+        </button>
+      </mat-menu>
+    </div>
+  </header>
+
+  <section class="suppliers-page__filters provall-surface provall-surface--static">
+    <label class="suppliers-filters__search">
+      <mat-icon class="suppliers-filters__search-icon" fontSet="material-symbols-outlined">search</mat-icon>
+      <input
+        type="search"
+        class="suppliers-filters__search-input"
+        [value]="searchQuery()"
+        [placeholder]="'SUPPLIERS.FILTERS.SEARCH_PLACEHOLDER' | translate"
+        (input)="onSearchInput($any($event.target).value)"
+      />
+    </label>
+  </section>
+
+  <section class="suppliers-page__table-section provall-surface provall-surface--static">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+      <div class="suppliers-page__skeleton">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <div class="skeleton skeleton--row"></div>
+        }
+      </div>
+    } @else if (loadError()) {
+      <div class="empty-state">
+        <mat-icon fontSet="material-symbols-outlined">error_outline</mat-icon>
+        <p>{{ 'SUPPLIERS.LOAD_ERROR' | translate }}</p>
+      </div>
+    } @else if (suppliers().length === 0) {
+      <div class="empty-state">
+        <mat-icon fontSet="material-symbols-outlined">local_shipping</mat-icon>
+        <p>{{ 'SUPPLIERS.EMPTY.NO_SUPPLIERS' | translate }}</p>
+      </div>
+    } @else if (filteredSuppliers().length === 0) {
+      <div class="empty-state empty-state--compact">
+        <mat-icon fontSet="material-symbols-outlined">filter_alt_off</mat-icon>
+        <p>{{ 'SUPPLIERS.EMPTY.FILTERED' | translate }}</p>
+      </div>
+    } @else {
+      <div class="suppliers-table-wrap">
+        <table class="suppliers-table">
+          <thead>
+            <tr>
+              <th>{{ 'SUPPLIERS.TABLE.ID' | translate }}</th>
+              <th>{{ 'SUPPLIERS.TABLE.SUPPLIER_NAME' | translate }}</th>
+              <th>{{ 'SUPPLIERS.TABLE.PHONE' | translate }}</th>
+              <th>{{ 'SUPPLIERS.TABLE.CURRENT_DEBT' | translate }}</th>
+              <th>{{ 'SUPPLIERS.TABLE.CURRENT_CREDIT' | translate }}</th>
+              <th>{{ 'SUPPLIERS.TABLE.TOTAL_PURCHASES' | translate }}</th>
+              <th>{{ 'SUPPLIERS.TABLE.TOTAL_PAID' | translate }}</th>
+              <th>{{ 'SUPPLIERS.TABLE.ACTIONS' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (supplier of filteredSuppliers(); track supplier.supplierId) {
+              <tr>
+                <td>{{ supplier.supplierId }}</td>
+                <td>
+                  <div class="suppliers-table__name-stack">
+                    <span class="suppliers-table__name-en">{{ supplier.supplierNameEn || '—' }}</span>
+                    <span class="suppliers-table__name-ar">{{ supplier.supplierNameAr || '—' }}</span>
+                  </div>
+                </td>
+                <td>{{ supplier.phoneNumber || '—' }}</td>
+                <td>
+                  <span class="suppliers-table__amount suppliers-table__amount--debt">
+                    {{ formatMoney(supplier.currentDebt) }}
+                  </span>
+                </td>
+                <td>
+                  <span class="suppliers-table__amount suppliers-table__amount--credit">
+                    {{ formatMoney(supplier.currentCredit) }}
+                  </span>
+                </td>
+                <td>{{ formatMoney(supplier.totalPurchases) }}</td>
+                <td>{{ formatMoney(supplier.totalPaid) }}</td>
+                <td>
+                  <button
+                    type="button"
+                    mat-icon-button
+                    [matTooltip]="'SUPPLIERS.ACTIONS.VIEW' | translate"
+                    (click)="viewSupplier(supplier)"
+                  >
+                    <mat-icon fontSet="material-symbols-outlined">visibility</mat-icon>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

@@ -1,0 +1,31 @@
+<label class="provall-input">
+  @if (label()) {
+    <span class="provall-input__label">{{ label() }}</span>
+  }
+
+  <div class="provall-input__field" [class.provall-input__field--error]="error()">
+    <input
+      class="provall-input__control"
+      [type]="inputType()"
+      [placeholder]="placeholder()"
+      [autocomplete]="autocomplete()"
+      [disabled]="disabled()"
+      [value]="value()"
+      (input)="onInput($any($event.target).value)"
+      (blur)="onBlur()" />
+
+    @if (type() === 'password') {
+      <button
+        class="provall-input__toggle"
+        type="button"
+        (click)="togglePassword()"
+        [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+        {{ showPassword() ? 'Hide' : 'Show' }}
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <span class="provall-input__error">{{ error() }}</span>
+  }
+</label>

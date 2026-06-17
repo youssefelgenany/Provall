@@ -1,0 +1,93 @@
+:host {
+  display: block;
+}
+
+.printable-report {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 297mm;
+  margin: 0 auto;
+  padding: 12mm;
+  color: #111827;
+  font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  font-size: 11px;
+  line-height: 1.5;
+  background: #ffffff;
+}
+
+.printable-report__header {
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid #0f1644;
+}
+
+.printable-report__brand {
+  margin: 0;
+  color: #0f1644;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.printable-report__title {
+  margin: 4px 0 0;
+  color: #374151;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.printable-report__meta {
+  margin: 4px 0 0;
+  color: #4b5563;
+  font-size: 11px;
+}
+
+.printable-report__section {
+  margin-bottom: 16px;
+}
+
+.printable-report__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9px;
+
+  th,
+  td {
+    padding: 5px 6px;
+    border: 1px solid #d1d5db;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  th {
+    background: #f3f4f6;
+    color: #374151;
+    font-size: 9px;
+    font-weight: 700;
+  }
+}
+
+.printable-report__footer {
+  margin-top: 24px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e7eb;
+  color: #6b7280;
+  font-size: 11px;
+  text-align: center;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
+  :host {
+    display: block !important;
+  }
+
+  .printable-report {
+    max-width: none;
+    padding: 0;
+  }
+}

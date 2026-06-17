@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Provall Warehouse</string>
+    <string name="title_activity_main">Provall Warehouse</string>
+    <string name="package_name">com.provall.warehouse</string>
+    <string name="custom_url_scheme">com.provall.warehouse</string>
+</resources>

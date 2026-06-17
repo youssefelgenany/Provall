@@ -1,4 +1,5 @@
 using AutoMapper;
+using Proval.API.Constants;
 using Proval.API.DTOs.Common;
 using Proval.API.DTOs.ProductInventory;
 using Proval.API.Helpers;
@@ -12,11 +13,13 @@ public class ProductInventoryService : IProductInventoryService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IAuditService _auditService;
 
-    public ProductInventoryService(IUnitOfWork unitOfWork, IMapper mapper)
+    public ProductInventoryService(IUnitOfWork unitOfWork, IMapper mapper, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
+        _auditService = auditService;
     }
 
     public async Task<ApiResponse<IReadOnlyList<ProductInventoryDto>>> GetAllAsync(
@@ -48,6 +51,7 @@ public class ProductInventoryService : IProductInventoryService
 
     public async Task<ApiResponse<ProductInventoryDto>> CreateAsync(
         CreateProductInventoryDto request,
+        int userId,
         CancellationToken cancellationToken = default)
     {
         var productTypeRepository = _unitOfWork.Repository<ProductType>();
@@ -66,13 +70,29 @@ public class ProductInventoryService : IProductInventoryService
             request.ProductTypeId,
             cancellationToken);
 
+        var userName = await UserDisplayHelper.ResolveUserNameAsync(_unitOfWork, userId, cancellationToken);
         var item = _mapper.Map<ProductInventory>(request);
         item.ProductCode = productCode;
         item.CreatedAt = DateTime.UtcNow;
+        item.CreatedByUserId = userId;
+        item.CreatedByUserName = userName;
         item.IsArchived = false;
 
         await repository.AddAsync(item, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var auditUser = await AuditLoggingHelper.BuildAuditUserAsync(_unitOfWork, userId, cancellationToken);
+        await AuditLoggingHelper.LogAndSaveAsync(
+            _auditService,
+            _unitOfWork,
+            auditUser,
+            AuditActionTypes.Create,
+            AuditEntityTypes.Product,
+            item.ProductInventoryId.ToString(),
+            $"Product {item.ProductCode} created",
+            null,
+            AuditEntitySnapshots.ProductInventory(item),
+            cancellationToken);
 
         var result = await GetByIdAsync(item.ProductInventoryId, cancellationToken);
         return ApiResponseHelper.SuccessResponse(result.Data!, "Product inventory item created successfully.");
@@ -81,6 +101,7 @@ public class ProductInventoryService : IProductInventoryService
     public async Task<ApiResponse<ProductInventoryDto>> UpdateAsync(
         int id,
         UpdateProductInventoryDto request,
+        int userId,
         CancellationToken cancellationToken = default)
     {
         var repository = _unitOfWork.Repository<ProductInventory>();
@@ -107,9 +128,23 @@ public class ProductInventoryService : IProductInventoryService
             return ApiResponseHelper.ErrorResponse<ProductInventoryDto>("Product type not found.");
         }
 
+        var oldSnapshot = AuditEntitySnapshots.ProductInventory(item);
         _mapper.Map(request, item);
         repository.Update(item);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var auditUser = await AuditLoggingHelper.BuildAuditUserAsync(_unitOfWork, userId, cancellationToken);
+        await AuditLoggingHelper.LogAndSaveAsync(
+            _auditService,
+            _unitOfWork,
+            auditUser,
+            AuditActionTypes.Update,
+            AuditEntityTypes.Product,
+            item.ProductInventoryId.ToString(),
+            $"Product {item.ProductCode} updated",
+            oldSnapshot,
+            AuditEntitySnapshots.ProductInventory(item),
+            cancellationToken);
 
         var result = await GetByIdAsync(id, cancellationToken);
         return ApiResponseHelper.SuccessResponse(result.Data!, "Product inventory item updated successfully.");
@@ -117,6 +152,7 @@ public class ProductInventoryService : IProductInventoryService
 
     public async Task<ApiResponse<object?>> DeleteAsync(
         int id,
+        int userId,
         CancellationToken cancellationToken = default)
     {
         var repository = _unitOfWork.Repository<ProductInventory>();
@@ -132,9 +168,23 @@ public class ProductInventoryService : IProductInventoryService
             return ApiResponseHelper.ErrorResponse<object?>("Product inventory item is already archived.");
         }
 
+        var oldSnapshot = AuditEntitySnapshots.ProductInventory(item);
         item.IsArchived = true;
         repository.Update(item);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var auditUser = await AuditLoggingHelper.BuildAuditUserAsync(_unitOfWork, userId, cancellationToken);
+        await AuditLoggingHelper.LogAndSaveAsync(
+            _auditService,
+            _unitOfWork,
+            auditUser,
+            AuditActionTypes.Delete,
+            AuditEntityTypes.Product,
+            id.ToString(),
+            $"Product {item.ProductCode} archived",
+            oldSnapshot,
+            AuditEntitySnapshots.ProductInventory(item),
+            cancellationToken);
 
         return ApiResponseHelper.SuccessResponse<object?>(null, "Product inventory item archived successfully.");
     }

@@ -15,15 +15,21 @@ public class RefundService : IRefundService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IStockTransactionService _stockTransactionService;
+    private readonly ITreasuryService _treasuryService;
+    private readonly IAuditService _auditService;
 
     public RefundService(
         IUnitOfWork unitOfWork,
         IMapper mapper,
-        IStockTransactionService stockTransactionService)
+        IStockTransactionService stockTransactionService,
+        ITreasuryService treasuryService,
+        IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _stockTransactionService = stockTransactionService;
+        _treasuryService = treasuryService;
+        _auditService = auditService;
     }
 
     public async Task<ApiResponse<IReadOnlyList<RefundDto>>> GetAllAsync(
@@ -31,7 +37,7 @@ public class RefundService : IRefundService
     {
         var repository = _unitOfWork.Repository<Refund>();
         var refunds = await repository.GetAllAsync(cancellationToken);
-        var data = _mapper.Map<IReadOnlyList<RefundDto>>(refunds);
+        var data = await MapToDtosAsync(refunds, cancellationToken);
 
         return ApiResponseHelper.SuccessResponse(data, "Refunds retrieved successfully.");
     }
@@ -50,7 +56,7 @@ public class RefundService : IRefundService
 
         var repository = _unitOfWork.Repository<Refund>();
         var refunds = await repository.FindAsync(r => r.OrderId == orderId, cancellationToken);
-        var data = _mapper.Map<IReadOnlyList<RefundDto>>(refunds);
+        var data = await MapToDtosAsync(refunds, cancellationToken);
 
         return ApiResponseHelper.SuccessResponse(data, "Refunds retrieved successfully.");
     }
@@ -69,7 +75,7 @@ public class RefundService : IRefundService
 
         var repository = _unitOfWork.Repository<Refund>();
         var refunds = await repository.FindAsync(r => r.ClientId == clientId, cancellationToken);
-        var data = _mapper.Map<IReadOnlyList<RefundDto>>(refunds);
+        var data = await MapToDtosAsync(refunds, cancellationToken);
 
         return ApiResponseHelper.SuccessResponse(data, "Refunds retrieved successfully.");
     }
@@ -85,6 +91,11 @@ public class RefundService : IRefundService
         if (order is null)
         {
             return ApiResponseHelper.ErrorResponse<RefundDto>("Order not found.");
+        }
+
+        if (order.Status == OrderStatus.Refunded)
+        {
+            return ApiResponseHelper.ErrorResponse<RefundDto>("This order has already been fully refunded.");
         }
 
         var clientRepository = _unitOfWork.Repository<Client>();
@@ -253,11 +264,126 @@ public class RefundService : IRefundService
         }
 
         ClientAccountHelper.ApplyRefund(client, refundAmount, request.RefundMethod);
+
+        if (request.RefundMethod == RefundMethod.Cash)
+        {
+            var refundReference = $"REF-{order.OrderNumber}";
+            var treasuryResult = await _treasuryService.RecordRefundIssuedAsync(
+                refundAmount,
+                refundReference,
+                $"Cash refund for order {order.OrderNumber}",
+                userId,
+                refund.CreatedAt,
+                cancellationToken,
+                saveChanges: false);
+
+            if (!treasuryResult.Success)
+            {
+                return ApiResponseHelper.ErrorResponse<RefundDto>(
+                    treasuryResult.Message ?? "Treasury cash refund failed.");
+            }
+        }
+
         clientRepository.Update(client);
+
+        var isFullyRefunded = orderDetails.All(od =>
+            previouslyRefundedByOrderDetail.GetValueOrDefault(od.OrderDetailId) >= od.Quantity);
+
+        if (isFullyRefunded)
+        {
+            order.Status = OrderStatus.Refunded;
+            orderRepository.Update(order);
+        }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<RefundDto>(refund);
+        var auditUser = await AuditLoggingHelper.BuildAuditUserAsync(_unitOfWork, userId, cancellationToken);
+        await AuditLoggingHelper.LogAndSaveAsync(
+            _auditService,
+            _unitOfWork,
+            auditUser,
+            AuditActionTypes.Refund,
+            AuditEntityTypes.Refund,
+            refund.RefundId.ToString(),
+            $"Refund of {refund.RefundAmount:C} for order {order.OrderNumber}",
+            null,
+            AuditEntitySnapshots.Refund(refund),
+            cancellationToken);
+
+        var dto = (await MapToDtosAsync([refund], cancellationToken))[0];
+        dto.ClientCurrentDebt = client.CurrentDebt;
+        dto.ClientCurrentCredit = client.CurrentBalance;
         return ApiResponseHelper.SuccessResponse(dto, "Refund created successfully.");
+    }
+
+    private async Task<IReadOnlyList<RefundDto>> MapToDtosAsync(
+        IReadOnlyList<Refund> refunds,
+        CancellationToken cancellationToken)
+    {
+        if (refunds.Count == 0)
+        {
+            return [];
+        }
+
+        var refundIds = refunds.Select(r => r.RefundId).ToHashSet();
+        var userIds = refunds.Select(r => r.CreatedByUserId).ToHashSet();
+
+        var refundDetailRepository = _unitOfWork.Repository<RefundDetail>();
+        var details = await refundDetailRepository.FindAsync(
+            rd => refundIds.Contains(rd.RefundId),
+            cancellationToken);
+
+        var productIds = details.Select(d => d.ProductInventoryId).ToHashSet();
+        var inventoryRepository = _unitOfWork.Repository<ProductInventory>();
+        var inventories = productIds.Count == 0
+            ? new Dictionary<int, ProductInventory>()
+            : (await inventoryRepository.FindAsync(
+                pi => productIds.Contains(pi.ProductInventoryId),
+                cancellationToken)).ToDictionary(pi => pi.ProductInventoryId);
+
+        var userRepository = _unitOfWork.Repository<User>();
+        var users = (await userRepository.FindAsync(
+            u => userIds.Contains(u.UserId),
+            cancellationToken)).ToDictionary(u => u.UserId);
+
+        var detailsByRefund = details
+            .GroupBy(d => d.RefundId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        return refunds.Select(refund =>
+        {
+            var dto = _mapper.Map<RefundDto>(refund);
+
+            if (users.TryGetValue(refund.CreatedByUserId, out var user))
+            {
+                dto.CreatedByUserName = $"{user.FirstNameEn} {user.LastNameEn}".Trim();
+            }
+
+            if (detailsByRefund.TryGetValue(refund.RefundId, out var refundDetails))
+            {
+                dto.Details = refundDetails.Select(detail =>
+                {
+                    var detailDto = new RefundDetailDto
+                    {
+                        RefundDetailId = detail.RefundDetailId,
+                        OrderDetailId = detail.OrderDetailId,
+                        ProductInventoryId = detail.ProductInventoryId,
+                        Quantity = detail.Quantity,
+                        UnitPrice = detail.UnitPrice,
+                        LineTotal = detail.LineTotal
+                    };
+
+                    if (inventories.TryGetValue(detail.ProductInventoryId, out var inventory))
+                    {
+                        detailDto.ProductNameEn = inventory.ProductNameEn ?? string.Empty;
+                        detailDto.ProductNameAr = inventory.ProductNameAr;
+                    }
+
+                    return detailDto;
+                }).ToList();
+            }
+
+            return dto;
+        }).ToList();
     }
 }

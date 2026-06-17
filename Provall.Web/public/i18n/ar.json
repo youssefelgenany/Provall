@@ -1,0 +1,1268 @@
+{
+  "BRAND": {
+    "NAME": "بروفال",
+    "SUBTITLE": "إدارة المخزون"
+  },
+  "LANGUAGE": {
+    "EN": "English",
+    "AR": "العربية",
+    "SWITCH": "تغيير اللغة"
+  },
+  "NAV": {
+    "DASHBOARD": "لوحة التحكم",
+    "INVENTORY": "المخزون",
+    "CATALOG": "الكتالوج",
+    "CLIENTS": "العملاء",
+    "SUPPLIERS": "الموردين",
+    "ORDERS": "الطلبات",
+    "PAYMENTS": "المدفوعات",
+    "TREASURY": "الخزينة",
+    "USERS_ROLES": "المستخدمون والصلاحيات",
+    "SETTINGS": "الإعدادات",
+    "ACTIVITY_LOG": "سجل النشاط",
+    "SECTIONS": {
+      "OPERATIONS": "العمليات",
+      "SALES": "المبيعات",
+      "FINANCE": "المالية",
+      "ADMINISTRATION": "الإدارة"
+    }
+  },
+  "LAYOUT": {
+    "NOTIFICATIONS": "الإشعارات",
+    "USER_MENU": "قائمة المستخدم",
+    "LOGOUT": "تسجيل الخروج",
+    "TOGGLE_NAV": "تبديل القائمة"
+  },
+  "LOGIN": {
+    "HEADLINE": "إدارة احترافية للمخزون البيطري",
+    "DESCRIPTION": "تمكين الشركات البيطرية من خلال إدارة دقيقة للمخزون وعمليات آمنة وإدارة فعالة.",
+    "TITLE": "مرحباً بعودتك",
+    "SUBTITLE": "أدخل بياناتك للوصول إلى لوحة التحكم.",
+    "EMAIL": "البريد الإلكتروني",
+    "EMAIL_PLACEHOLDER": "أدخل بريدك الإلكتروني",
+    "PASSWORD": "كلمة المرور",
+    "PASSWORD_PLACEHOLDER": "أدخل كلمة المرور",
+    "REMEMBER_ME": "تذكرني",
+    "SUBMIT": "تسجيل الدخول",
+    "SHOW_PASSWORD": "إظهار كلمة المرور",
+    "HIDE_PASSWORD": "إخفاء كلمة المرور",
+    "ERRORS": {
+      "EMAIL_REQUIRED": "البريد الإلكتروني مطلوب.",
+      "EMAIL_INVALID": "يرجى إدخال بريد إلكتروني صالح.",
+      "PASSWORD_REQUIRED": "كلمة المرور مطلوبة.",
+      "PASSWORD_MIN_LENGTH": "يجب أن تكون كلمة المرور 6 أحرف على الأقل.",
+      "LOGIN_FAILED": "فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.",
+      "INVALID_CREDENTIALS": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      "ACCOUNT_DISABLED": "تم تعطيل حسابك. يرجى التواصل مع المسؤول."
+    },
+    "SUCCESS": "تم تسجيل الدخول بنجاح."
+  },
+  "DASHBOARD": {
+    "TITLE": "لوحة التحكم",
+    "SUMMARY": {
+      "INVENTORY_PRODUCTS": "منتجات المخزون",
+      "CATALOG_PRODUCTS": "منتجات الكتالوج",
+      "PRODUCT_BATCHES": "دفعات المنتجات",
+      "STOCK_UNITS": "وحدات المخزون"
+    },
+    "ADMIN_SUMMARY": {
+      "TITLE": "نظرة عامة على الأعمال",
+      "CLIENTS": "إجمالي العملاء",
+      "ORDERS": "إجمالي الطلبات",
+      "PAYMENTS": "إجمالي المدفوعات",
+      "SUPPLIERS": "إجمالي الموردين",
+      "SUPPLIER_DEBT": "مديونية الموردين",
+      "SUPPLIER_CREDIT": "رصيد دائن للموردين"
+    },
+    "RECENT_ORDERS": {
+      "TITLE": "الطلبات الأخيرة",
+      "ORDER_NUMBER": "رقم الطلب",
+      "CLIENT": "العميل",
+      "DATE": "التاريخ",
+      "AMOUNT": "المبلغ",
+      "EMPTY": "لا توجد طلبات حديثة."
+    },
+    "RECENT_TRANSACTIONS": {
+      "TITLE": "حركات المخزون الأخيرة",
+      "PRODUCT": "المنتج",
+      "TYPE": "النوع",
+      "QUANTITY": "الكمية",
+      "DATE": "التاريخ",
+      "EMPTY": "لا توجد حركات مخزون."
+    },
+    "EXPIRING": {
+      "TITLE": "منتجات قاربت على الانتهاء",
+      "PRODUCT": "المنتج",
+      "BATCH": "الدفعة",
+      "QUANTITY": "الكمية",
+      "EXPIRY": "الانتهاء",
+      "EMPTY": "لا توجد منتجات قاربت على الانتهاء."
+    },
+    "LOW_STOCK": {
+      "TITLE": "مخزون منخفض",
+      "PRODUCT": "المنتج",
+      "CODE": "الرمز",
+      "STOCK": "المخزون",
+      "EMPTY": "لا توجد منتجات بمخزون منخفض."
+    },
+    "OUT_OF_STOCK": {
+      "TITLE": "نفد المخزون",
+      "PRODUCT": "المنتج",
+      "CODE": "الرمز"
+    },
+    "TRANSACTION_TYPES": {
+      "PURCHASE": "شراء",
+      "SALE": "بيع",
+      "RETURN": "إرجاع",
+      "ADJUSTMENT": "تعديل"
+    },
+    "LOAD_ERROR": "تعذر تحميل بيانات لوحة التحكم. يرجى المحاولة مرة أخرى."
+  },
+  "INVENTORY": {
+    "TITLE": "المخزون",
+    "SUBTITLE": "إدارة كميات المخزون والدفعات وتواريخ الانتهاء.",
+    "SUMMARY": {
+      "INVENTORY_PRODUCTS": "منتجات المخزون",
+      "PRODUCT_BATCHES": "دفعات المنتجات",
+      "STOCK_UNITS": "وحدات المخزون",
+      "EXPIRING_SOON": "قاربت على الانتهاء"
+    },
+    "ACTIONS": {
+      "ADD_PRODUCT": "إضافة منتج",
+      "EXPORT": "تصدير",
+      "EXPORTING": "جارٍ التصدير…",
+      "EXPORT_ERROR": "تعذر تصدير تقرير المخزون.",
+      "EXPORT_ENGLISH_PDF": "تصدير PDF (إنجليزي)",
+      "EXPORT_ARABIC_PDF": "تصدير PDF (عربي)",
+      "EXPORT_REPORT": "تصدير التقرير",
+      "EXPORT_ENGLISH_REPORT": "تصدير التقرير بالإنجليزية",
+      "EXPORT_ARABIC_REPORT": "تصدير التقرير بالعربية",
+      "VIEW": "عرض",
+      "VIEW_DETAILS": "عرض تفاصيل المنتج",
+      "EDIT": "تعديل",
+      "CLOSE": "إغلاق"
+    },
+    "FILTERS": {
+      "SEARCH_PLACEHOLDER": "ابحث باسم المنتج أو الرمز",
+      "PRODUCT_TYPE": "نوع المنتج",
+      "ALL_TYPES": "جميع الأنواع",
+      "LOW_STOCK": "مخزون منخفض",
+      "EXPIRING_SOON": "قاربت على الانتهاء",
+      "RESET": "إعادة تعيين الفلاتر"
+    },
+    "TABLE": {
+      "PRODUCT_CODE": "رمز المنتج",
+      "PRODUCT_NAME_EN": "اسم المنتج بالإنجليزية",
+      "PRODUCT_NAME_AR": "اسم المنتج بالعربية",
+      "PRODUCT_TYPE": "نوع المنتج",
+      "UNIT": "الوحدة",
+      "TOTAL_QUANTITY": "إجمالي الكمية",
+      "BATCH_COUNT": "عدد الدفعات",
+      "NEAREST_EXPIRY": "أقرب انتهاء",
+      "STATUS": "الحالة",
+      "ACTIONS": "الإجراءات"
+    },
+    "BATCHES": {
+      "TITLE": "الدفعات",
+      "BATCH_NUMBER": "رقم الدفعة",
+      "QUANTITY": "الكمية",
+      "PURCHASE_PRICE": "سعر الشراء",
+      "PRODUCTION_MONTH": "شهر الإنتاج",
+      "EXPIRY_MONTH": "شهر الانتهاء",
+      "CREATED_BY": "أنشئ بواسطة",
+      "CREATED_AT": "تاريخ الإنشاء",
+      "STATUS": "الحالة",
+      "EMPTY": "لا توجد دفعات لهذا المنتج."
+    },
+    "STATUS": {
+      "IN_STOCK": "متوفر",
+      "LOW_STOCK": "مخزون منخفض",
+      "OUT_OF_STOCK": "نفد المخزون",
+      "EXPIRING_SOON": "قاربت على الانتهاء"
+    },
+    "EMPTY": {
+      "TITLE": "لا توجد منتجات مخزون",
+      "FILTERED": "لا توجد منتجات تطابق الفلاتر الحالية."
+    },
+    "LOAD_ERROR": "تعذر تحميل بيانات المخزون. يرجى المحاولة مرة أخرى.",
+    "DETAILS": {
+      "TITLE": "تفاصيل المنتج",
+      "PRODUCT_INFO": "بيانات المنتج",
+      "SUPPLIER": "المورد",
+      "HISTORY": "سجل المخزون",
+      "HISTORY_DATE": "التاريخ",
+      "HISTORY_TYPE": "النوع",
+      "HISTORY_USER": "المستخدم",
+      "HISTORY_NOTES": "ملاحظات",
+      "HISTORY_EMPTY": "لا توجد حركات مخزون مسجلة لهذا المنتج.",
+      "HISTORY_ERROR": "تعذر تحميل سجل حركة المخزون.",
+      "CREATED_BY": "أنشئ بواسطة",
+      "CREATED_AT": "تاريخ الإنشاء"
+    },
+    "MODAL": {
+      "TITLE": "إضافة منتج",
+      "TITLE_BATCH": "دفعة جديدة",
+      "TITLE_EDIT": "تعديل المنتج",
+      "SUBTITLE": "أنشئ منتجاً جديداً في المخزون مع نوع المنتج والوحدة.",
+      "SUBTITLE_CREATE": "أنشئ منتج المخزون ودفعته الأولى في خطوة واحدة.",
+      "SUBTITLE_BATCH": "سجّل دفعة شراء لمنتج موجود.",
+      "SUBTITLE_EDIT": "حدّث معلومات المنتج وإعدادات المخزون.",
+      "TABS": {
+        "NEW_PRODUCT": "منتج جديد",
+        "NEW_BATCH": "دفعة جديدة"
+      },
+      "SAVE_PRODUCT": "حفظ المنتج",
+      "SAVE_CREATE_PRODUCT_AND_BATCH": "إنشاء المنتج والدفعة",
+      "SAVE_UPDATE_PRODUCT": "تحديث المنتج",
+      "SAVE_BATCH": "حفظ الدفعة",
+      "CANCEL": "إلغاء",
+      "SECTIONS": {
+        "PRODUCT_INFORMATION": "معلومات المنتج",
+        "COMPANY_DETAILS": "تفاصيل الشركة",
+        "TYPE_METADATA": "بيانات النوع",
+        "BATCH_INFORMATION": "معلومات الدفعة",
+        "INITIAL_BATCH": "معلومات الدفعة الأولى",
+        "SUPPLIER": "المورد",
+        "PAYMENT": "الدفع",
+        "DATES": "التواريخ"
+      },
+      "PRODUCT": {
+        "SELECT_TYPE": "اختر نوع المنتج",
+        "OTHER_TYPE": "أخرى",
+        "NEW_TYPE_NAME_EN": "اسم نوع المنتج بالإنجليزية",
+        "NEW_TYPE_NAME_AR": "اسم نوع المنتج بالعربية",
+        "PRODUCT_NAME_EN": "اسم المنتج بالإنجليزية",
+        "PRODUCT_NAME_AR": "اسم المنتج بالعربية",
+        "PRODUCT_TYPE": "نوع المنتج",
+        "DESCRIPTION": "الوصف",
+        "CODE_PREFIX": "بادئة الرمز",
+        "CODE_PREFIX_AUTO": "يتم إنشاؤها تلقائياً من اسم النوع بالإنجليزية.",
+        "CODE_PREFIX_AVAILABLE": "✓ البادئة متاحة",
+        "CODE_PREFIX_TAKEN": "✗ البادئة مستخدمة بالفعل",
+        "MINIMUM_STOCK_LEVEL": "الحد الأدنى للمخزون",
+        "PRODUCTION_COMPANY_AR": "شركة الإنتاج بالعربية",
+        "PRODUCTION_COMPANY_EN": "شركة الإنتاج بالإنجليزية",
+        "UNIT": "الوحدة"
+      },
+      "BATCH": {
+        "SELECT_PRODUCT": "اختر المنتج",
+        "PRODUCT": "المنتج",
+        "BATCH_NUMBER": "رقم الدفعة",
+        "BATCH_NUMBER_AUTO": "يُعيَّن تلقائياً عند إنشاء المنتج.",
+        "QUANTITY": "الكمية",
+        "PURCHASE_PRICE": "سعر الشراء",
+        "SELLING_PRICE": "سعر البيع",
+        "PRODUCTION_MONTH": "شهر الإنتاج",
+        "EXPIRY_MONTH": "شهر الانتهاء"
+      },
+      "SUPPLIER": {
+        "MODE_EXISTING": "مورد موجود",
+        "MODE_NEW": "مورد جديد",
+        "SELECT_SUPPLIER": "اختر المورد",
+        "NAME_EN": "اسم المورد بالإنجليزية",
+        "NAME_AR": "اسم المورد بالعربية",
+        "PHONE": "الهاتف",
+        "ADDRESS": "العنوان",
+        "AMOUNT_PAID": "المبلغ المدفوع الآن",
+        "PAYMENT_METHOD": "طريقة الدفع",
+        "BATCH_COST": "تكلفة الدفعة"
+      },
+      "SUCCESS": {
+        "PRODUCT_CREATED": "تم إنشاء المنتج بنجاح.",
+        "PRODUCT_AND_BATCH_CREATED": "تم إنشاء المنتج والدفعة الأولى بنجاح.",
+        "PRODUCT_UPDATED": "تم تحديث المنتج بنجاح.",
+        "BATCH_CREATED": "تم إنشاء الدفعة بنجاح."
+      },
+      "ERRORS": {
+        "PRODUCT_NAME_EN_REQUIRED": "اسم المنتج بالإنجليزية مطلوب.",
+        "PRODUCT_NAME_AR_REQUIRED": "اسم المنتج بالعربية مطلوب.",
+        "PRODUCT_TYPE_REQUIRED": "نوع المنتج مطلوب.",
+        "NEW_TYPE_NAME_EN_REQUIRED": "اسم نوع المنتج بالإنجليزية مطلوب.",
+        "NEW_TYPE_NAME_AR_REQUIRED": "اسم نوع المنتج بالعربية مطلوب.",
+        "NEW_TYPE_NAMES_REQUIRED": "اسم نوع المنتج بالإنجليزية والعربية مطلوب.",
+        "INVALID_PRODUCT_TYPE": "اختر نوع منتج صالحاً أو أنشئ نوعاً جديداً باستخدام أخرى.",
+        "CODE_PREFIX_REQUIRED": "بادئة الرمز المكونة من 3 أحرف مطلوبة.",
+        "CODE_PREFIX_INVALID": "يجب أن تتكون بادئة الرمز من 3 أحرف (A-Z) بالضبط.",
+        "PRODUCTION_COMPANY_EN_REQUIRED": "شركة الإنتاج بالإنجليزية مطلوبة.",
+        "PRODUCTION_COMPANY_AR_REQUIRED": "شركة الإنتاج بالعربية مطلوبة.",
+        "UNIT_REQUIRED": "الوحدة مطلوبة.",
+        "PRODUCT_REQUIRED": "المنتج مطلوب.",
+        "QUANTITY_REQUIRED": "يجب أن تكون الكمية أكبر من صفر.",
+        "PURCHASE_PRICE_REQUIRED": "سعر الشراء مطلوب.",
+        "SELLING_PRICE_REQUIRED": "سعر البيع مطلوب.",
+        "PRODUCTION_MONTH_REQUIRED": "شهر الإنتاج مطلوب.",
+        "EXPIRY_MONTH_REQUIRED": "شهر الانتهاء مطلوب.",
+        "INVALID_MONTH_YEAR": "أدخل شهراً وسنة صالحين.",
+        "EXPIRY_AFTER_PRODUCTION": "يجب أن يكون شهر الانتهاء بعد شهر الإنتاج.",
+        "REQUEST_FAILED": "فشل الطلب. يرجى المحاولة مرة أخرى."
+      }
+    }
+  },
+  "CATALOG": {
+    "TITLE": "الكتالوج",
+    "SUBTITLE": "إدارة محتوى المنتجات للعملاء والوسوم والصور.",
+    "ACTIONS": {
+      "ADD_PRODUCT": "إضافة منتج",
+      "EDIT": "تعديل",
+      "MANAGE_IMAGES": "إدارة الصور"
+    },
+    "TABLE": {
+      "PRIMARY_IMAGE": "الصورة الرئيسية",
+      "PRODUCT_NAME_EN": "اسم المنتج بالإنجليزية",
+      "PRODUCT_NAME_AR": "اسم المنتج بالعربية",
+      "PRODUCTION_COMPANY": "شركة الإنتاج",
+      "PRODUCT_TYPE": "نوع المنتج",
+      "TAGS": "الوسوم",
+      "STATUS": "الحالة",
+      "IMAGES_COUNT": "عدد الصور",
+      "ACTIONS": "الإجراءات"
+    },
+    "STATUS": {
+      "ACTIVE": "نشط",
+      "INACTIVE": "غير نشط"
+    },
+    "EMPTY": {
+      "TITLE": "لا توجد منتجات في الكتالوج"
+    },
+    "LOAD_ERROR": "تعذر تحميل بيانات الكتالوج. يرجى المحاولة مرة أخرى.",
+    "MODAL": {
+      "TITLE_ADD": "إضافة منتج للكتالوج",
+      "TITLE_EDIT": "تعديل منتج الكتالوج",
+      "SUBTITLE_ADD": "أنشئ منتجاً جديداً موجهاً للعملاء.",
+      "SUBTITLE_EDIT": "حدّث محتوى الكتالوج والوسوم والحالة.",
+      "SECTIONS": {
+        "PRODUCT_INFORMATION": "معلومات المنتج",
+        "CLASSIFICATION": "التصنيف",
+        "DESCRIPTIONS": "الأوصاف"
+      },
+      "SELECT_TYPE": "اختر نوع المنتج",
+      "PRODUCT_NAME_EN": "اسم المنتج بالإنجليزية",
+      "PRODUCT_NAME_AR": "اسم المنتج بالعربية",
+      "DESCRIPTION_EN": "الوصف بالإنجليزية",
+      "DESCRIPTION_AR": "الوصف بالعربية",
+      "PRODUCTION_COMPANY_EN": "شركة الإنتاج بالإنجليزية",
+      "PRODUCTION_COMPANY_AR": "شركة الإنتاج بالعربية",
+      "PRODUCT_TYPE": "نوع المنتج",
+      "TAGS": "الوسوم",
+      "TAGS_PLACEHOLDER": "ابحث واختر الوسوم",
+      "NO_TAGS_FOUND": "لا توجد وسوم",
+      "STATUS": "الحالة",
+      "SAVE": "حفظ",
+      "CANCEL": "إلغاء",
+      "SUCCESS": {
+        "CREATED": "تم إنشاء المنتج بنجاح.",
+        "UPDATED": "تم تحديث المنتج بنجاح."
+      },
+      "ERRORS": {
+        "PRODUCT_NAME_EN_REQUIRED": "اسم المنتج بالإنجليزية مطلوب.",
+        "PRODUCT_NAME_AR_REQUIRED": "اسم المنتج بالعربية مطلوب.",
+        "DESCRIPTION_EN_REQUIRED": "الوصف بالإنجليزية مطلوب.",
+        "DESCRIPTION_AR_REQUIRED": "الوصف بالعربية مطلوب.",
+        "PRODUCTION_COMPANY_EN_REQUIRED": "شركة الإنتاج بالإنجليزية مطلوبة.",
+        "PRODUCTION_COMPANY_AR_REQUIRED": "شركة الإنتاج بالعربية مطلوبة.",
+        "PRODUCT_TYPE_REQUIRED": "نوع المنتج مطلوب.",
+        "TAGS_REQUIRED": "يجب اختيار وسم واحد على الأقل.",
+        "STATUS_REQUIRED": "الحالة مطلوبة.",
+        "REQUEST_FAILED": "فشل الطلب. يرجى المحاولة مرة أخرى."
+      }
+    },
+    "IMAGES": {
+      "TITLE": "إدارة الصور",
+      "UPLOAD": "رفع صورة",
+      "EMPTY": "لم يتم رفع أي صور بعد.",
+      "PRIMARY": "رئيسية",
+      "SET_PRIMARY": "تعيين كصورة رئيسية",
+      "DONE": "تم",
+      "ERRORS": {
+        "REQUEST_FAILED": "فشل طلب الصورة. يرجى المحاولة مرة أخرى.",
+        "INVALID_IMAGE_IDS": "معرّف صورة واحد أو أكثر غير صالح. أعد تحميل النافذة وحاول مرة أخرى."
+      }
+    }
+  },
+  "ORDERS": {
+    "TITLE": "الطلبات",
+    "SUBTITLE": "إدارة طلبات العملاء ومبيعات المنتجات.",
+    "SUMMARY": {
+      "TOTAL_ORDERS": "إجمالي الطلبات",
+      "COMPLETED_ORDERS": "الطلبات المكتملة",
+      "REFUNDED_ORDERS": "الطلبات المستردة",
+      "TOTAL_REVENUE": "إجمالي الإيرادات"
+    },
+    "ACTIONS": {
+      "NEW_ORDER": "طلب جديد",
+      "EXPORT": "تصدير PDF",
+      "EXPORTING": "جارٍ التصدير…",
+      "EXPORT_ENGLISH_PDF": "تصدير PDF (إنجليزي)",
+      "EXPORT_ARABIC_PDF": "تصدير PDF (عربي)",
+      "EXPORT_REPORT": "تصدير التقرير",
+      "EXPORT_ENGLISH_REPORT": "تصدير PDF بالإنجليزية",
+      "EXPORT_ARABIC_REPORT": "تصدير PDF بالعربية",
+      "VIEW": "عرض",
+      "REFUND": "استرداد"
+    },
+    "FILTERS": {
+      "SEARCH_PLACEHOLDER": "ابحث برقم الطلب أو اسم العميل",
+      "ALL": "الكل",
+      "FROM": "من",
+      "TO": "إلى",
+      "RESET": "إعادة تعيين الفلاتر"
+    },
+    "TABLE": {
+      "ORDER_NUMBER": "رقم الطلب",
+      "CLIENT": "العميل",
+      "DATE": "التاريخ",
+      "TOTAL_AMOUNT": "المبلغ الإجمالي",
+      "STATUS": "الحالة",
+      "ACTIONS": "الإجراءات"
+    },
+    "STATUS": {
+      "COMPLETED": "مكتمل",
+      "REFUNDED": "مسترد"
+    },
+    "EMPTY": {
+      "TITLE": "لا توجد طلبات بعد.",
+      "FILTERED": "لا توجد طلبات تطابق الفلاتر الحالية."
+    },
+    "LOAD_ERROR": "تعذر تحميل الطلبات. يرجى المحاولة مرة أخرى.",
+    "SUCCESS": {
+      "CREATED": "تم إنشاء الطلب بنجاح.",
+      "UPDATED": "تم تحديث الطلب بنجاح.",
+      "DELETED": "تم حذف الطلب بنجاح.",
+      "CLOSE": "إغلاق"
+    },
+    "ERRORS": {
+      "DELETE_FAILED": "فشل حذف الطلب. يرجى المحاولة مرة أخرى.",
+      "CANNOT_EDIT_REFUNDED": "لا يمكن تعديل الطلبات المستردة.",
+      "EXPORT_FAILED": "فشل تصدير الطلبات. يرجى المحاولة مرة أخرى."
+    },
+    "DELETE": {
+      "TITLE": "حذف الطلب",
+      "MESSAGE": "هل أنت متأكد أنك تريد حذف هذا الطلب؟",
+      "CONFIRM": "حذف",
+      "CANCEL": "إلغاء"
+    },
+    "VIEW": {
+      "TITLE": "تفاصيل الطلب"
+    },
+    "MODAL": {
+      "TITLE_ADD": "طلب جديد",
+      "TITLE_EDIT": "تعديل الطلب",
+      "SUBTITLE_ADD": "إنشاء طلب عميل وخصم المخزون من الدفعات المحددة.",
+      "SUBTITLE_EDIT": "تحديث تفاصيل الطلب ومطابقة المخزون.",
+      "SECTIONS": {
+        "CUSTOMER_INFORMATION": "معلومات العميل",
+        "ORDER_INFORMATION": "معلومات الطلب",
+        "PRODUCTS": "المنتجات",
+        "PAYMENT": "الدفع"
+      },
+      "CLIENT": "العميل",
+      "CLIENT_SEARCH": "ابحث عن عميل بالاسم أو الهاتف",
+      "ADD_NEW_CLIENT": "إضافة عميل جديد",
+      "NO_CLIENTS_FOUND": "لا يوجد عملاء مطابقون للبحث.",
+      "ORDER_DATE": "تاريخ الطلب",
+      "CREATED_BY": "أنشئ بواسطة",
+      "CREATED_AT": "تاريخ الإنشاء",
+      "NOTES": "ملاحظات",
+      "PRODUCT": "المنتج",
+      "PRODUCT_SEARCH": "ابحث عن منتج",
+      "BATCH": "الدفعة",
+      "NO_STOCK_WARNING": "لا يوجد مخزون متاح لهذا المنتج.",
+      "QUANTITY": "الكمية",
+      "UNIT_PRICE": "سعر الوحدة",
+      "LINE_TOTAL": "إجمالي السطر",
+      "LINE": "السطر",
+      "AVAILABLE": "المتاح",
+      "ADD_PRODUCT": "إضافة منتج",
+      "REMOVE_ROW": "إزالة السطر",
+      "ORDER_SUMMARY": "ملخص الطلب",
+      "SUBTOTAL": "المجموع الفرعي",
+      "TOTAL_QUANTITY": "إجمالي الكمية",
+      "GRAND_TOTAL": "الإجمالي الكلي",
+      "SAVE": "حفظ الطلب",
+      "CANCEL": "إلغاء",
+      "ERRORS": {
+        "CLIENT_REQUIRED": "العميل مطلوب.",
+        "ORDER_DATE_REQUIRED": "تاريخ الطلب مطلوب.",
+        "PRODUCT_REQUIRED": "المنتج مطلوب.",
+        "BATCH_REQUIRED": "الدفعة مطلوبة.",
+        "QUANTITY_REQUIRED": "الكمية مطلوبة.",
+        "UNIT_PRICE_REQUIRED": "سعر الوحدة مطلوب.",
+        "QUANTITY_EXCEEDS_STOCK": "لا يمكن أن تتجاوز الكمية المخزون المتاح ({{max}}).",
+        "REQUEST_FAILED": "فشل الطلب. يرجى المحاولة مرة أخرى."
+      }
+    },
+    "CLIENT_MODAL": {
+      "TITLE": "إضافة عميل جديد",
+      "SUBTITLE": "أنشئ عميلاً دون مغادرة الطلب.",
+      "SECTION": "بيانات العميل",
+      "NAME_EN": "اسم العميل بالإنجليزية",
+      "NAME_AR": "اسم العميل بالعربية",
+      "PHONE": "رقم الهاتف",
+      "ADDRESS": "العنوان",
+      "SAVE": "حفظ العميل",
+      "CANCEL": "إلغاء",
+      "ERRORS": {
+        "NAME_EN_REQUIRED": "الاسم بالإنجليزية مطلوب.",
+        "NAME_AR_REQUIRED": "الاسم بالعربية مطلوب.",
+        "PHONE_REQUIRED": "رقم الهاتف مطلوب.",
+        "REQUEST_FAILED": "فشل إنشاء العميل. يرجى المحاولة مرة أخرى."
+      }
+    },
+    "INVOICE": {
+      "TITLE": "الفاتورة",
+      "VIEW": "عرض الفاتورة",
+      "PRINT": "طباعة الفاتورة",
+      "PRINT_EN": "فاتورة إنجليزية",
+      "PRINT_AR": "فاتورة عربية",
+      "INVOICE_NUMBER": "رقم الفاتورة",
+      "ORDER_DATE": "تاريخ الطلب",
+      "INVOICE_STATUS": "حالة الفاتورة",
+      "CUSTOMER_INFORMATION": "معلومات العميل",
+      "CUSTOMER_NAME_EN": "اسم العميل (إنجليزي)",
+      "CUSTOMER_NAME_AR": "اسم العميل (عربي)",
+      "PHONE": "الهاتف",
+      "ADDRESS": "العنوان",
+      "PAYMENT_INFORMATION": "معلومات الدفع",
+      "PAYMENT_STATUS": "حالة الدفع",
+      "PAYMENT_METHOD": "طريقة الدفع",
+      "AMOUNT_PAID": "المبلغ المدفوع",
+      "REMAINING_BALANCE": "الرصيد المتبقي",
+      "PRODUCTS": "المنتجات",
+      "COL_PRODUCT": "المنتج",
+      "COL_QUANTITY": "الكمية",
+      "COL_UNIT_PRICE": "سعر الوحدة",
+      "COL_LINE_TOTAL": "إجمالي السطر",
+      "TOTAL_QUANTITY": "إجمالي الكمية",
+      "SUBTOTAL": "المجموع الفرعي",
+      "PAID_AMOUNT": "المبلغ المدفوع",
+      "GRAND_TOTAL": "الإجمالي الكلي",
+      "FOOTER": "تم إنشاؤها بواسطة نظام إدارة مخزون بروفال"
+    },
+    "PAYMENT": {
+      "PAYMENT_TYPE": "نوع الدفع",
+      "PAYMENT_STATUS": "حالة الدفع",
+      "PAYMENT_METHOD": "طريقة الدفع",
+      "AMOUNT_PAID": "المبلغ المدفوع",
+      "REMAINING_BALANCE": "الرصيد المتبقي",
+      "ERRORS": {
+        "TYPE_REQUIRED": "نوع الدفع مطلوب.",
+        "METHOD_REQUIRED": "طريقة الدفع مطلوبة.",
+        "AMOUNT_INVALID": "أدخل مبلغ دفع جزئي صالح."
+      }
+    },
+    "PAYMENT_TYPE": {
+      "PAY_NOW": "الدفع الآن",
+      "PARTIAL": "دفع جزئي",
+      "PAY_LATER": "الدفع لاحقاً"
+    },
+    "PAYMENT_STATUS": {
+      "PAID": "مدفوع",
+      "PARTIALLY_PAID": "مدفوع جزئياً",
+      "UNPAID": "غير مدفوع"
+    },
+    "PAYMENT_METHOD": {
+      "CASH": "نقدي",
+      "BANK_TRANSFER": "تحويل بنكي",
+      "NONE": "—"
+    },
+    "REFUND": {
+      "TITLE": "معالجة الاسترداد",
+      "REFUND_DETAILS": "تفاصيل الاسترداد",
+      "REASON": "سبب الاسترداد",
+      "REASON_PLACEHOLDER": "أدخل سبب هذا الاسترداد",
+      "TYPE": "نوع الاسترداد",
+      "TYPE_FULL": "استرداد كامل",
+      "TYPE_PARTIAL": "استرداد جزئي",
+      "METHOD": "طريقة الاسترداد",
+      "METHOD_ACCOUNT_ADJUSTMENT": "تعديل الحساب",
+      "METHOD_CASH": "استرداد نقدي",
+      "METHOD_UNKNOWN": "غير معروف",
+      "ORDERED_QTY": "الكمية المطلوبة",
+      "REFUND_QTY": "كمية الاسترداد",
+      "ALREADY_REFUNDED": "تم استرداد {{qty}} مسبقاً",
+      "SUBMIT": "تنفيذ الاسترداد",
+      "SUCCESS": "تم تنفيذ الاسترداد بنجاح.",
+      "SUCCESS_ACCOUNT_ADJUSTMENT": "تم الاسترداد. الدين الحالي: {{debt}} | الرصيد الدائن: {{credit}}",
+      "HISTORY_TITLE": "سجل الاسترداد",
+      "NO_REFUNDS": "لا توجد عمليات استرداد مسجلة.",
+      "HISTORY_DATE": "تاريخ الاسترداد",
+      "HISTORY_PRODUCTS": "المنتجات المستردة",
+      "HISTORY_AMOUNT": "مبلغ الاسترداد",
+      "HISTORY_USER": "تمت المعالجة بواسطة",
+      "ERRORS": {
+        "REASON_REQUIRED": "سبب الاسترداد مطلوب.",
+        "REQUEST_FAILED": "فشل تنفيذ الاسترداد. يرجى المحاولة مرة أخرى."
+      }
+    }
+  },
+  "SUPPLIERS": {
+    "TITLE": "الموردين",
+    "SUBTITLE": "إدارة حسابات الموردين والمشتريات والمدفوعات والأرصدة.",
+    "LOAD_ERROR": "تعذر تحميل الموردين. يرجى المحاولة مرة أخرى.",
+    "FILTERS": {
+      "SEARCH_PLACEHOLDER": "بحث بالمعرف أو الاسم أو الهاتف"
+    },
+    "TABLE": {
+      "ID": "المعرف",
+      "SUPPLIER_NAME": "اسم المورد",
+      "NAME_EN": "الاسم بالإنجليزية",
+      "NAME_AR": "الاسم بالعربية",
+      "PHONE": "الهاتف",
+      "ADDRESS": "العنوان",
+      "TOTAL_PURCHASES": "إجمالي المشتريات",
+      "TOTAL_PAID": "إجمالي المدفوع",
+      "CURRENT_DEBT": "المديونية الحالية",
+      "CURRENT_CREDIT": "الرصيد الدائن",
+      "ACTIONS": "إجراءات"
+    },
+    "PROFILE": {
+      "TITLE": "تفاصيل المورد",
+      "PHONE_LABEL": "الهاتف",
+      "SUPPLIER_ID_LABEL": "رقم المورد",
+      "TAB_OVERVIEW": "نظرة عامة",
+      "TAB_PURCHASES": "سجل المشتريات",
+      "TAB_PAYMENTS": "المدفوعات",
+      "TAB_LEDGER": "كشف الحساب",
+      "BASIC_INFO": "البيانات الأساسية",
+      "FINANCIAL_SUMMARY": "الملخص المالي",
+      "CREATED": "تاريخ الإنشاء",
+      "LAST_PURCHASE": "آخر شراء",
+      "LAST_PAYMENT": "آخر دفعة",
+      "NO_PURCHASES": "لا توجد دفعات مشتريات.",
+      "NO_PAYMENTS": "لا توجد مدفوعات مسجلة.",
+      "NO_LEDGER": "لا توجد حركات في كشف الحساب."
+    },
+    "PURCHASES": {
+      "BATCH": "رقم الدفعة",
+      "PRODUCT": "المنتج",
+      "QUANTITY": "الكمية",
+      "PRICE": "سعر الشراء",
+      "COST": "تكلفة الدفعة",
+      "PAID": "المبلغ المدفوع",
+      "REMAINING": "المتبقي",
+      "DATE": "تاريخ الشراء",
+      "STATUS": "الحالة"
+    },
+    "PAYMENTS": {
+      "ID": "رقم الدفعة",
+      "DATE": "التاريخ",
+      "AMOUNT": "المبلغ",
+      "METHOD": "طريقة الدفع",
+      "NOTES": "ملاحظات",
+      "REFERENCE": "رقم المرجع",
+      "RECORDED_BY": "سجّل بواسطة",
+      "RECORDED_AT": "تاريخ التسجيل",
+      "RECORD": "تسجيل دفعة للمورد",
+      "TITLE": "تسجيل دفعة للمورد",
+      "SUBTITLE": "سجّل دفعة للمورد وحدّث الأرصدة تلقائياً.",
+      "SUMMARY": "ملخص المورد",
+      "SUPPLIER_NAME": "اسم المورد",
+      "CURRENT_DEBT": "المديونية الحالية",
+      "CURRENT_CREDIT": "الرصيد الدائن",
+      "DETAILS": "تفاصيل الدفعة",
+      "PAYMENT_DATE": "تاريخ الدفعة",
+      "SUBMIT": "حفظ الدفعة",
+      "SUCCESS": "تم تسجيل دفعة المورد بنجاح.",
+      "ERROR": "فشل تسجيل دفعة المورد.",
+      "PREVIEW": "معاينة الدفعة",
+      "PREVIEW_DEBT": "المديونية الحالية",
+      "PREVIEW_CREDIT": "الرصيد الدائن",
+      "PREVIEW_PAYMENT": "مبلغ الدفعة",
+      "PREVIEW_REMAINING_DEBT": "المديونية المتبقية",
+      "PREVIEW_REMAINING_CREDIT": "الرصيد الدائن المتبقي",
+      "PREVIEW_EXTRA_CREDIT": "رصيد دائن إضافي",
+      "ERRORS": {
+        "AMOUNT_REQUIRED": "أدخل مبلغاً أكبر من صفر."
+      }
+    },
+    "LEDGER": {
+      "DATE": "التاريخ",
+      "TYPE": "نوع الحركة",
+      "REFERENCE": "المرجع",
+      "DEBIT": "مدين",
+      "CREDIT": "دائن",
+      "BALANCE": "الرصيد الجاري",
+      "NOTES": "ملاحظات"
+    },
+    "LEDGER_TYPES": {
+      "PURCHASE": "شراء",
+      "PAYMENT": "دفعة",
+      "CREDITUSED": "استخدام رصيد",
+      "OPENINGBALANCE": "رصيد افتتاحي",
+      "ADJUSTMENT": "تسوية"
+    },
+    "BATCH_STATUS": {
+      "PAID": "مدفوع",
+      "PARTIALLY_PAID": "مدفوع جزئياً",
+      "UNPAID": "غير مدفوع",
+      "UNKNOWN": "غير معروف"
+    },
+    "METHODS": {
+      "CASH": "نقدي",
+      "BANK_TRANSFER": "تحويل بنكي",
+      "UNKNOWN": "غير معروف"
+    },
+    "ACTIONS": {
+      "VIEW": "عرض",
+      "CLOSE": "إغلاق",
+      "CANCEL": "إلغاء",
+      "EXPORT": "تصدير PDF",
+      "EXPORTING": "جارٍ التصدير…",
+      "EXPORT_ERROR": "تعذر تصدير تقرير الموردين.",
+      "EXPORT_ENGLISH_PDF": "تصدير PDF (إنجليزي)",
+      "EXPORT_ARABIC_PDF": "تصدير PDF (عربي)",
+      "EXPORT_REPORT": "تصدير التقرير",
+      "EXPORT_ENGLISH_REPORT": "تصدير التقرير بالإنجليزية",
+      "EXPORT_ARABIC_REPORT": "تصدير التقرير بالعربية"
+    },
+    "EMPTY": {
+      "NO_SUPPLIERS": "لا يوجد موردون.",
+      "FILTERED": "لا يوجد موردون مطابقون لبحثك."
+    }
+  },
+  "CLIENTS": {
+    "TITLE": "العملاء",
+    "SUBTITLE": "إدارة حسابات العملاء والديون والرصيد الدائن وسجل المعاملات.",
+    "LOAD_ERROR": "تعذر تحميل العملاء. يرجى المحاولة مرة أخرى.",
+    "FILTERS": {
+      "SEARCH_PLACEHOLDER": "ابحث بالرقم أو الاسم أو الهاتف"
+    },
+    "TABLE": {
+      "ID": "الرقم",
+      "CLIENT": "العميل",
+      "CLIENT_NAME": "اسم العميل",
+      "NAME_EN": "الاسم بالإنجليزية",
+      "NAME_AR": "الاسم بالعربية",
+      "PHONE": "الهاتف",
+      "ADDRESS": "العنوان",
+      "CREATED": "تاريخ الإنشاء",
+      "OPENING_BALANCE": "الرصيد الافتتاحي",
+      "YEARLY_SALES": "مبيعات السنة",
+      "YEARLY_REFUNDS": "استردادات السنة",
+      "NET_PROFIT": "صافي الربح",
+      "TOTAL_PAID": "إجمالي المدفوعات",
+      "CURRENT_DEBT": "الدين الحالي",
+      "CURRENT_CREDIT": "الرصيد الدائن",
+      "DEBT": "مدين",
+      "CREDIT": "دائن",
+      "TOTAL_SALES": "إجمالي المبيعات",
+      "ACTIONS": "الإجراءات"
+    },
+    "ACCOUNTING": {
+      "DEBTOR": "مدين",
+      "CREDITOR": "دائن"
+    },
+    "PROFILE": {
+      "TITLE": "ملف العميل",
+      "CLIENT_DETAILS": "تفاصيل العميل",
+      "BASIC_INFO": "المعلومات الأساسية",
+      "FINANCIAL_SUMMARY": "الملخص المالي",
+      "ORDERS_HISTORY": "سجل الطلبات",
+      "REFUNDS_HISTORY": "سجل الاسترداد",
+      "PAYMENTS_HISTORY": "سجل المدفوعات",
+      "CONTACT": "معلومات الاتصال",
+      "ACCOUNT": "ملخص الحساب",
+      "CURRENT_DEBT": "الدين الحالي",
+      "CURRENT_CREDIT": "الرصيد الدائن",
+      "OPENING_BALANCE": "الرصيد الافتتاحي",
+      "TOTAL_PAID": "إجمالي المدفوعات",
+      "YEARLY_SALES": "مبيعات السنة",
+      "YEARLY_REFUNDS": "استردادات السنة",
+      "NET_PROFIT": "صافي الربح",
+      "NO_ORDERS": "لا توجد طلبات",
+      "NO_REFUNDS": "لا توجد عمليات استرداد",
+      "NO_PAYMENTS": "لا توجد مدفوعات",
+      "PHONE_LABEL": "الهاتف",
+      "CLIENT_ID_LABEL": "رقم العميل"
+    },
+    "ORDERS": {
+      "ORDER_NUMBER": "رقم الطلب",
+      "DATE": "التاريخ",
+      "TOTAL": "الإجمالي",
+      "PAYMENT_METHOD": "طريقة الدفع",
+      "STATUS": "الحالة"
+    },
+    "REFUNDS": {
+      "DATE": "تاريخ الاسترداد",
+      "AMOUNT": "مبلغ الاسترداد",
+      "METHOD": "طريقة الاسترداد",
+      "TYPE": "نوع الاسترداد",
+      "REASON": "السبب",
+      "USER": "المستخدم",
+      "STATUS": "الحالة"
+    },
+    "PAYMENTS": {
+      "DATE": "التاريخ",
+      "AMOUNT": "المبلغ",
+      "METHOD": "طريقة الدفع",
+      "REFERENCE": "المرجع"
+    },
+    "ACTIONS": {
+      "VIEW": "عرض",
+      "VIEW_PROFILE": "عرض الملف",
+      "EXPORT": "تصدير",
+      "EXPORT_REPORT": "تصدير التقرير",
+      "EXPORT_ENGLISH_PDF": "تصدير PDF بالإنجليزية",
+      "EXPORT_ARABIC_PDF": "تصدير PDF بالعربية",
+      "EXPORT_ENGLISH_REPORT": "تقرير بالإنجليزية",
+      "EXPORT_ARABIC_REPORT": "تقرير بالعربية",
+      "EXPORTING": "جاري التصدير...",
+      "EXPORT_ERROR": "تعذر إنشاء تقرير PDF.",
+      "CLOSE": "إغلاق",
+      "EDIT_SOON": "تعديل (قريباً)"
+    },
+    "EMPTY": {
+      "NO_CLIENTS": "لا يوجد عملاء.",
+      "FILTERED": "لا يوجد عملاء مطابقون للبحث.",
+      "TITLE": "لا يوجد عملاء."
+    }
+  },
+  "PAYMENTS": {
+    "TITLE": "المدفوعات",
+    "SUBTITLE": "إدارة مدفوعات العملاء والأرصدة المستحقة.",
+    "SUMMARY": {
+      "TOTAL_PAYMENTS": "إجمالي المدفوعات",
+      "TODAY_PAYMENTS": "مدفوعات اليوم",
+      "OUTSTANDING_DEBT": "مديونية العملاء المستحقة",
+      "PAYMENTS_COUNT": "عدد المدفوعات"
+    },
+    "ACTIONS": {
+      "EXPORT": "تصدير PDF",
+      "EXPORTING": "جارٍ التصدير…",
+      "EXPORT_ENGLISH_PDF": "تصدير PDF (إنجليزي)",
+      "EXPORT_ARABIC_PDF": "تصدير PDF (عربي)",
+      "EXPORT_ENGLISH_REPORT": "تصدير التقرير بالإنجليزية",
+      "EXPORT_ARABIC_REPORT": "تصدير التقرير بالعربية",
+      "RECORD_PAYMENT": "تسجيل دفعة",
+      "VIEW": "عرض",
+      "VIEW_ORDER": "عرض الطلب",
+      "SAVE": "حفظ الدفعة",
+      "CANCEL": "إلغاء",
+      "CLOSE": "إغلاق"
+    },
+    "FILTERS": {
+      "SEARCH": "ابحث باسم العميل أو الهاتف أو المرجع",
+      "METHOD": "طريقة الدفع",
+      "FROM_DATE": "من تاريخ",
+      "TO_DATE": "إلى تاريخ",
+      "ALL_METHODS": "كل الطرق",
+      "RESET_FILTERS": "إعادة تعيين الفلاتر"
+    },
+    "TABLE": {
+      "ID": "رقم الدفعة",
+      "DATE": "التاريخ",
+      "CLIENT": "العميل",
+      "PHONE": "الهاتف",
+      "AMOUNT": "المبلغ",
+      "METHOD": "طريقة الدفع",
+      "REFERENCE": "المرجع",
+      "NOTES": "ملاحظات",
+      "ACTIONS": "إجراءات",
+      "EMPTY": "لا توجد مدفوعات."
+    },
+    "METHODS": {
+      "CASH": "نقدي",
+      "BANK_TRANSFER": "تحويل بنكي",
+      "UNKNOWN": "غير معروف"
+    },
+    "TYPE": {
+      "ORDER_PAYMENT": "دفعة طلب",
+      "BALANCE_PAYMENT": "دفعة رصيد"
+    },
+    "DETAILS": {
+      "TITLE": "تفاصيل الدفعة",
+      "LOADING": "جارٍ تحميل تفاصيل الدفعة…",
+      "PAYMENT_INFO": "معلومات الدفعة",
+      "CLIENT_INFO": "معلومات العميل",
+      "ORDER_INFO": "معلومات الطلب",
+      "PAYMENT_REFERENCE": "مرجع الدفعة",
+      "PAYMENT_TYPE": "نوع الدفعة",
+      "CLIENT_ID": "رقم العميل",
+      "ENGLISH_NAME": "الاسم بالإنجليزية",
+      "ARABIC_NAME": "الاسم بالعربية",
+      "RELATED_ORDER": "رقم الطلب المرتبط",
+      "ORDER_TOTAL": "إجمالي الطلب",
+      "PAID_AMOUNT": "المبلغ المدفوع",
+      "REMAINING_AMOUNT": "المبلغ المتبقي",
+      "RECORDED_BY": "سجّل بواسطة",
+      "RECORDED_AT": "تاريخ التسجيل"
+    },
+    "FORM": {
+      "TITLE": "تسجيل دفعة",
+      "SUBTITLE": "سجّل دفعة عميل وحدّث الأرصدة تلقائياً.",
+      "CLIENT": "العميل",
+      "CLIENT_SEARCH": "ابحث بالاسم أو الهاتف",
+      "NO_CLIENTS": "لا يوجد عملاء.",
+      "CURRENT_DEBT": "المديونية الحالية",
+      "CURRENT_CREDIT": "الرصيد الدائن",
+      "AMOUNT": "مبلغ الدفعة",
+      "METHOD": "طريقة الدفع",
+      "SELECT_METHOD": "اختر الطريقة",
+      "REFERENCE": "المرجع",
+      "REFERENCE_PLACEHOLDER": "رقم التحويل، رقم الإيصال، إلخ.",
+      "NOTES": "ملاحظات",
+      "SECTIONS": {
+        "CLIENT": "العميل",
+        "DETAILS": "تفاصيل الدفعة",
+        "PREVIEW": "معاينة الدفعة"
+      },
+      "PREVIEW": {
+        "CURRENT_DEBT": "المديونية الحالية",
+        "PAYMENT": "الدفعة",
+        "REMAINING": "المديونية المتبقية",
+        "EXTRA_CREDIT": "رصيد دائن إضافي"
+      },
+      "ERRORS": {
+        "CLIENT_REQUIRED": "يرجى اختيار عميل.",
+        "AMOUNT_REQUIRED": "أدخل مبلغاً أكبر من صفر.",
+        "METHOD_REQUIRED": "يرجى اختيار طريقة الدفع."
+      }
+    },
+    "VIEW": {
+      "TITLE": "تفاصيل الدفعة",
+      "LINKED_ORDER": "الطلب المرتبط"
+    },
+    "SUCCESS": {
+      "SAVED": "تم تسجيل الدفعة بنجاح."
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "تعذر تحميل المدفوعات.",
+      "EXPORT_FAILED": "تعذر تصدير تقرير المدفوعات."
+    }
+  },
+  "TREASURY": {
+    "TITLE": "الخزينة",
+    "SUBTITLE": "دفتر الأستاذ المالي المركزي للنقد والمدفوعات والمرتجعات والحركات اليدوية.",
+    "SUMMARY": {
+      "CURRENT_BALANCE": "رصيد الخزينة الحالي",
+      "TODAY_INCOME": "دخل اليوم",
+      "TODAY_EXPENSES": "مصروفات اليوم",
+      "TOTAL_INCOME": "إجمالي الوارد",
+      "TOTAL_EXPENSES": "إجمالي الصادر",
+      "TRANSACTIONS": "عدد المعاملات"
+    },
+    "ACTIONS": {
+      "REFRESH": "تحديث",
+      "EXPORT_EXCEL": "تصدير Excel",
+      "EXPORT_PDF": "تصدير PDF",
+      "ADD_DEPOSIT": "إضافة إيداع",
+      "ADD_WITHDRAWAL": "إضافة سحب",
+      "SET_OPENING_BALANCE": "تعيين الرصيد الافتتاحي",
+      "CANCEL": "إلغاء"
+    },
+    "FILTERS": {
+      "SEARCH": "ابحث بالمرجع أو الوصف أو المستخدم",
+      "TRANSACTION_TYPE": "نوع المعاملة",
+      "FROM_DATE": "من تاريخ",
+      "TO_DATE": "إلى تاريخ",
+      "ALL_TYPES": "كل الأنواع",
+      "RESET": "إعادة ضبط",
+      "RESET_FILTERS": "إعادة تعيين الفلاتر"
+    },
+    "TABLE": {
+      "ID": "رقم المعاملة",
+      "DATE": "التاريخ",
+      "TYPE": "النوع",
+      "REFERENCE": "المرجع",
+      "DESCRIPTION": "الوصف",
+      "INCOMING": "وارد",
+      "OUTGOING": "صادر",
+      "BALANCE": "الرصيد الجاري",
+      "CREATED_BY": "بواسطة",
+      "RECORDED_BY": "سجّل بواسطة",
+      "RECORDED_AT": "تاريخ التسجيل",
+      "EMPTY": "لا توجد معاملات خزينة."
+    },
+    "TYPES": {
+      "PAYMENTRECEIVED": "استلام دفعة",
+      "REFUNDISSUED": "إصدار مرتجع",
+      "MANUALDEPOSIT": "إيداع يدوي",
+      "MANUALWITHDRAWAL": "سحب يدوي",
+      "OPENINGBALANCE": "رصيد افتتاحي",
+      "ADJUSTMENT": "تسوية",
+      "SUPPLIERPAYMENT": "دفعة مورد"
+    },
+    "FORM": {
+      "AMOUNT": "المبلغ",
+      "DATE": "التاريخ",
+      "DESCRIPTION": "الوصف",
+      "REASON": "السبب",
+      "NOTES": "ملاحظات",
+      "OPENING_BALANCE": "الرصيد الافتتاحي"
+    },
+    "PIN": {
+      "TITLE": "الوصول إلى الخزينة",
+      "SUBTITLE": "تحقق من رمز الخزينة قبل الوصول إلى البيانات المالية.",
+      "SETUP_TITLE": "إنشاء رمز الخزينة",
+      "SETUP_SUBTITLE": "أنشئ رمزاً لحماية الوصول إلى الخزينة.",
+      "SETUP_STEP_ENTER": "أدخل رمزاً مكوناً من 6 أرقام لتأمين الخزينة.",
+      "SETUP_STEP_CONFIRM": "أعد إدخال الرمز للتأكيد.",
+      "VERIFY": "تحقق",
+      "CONTINUE": "متابعة",
+      "CREATE": "إنشاء الرمز",
+      "INVALID": "رمز غير صحيح",
+      "MISMATCH": "الرمزان غير متطابقين",
+      "PIN": "الرمز",
+      "NEW_PIN": "رمز جديد",
+      "CONFIRM_PIN": "تأكيد الرمز",
+      "SUBMIT": "متابعة"
+    },
+    "DEPOSIT": {
+      "TITLE": "إضافة إيداع",
+      "SUBTITLE": "تسجيل إيداع نقدي يدوي في الخزينة.",
+      "SUBMIT": "حفظ الإيداع"
+    },
+    "WITHDRAWAL": {
+      "TITLE": "إضافة سحب",
+      "SUBTITLE": "تسجيل سحب نقدي يدوي من الخزينة.",
+      "SUBMIT": "حفظ السحب"
+    },
+    "OPENING": {
+      "TITLE": "الرصيد الافتتاحي",
+      "SUBTITLE": "تعيين الرصيد الافتتاحي للخزينة. يمكن تنفيذ ذلك مرة واحدة فقط.",
+      "SUBMIT": "حفظ الرصيد الافتتاحي"
+    },
+    "PRINT": {
+      "TITLE": "كشف الخزينة",
+      "EXPORTED": "تاريخ التصدير"
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "تعذر تحميل بيانات الخزينة.",
+      "PIN_REQUIRED": "يلزم التحقق من رمز الخزينة.",
+      "EXPORT_FAILED": "فشل تصدير ملف PDF للخزينة. يرجى المحاولة مرة أخرى."
+    }
+  },
+  "ACTIVITY_LOG": {
+    "TITLE": "سجل النشاط",
+    "SUBTITLE": "مراجعة سجل التدقيق وتتبع التغييرات عبر الكيانات.",
+    "FILTERS": {
+      "SEARCH": "ابحث في الوصف أو المستخدم أو معرف الكيان",
+      "ENTITY_TYPE": "نوع الكيان",
+      "ACTION_TYPE": "نوع الإجراء",
+      "FROM_DATE": "من تاريخ",
+      "TO_DATE": "إلى تاريخ",
+      "ALL_ENTITY_TYPES": "كل أنواع الكيانات",
+      "ALL_ACTION_TYPES": "كل أنواع الإجراءات",
+      "RESET_FILTERS": "إعادة تعيين الفلاتر"
+    },
+    "TABLE": {
+      "DATE": "التاريخ",
+      "USER": "المستخدم",
+      "ACTION": "الإجراء",
+      "ENTITY": "الكيان",
+      "ENTITY_ID": "معرف الكيان",
+      "DESCRIPTION": "الوصف"
+    },
+    "DETAIL": {
+      "TITLE": "تفاصيل النشاط",
+      "LOADING": "جاري تحميل تفاصيل النشاط…",
+      "CLOSE": "إغلاق",
+      "CHANGES": "تغييرات الحقول",
+      "FIELD": "الحقل",
+      "OLD_VALUE": "القيمة القديمة",
+      "NEW_VALUE": "القيمة الجديدة",
+      "NO_CHANGES": "لا توجد تغييرات على مستوى الحقول لهذا النشاط.",
+      "IP_ADDRESS": "عنوان IP"
+    },
+    "EMPTY": {
+      "NO_LOGS": "لا توجد سجلات نشاط.",
+      "FILTERED": "لا توجد سجلات نشاط تطابق الفلاتر الحالية."
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "تعذر تحميل سجل النشاط. يرجى المحاولة مرة أخرى."
+    },
+    "ACTION_TYPES": {
+      "CREATE": "إنشاء",
+      "UPDATE": "تحديث",
+      "DELETE": "حذف",
+      "PAYMENT": "دفعة",
+      "REFUND": "استرداد",
+      "PURCHASE": "شراء",
+      "ORDER": "طلب",
+      "LOGIN": "تسجيل دخول",
+      "LOGOUT": "تسجيل خروج"
+    },
+    "ENTITY_TYPES": {
+      "Product": "منتج",
+      "Batch": "دفعة",
+      "Order": "طلب",
+      "OrderItem": "بند طلب",
+      "Payment": "دفعة",
+      "Refund": "استرداد",
+      "Client": "عميل",
+      "Supplier": "مورد",
+      "SupplierPayment": "دفعة مورد",
+      "TreasuryTransaction": "معاملة خزينة",
+      "InventoryTransaction": "معاملة مخزون",
+      "User": "مستخدم",
+      "Settings": "إعدادات"
+    }
+  },
+  "USERS": {
+    "TITLE": "المستخدمون والأدوار",
+    "SUBTITLE": "إدارة حسابات الموظفين وأدوار الوصول.",
+    "SUMMARY": {
+      "TOTAL_USERS": "إجمالي المستخدمين",
+      "ACTIVE_USERS": "المستخدمون النشطون",
+      "DISABLED_USERS": "المستخدمون المعطلون",
+      "ADMINS": "المسؤولون"
+    },
+    "FILTERS": {
+      "SEARCH": "ابحث باسم المستخدم أو البريد الإلكتروني",
+      "ROLE": "الدور",
+      "STATUS": "الحالة",
+      "ALL_ROLES": "كل الأدوار",
+      "ALL_STATUSES": "كل الحالات",
+      "RESET_FILTERS": "إعادة تعيين الفلاتر"
+    },
+    "TABLE": {
+      "USERNAME": "اسم المستخدم",
+      "EMAIL": "البريد الإلكتروني",
+      "ROLE": "الدور",
+      "STATUS": "الحالة",
+      "CREATED_BY": "أنشئ بواسطة",
+      "CREATED_DATE": "تاريخ الإنشاء",
+      "LAST_LOGIN": "آخر تسجيل دخول",
+      "ACTIONS": "الإجراءات",
+      "NEVER": "أبداً"
+    },
+    "STATUS": {
+      "ACTIVE": "نشط",
+      "DISABLED": "معطل"
+    },
+    "ROLES": {
+      "ADMIN": "مسؤول",
+      "WAREHOUSEMANAGER": "مدير المستودع"
+    },
+    "ACTIONS": {
+      "ADD_USER": "إضافة مستخدم",
+      "VIEW": "عرض التفاصيل",
+      "EDIT": "تعديل المستخدم",
+      "DISABLE": "تعطيل المستخدم",
+      "ENABLE": "تفعيل المستخدم",
+      "RESET_PASSWORD": "إعادة تعيين كلمة المرور"
+    },
+    "DETAILS": {
+      "TITLE": "تفاصيل المستخدم"
+    },
+    "MODAL": {
+      "TITLE_CREATE": "إنشاء مستخدم",
+      "TITLE_EDIT": "تعديل مستخدم",
+      "SUBTITLE_CREATE": "أضف حساب موظف جديد وعيّن دوراً.",
+      "SUBTITLE_EDIT": "حدّث بيانات الحساب وتعيين الدور.",
+      "SECTIONS": {
+        "ACCOUNT": "معلومات الحساب"
+      },
+      "USERNAME": "اسم المستخدم",
+      "EMAIL": "البريد الإلكتروني",
+      "PASSWORD": "كلمة المرور",
+      "CONFIRM_PASSWORD": "تأكيد كلمة المرور",
+      "ROLE": "الدور",
+      "STATUS": "الحالة",
+      "CANCEL": "إلغاء",
+      "CREATE": "إنشاء مستخدم",
+      "SAVE": "حفظ التغييرات",
+      "ERRORS": {
+        "USERNAME_REQUIRED": "اسم المستخدم مطلوب.",
+        "EMAIL_REQUIRED": "البريد الإلكتروني مطلوب.",
+        "EMAIL_INVALID": "أدخل بريداً إلكترونياً صالحاً.",
+        "PASSWORD_REQUIRED": "كلمة المرور مطلوبة.",
+        "PASSWORD_MIN_LENGTH": "يجب أن تكون كلمة المرور 8 أحرف على الأقل.",
+        "CONFIRM_PASSWORD_REQUIRED": "تأكيد كلمة المرور مطلوب.",
+        "PASSWORD_MISMATCH": "كلمتا المرور غير متطابقتين.",
+        "ROLE_REQUIRED": "الدور مطلوب."
+      }
+    },
+    "RESET_PASSWORD": {
+      "TITLE": "إعادة تعيين كلمة المرور",
+      "SUBTITLE": "تعيين كلمة مرور جديدة لـ {{username}}.",
+      "SECTION": "كلمة المرور الجديدة",
+      "NEW_PASSWORD": "كلمة المرور الجديدة",
+      "CONFIRM_PASSWORD": "تأكيد كلمة المرور",
+      "CANCEL": "إلغاء",
+      "SAVE": "إعادة تعيين كلمة المرور"
+    },
+    "SUCCESS": {
+      "CREATED": "تم إنشاء المستخدم بنجاح.",
+      "UPDATED": "تم تحديث المستخدم بنجاح.",
+      "DISABLED": "تم تعطيل المستخدم بنجاح.",
+      "ENABLED": "تم تفعيل المستخدم بنجاح.",
+      "PASSWORD_RESET": "تم إعادة تعيين كلمة المرور بنجاح."
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "تعذر تحميل المستخدمين. يرجى المحاولة مرة أخرى.",
+      "SAVE_FAILED": "تعذر حفظ المستخدم. يرجى المحاولة مرة أخرى.",
+      "DISABLE_FAILED": "تعذر تعطيل المستخدم. يرجى المحاولة مرة أخرى.",
+      "ENABLE_FAILED": "تعذر تفعيل المستخدم. يرجى المحاولة مرة أخرى.",
+      "RESET_PASSWORD_FAILED": "تعذر إعادة تعيين كلمة المرور. يرجى المحاولة مرة أخرى."
+    },
+    "EMPTY": {
+      "NO_USERS": "لا يوجد مستخدمون.",
+      "FILTERED": "لا يوجد مستخدمون يطابقون الفلاتر الحالية."
+    }
+  },
+  "SETTINGS_PAGE": {
+    "TITLE": "الإعدادات",
+    "SUBTITLE": "تهيئة بيانات الشركة وإعدادات العمل والنظام.",
+    "COMPANY_INFORMATION": {
+      "TITLE": "معلومات الشركة",
+      "COMPANY_NAME_EN": "اسم الشركة (إنجليزي)",
+      "COMPANY_NAME_AR": "اسم الشركة (عربي)",
+      "COMPANY_EMAIL": "بريد الشركة",
+      "COMPANY_PHONE": "هاتف الشركة",
+      "COMPANY_ADDRESS": "عنوان الشركة",
+      "COMPANY_LOGO": "شعار الشركة",
+      "WEBSITE": "الموقع الإلكتروني",
+      "TAX_NUMBER": "الرقم الضريبي (اختياري)"
+    },
+    "BUSINESS_SETTINGS": {
+      "TITLE": "إعدادات العمل",
+      "DEFAULT_CURRENCY": "العملة الافتراضية",
+      "DEFAULT_LANGUAGE": "اللغة الافتراضية",
+      "DATE_FORMAT": "تنسيق التاريخ",
+      "TIME_ZONE": "المنطقة الزمنية"
+    },
+    "SECURITY_SETTINGS": {
+      "TITLE": "إعدادات الأمان",
+      "CHANGE_TREASURY_PIN": "تغيير رقم PIN للخزينة",
+      "REQUIRE_TREASURY_PIN_EVERY_VISIT": "طلب PIN الخزينة في كل زيارة",
+      "AUTO_LOGOUT_MINUTES": "دقائق تسجيل الخروج التلقائي"
+    },
+    "USER_MANAGEMENT_SETTINGS": {
+      "TITLE": "إعدادات إدارة المستخدمين",
+      "TOTAL_USERS": "إجمالي المستخدمين",
+      "TOTAL_ACTIVE_USERS": "إجمالي المستخدمين النشطين",
+      "ADMIN_ACCOUNTS": "حسابات المسؤول",
+      "MANAGE_USERS": "إدارة المستخدمين"
+    },
+    "SYSTEM_INFORMATION": {
+      "TITLE": "معلومات النظام",
+      "APPLICATION_VERSION": "إصدار التطبيق",
+      "DATABASE_VERSION": "إصدار قاعدة البيانات",
+      "ENVIRONMENT": "بيئة التشغيل",
+      "BUILD_DATE": "تاريخ البناء"
+    },
+    "BACKUP_RESTORE": {
+      "TITLE": "النسخ الاحتياطي والاستعادة",
+      "EXPORT_DATABASE_BACKUP": "تصدير نسخة احتياطية لقاعدة البيانات",
+      "IMPORT_DATABASE_BACKUP": "استيراد نسخة احتياطية لقاعدة البيانات",
+      "ADMIN_ONLY": "للمسؤول فقط"
+    },
+    "EXPORT_SETTINGS": {
+      "TITLE": "إعدادات التصدير",
+      "PDF_LANGUAGE_DEFAULT": "اللغة الافتراضية لـ PDF"
+    },
+    "LOOK_FEEL": {
+      "TITLE": "المظهر والواجهة",
+      "THEME": "السمة",
+      "LANGUAGE": "اللغة"
+    },
+    "OPTIONS": {
+      "ENGLISH": "الإنجليزية",
+      "ARABIC": "العربية",
+      "BOTH": "كلاهما",
+      "LIGHT": "فاتح",
+      "DARK": "داكن"
+    }
+  }
+}

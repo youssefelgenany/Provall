@@ -1,0 +1,28 @@
+@import '../../../clients/components/clients-list-printable/clients-list-printable.scss';
+
+.printable-report__subtitle {
+  margin: 4px 0 0;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.printable-report__section-title {
+  margin: 0 0 8px;
+  color: #0f1644;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.printable-report__table--info {
+  th {
+    width: 38%;
+    background: #f9fafb;
+  }
+}
+
+.printable-report__empty {
+  margin: 0;
+  color: #6b7280;
+  font-style: italic;
+}

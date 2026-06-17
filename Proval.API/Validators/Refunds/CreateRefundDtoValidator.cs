@@ -14,6 +14,7 @@ public class CreateRefundDtoValidator : AbstractValidator<CreateRefundDto>
             .IsInEnum().WithMessage("RefundMethod is invalid.");
 
         RuleFor(x => x.Notes)
+            .NotEmpty().WithMessage("Refund reason is required.")
             .MaximumLength(1000);
 
         RuleFor(x => x.Items)

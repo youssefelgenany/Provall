@@ -19,5 +19,17 @@ public interface IOrderService : IService
     Task<ApiResponse<OrderDto>> CreateAsync(
         CreateOrderDto request,
         int userId,
+        bool warehouseRestrictions = false,
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<OrderDto>> UpdateAsync(
+        int id,
+        UpdateOrderDto request,
+        int userId,
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<object>> DeleteAsync(
+        int id,
+        int userId,
         CancellationToken cancellationToken = default);
 }

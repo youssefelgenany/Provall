@@ -1,0 +1,18 @@
+<div class="invoice-page" [class.invoice-page--rtl]="lang() === 'ar'">
+  @if (loading()) {
+    <div class="invoice-page__loading">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+    </div>
+  } @else if (loadError() || !order()) {
+    <div class="invoice-page__error">Unable to load invoice.</div>
+  } @else {
+    <app-order-printable-invoice [order]="order()!" [lang]="lang()" [refunds]="refunds()" />
+
+    <div class="invoice-page__actions no-print">
+      <button type="button" mat-flat-button color="primary" (click)="print()">
+        <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+        Print
+      </button>
+    </div>
+  }
+</div>

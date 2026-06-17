@@ -1,4 +1,9 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
+using Proval.API.Constants;
+using Proval.API.DTOs.Audit;
+using Proval.API.DTOs.Common;
+using Proval.API.Helpers;
 
 namespace Proval.API.Controllers;
 
@@ -22,4 +27,49 @@ public abstract class BaseApiController : ControllerBase
     /// </summary>
     protected IActionResult Error(string message, int statusCode = StatusCodes.Status400BadRequest)
         => StatusCode(statusCode, new { success = false, message });
+
+    protected bool TryGetCurrentUserId(out int userId, out ActionResult? unauthorizedResult)
+    {
+        unauthorizedResult = null;
+        userId = 0;
+
+        var claimValue = User.FindFirst("UserId")?.Value;
+        if (claimValue is null || !int.TryParse(claimValue, out userId))
+        {
+            unauthorizedResult = Unauthorized(ApiResponseHelper.ErrorResponse<object?>(
+                "Unable to determine the current user from the token."));
+            return false;
+        }
+
+        return true;
+    }
+
+    protected bool TryGetAuditUser(out AuditUserDto auditUser, out ActionResult? unauthorizedResult)
+    {
+        unauthorizedResult = null;
+        auditUser = new AuditUserDto();
+
+        if (!TryGetCurrentUserId(out var userId, out unauthorizedResult))
+        {
+            return false;
+        }
+
+        var email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+        auditUser = new AuditUserDto
+        {
+            UserId = userId,
+            UserName = string.IsNullOrWhiteSpace(email) ? $"User #{userId}" : email
+        };
+
+        return true;
+    }
+
+    protected bool IsAdmin() =>
+        User.IsInRole(AppRoles.Admin);
+
+    protected bool IsWarehouseManager() =>
+        User.IsInRole(AppRoles.WarehouseManager);
+
+    protected string? GetCurrentUserRole() =>
+        User.FindFirst(ClaimTypes.Role)?.Value;
 }

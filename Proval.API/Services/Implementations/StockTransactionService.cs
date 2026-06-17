@@ -12,11 +12,19 @@ public class StockTransactionService : IStockTransactionService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ITreasuryService _treasuryService;
+    private readonly ISupplierService _supplierService;
+    private readonly IAuditService _auditService;
 
-    public StockTransactionService(IUnitOfWork unitOfWork, ITreasuryService treasuryService)
+    public StockTransactionService(
+        IUnitOfWork unitOfWork,
+        ITreasuryService treasuryService,
+        ISupplierService supplierService,
+        IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _treasuryService = treasuryService;
+        _supplierService = supplierService;
+        _auditService = auditService;
     }
 
     public async Task<ApiResponse<StockTransactionDto>> PurchaseAsync(
@@ -50,44 +58,83 @@ public class StockTransactionService : IStockTransactionService
         }
 
         var purchaseAmount = request.PurchasePrice * request.Quantity;
-        var balanceResult = await _treasuryService.GetCurrentBalanceAsync(cancellationToken);
+        var amountPaid = request.AmountPaidAtCreation;
 
-        if (!balanceResult.Success || balanceResult.Data is null)
+        if (amountPaid < 0)
         {
             return ApiResponseHelper.ErrorResponse<StockTransactionDto>(
-                balanceResult.Message ?? "Unable to verify treasury balance.");
+                "Amount paid at creation cannot be negative.");
         }
 
-        if (purchaseAmount > balanceResult.Data.CurrentBalance)
+        if (amountPaid > 0 && IsCashPayment(request.PaymentMethod))
+        {
+            var balanceResult = await _treasuryService.GetCurrentBalanceAsync(cancellationToken);
+
+            if (!balanceResult.Success || balanceResult.Data is null)
+            {
+                return ApiResponseHelper.ErrorResponse<StockTransactionDto>(
+                    balanceResult.Message ?? "Unable to verify treasury balance.");
+            }
+
+            if (amountPaid > balanceResult.Data.CurrentBalance)
+            {
+                return ApiResponseHelper.ErrorResponse<StockTransactionDto>(
+                    "Insufficient treasury balance for the supplier payment.");
+            }
+        }
+
+        var supplierResult = await _supplierService.ResolveOrCreateSupplierAsync(
+            request.SupplierId,
+            request.NewSupplier,
+            userId,
+            cancellationToken);
+
+        if (!supplierResult.Success || supplierResult.Data is null)
         {
             return ApiResponseHelper.ErrorResponse<StockTransactionDto>(
-                "Insufficient treasury balance for this product purchase.");
+                supplierResult.Message ?? "Unable to resolve supplier.");
         }
+
+        var supplierId = supplierResult.Data.SupplierId;
+        var remainingAmount = Math.Max(0, purchaseAmount - amountPaid);
+        var purchaseDate = request.PurchaseDate ?? DateTime.UtcNow;
+        var createdByUserName = await UserDisplayHelper.ResolveUserNameAsync(_unitOfWork, userId, cancellationToken);
 
         var batch = new ProductBatch
         {
             ProductInventoryId = request.ProductInventoryId,
+            SupplierId = supplierId,
             BatchNumber = request.BatchNumber,
             Quantity = request.Quantity,
             PurchasePrice = request.PurchasePrice,
             SellingPrice = request.SellingPrice,
+            TotalBatchCost = purchaseAmount,
+            AmountPaidAtCreation = amountPaid,
+            RemainingAmount = remainingAmount,
+            PurchaseDate = purchaseDate,
             ProductionMonthNumber = request.ProductionMonthNumber,
             ProductionYear = request.ProductionYear,
             ExpiryMonthNumber = request.ExpiryMonthNumber,
             ExpiryYear = request.ExpiryYear,
             CreatedAt = DateTime.UtcNow,
+            CreatedByUserId = userId,
+            CreatedByUserName = createdByUserName,
             IsArchived = false
         };
 
         await batchRepository.AddAsync(batch, cancellationToken);
-        await _treasuryService.RecordProductPurchaseWithdrawalAsync(
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await _supplierService.ApplyBatchPurchaseAsync(
+            supplierId,
+            batch.ProductBatchId,
             purchaseAmount,
+            amountPaid,
+            request.PaymentMethod,
             userId,
             request.Notes,
             cancellationToken,
-            saveChanges: false);
-
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+            saveChanges: true);
 
         var transaction = await CreateTransactionAsync(
             batch.ProductBatchId,
@@ -95,6 +142,19 @@ public class StockTransactionService : IStockTransactionService
             StockTransactionType.Purchase,
             request.Quantity,
             request.Notes,
+            cancellationToken);
+
+        var auditUser = await AuditLoggingHelper.BuildAuditUserAsync(_unitOfWork, userId, cancellationToken);
+        await AuditLoggingHelper.LogAndSaveAsync(
+            _auditService,
+            _unitOfWork,
+            auditUser,
+            AuditActionTypes.Purchase,
+            AuditEntityTypes.InventoryTransaction,
+            transaction.StockTransactionId.ToString(),
+            $"Purchase of {request.Quantity} units for batch {batch.BatchNumber}",
+            null,
+            AuditEntitySnapshots.InventoryTransaction(transaction),
             cancellationToken);
 
         var dto = (await MapToDtosAsync([transaction], cancellationToken))[0];
@@ -123,35 +183,87 @@ public class StockTransactionService : IStockTransactionService
         }
 
         var batchRepository = _unitOfWork.Repository<ProductBatch>();
-        var batches = await batchRepository.FindAsync(
-            pb => pb.ProductInventoryId == request.ProductInventoryId,
-            cancellationToken);
-
-        var allocations = FefoBatchSelector.Allocate(batches, request.Quantity, DateTime.UtcNow);
-
-        if (allocations.Count == 0)
-        {
-            return ApiResponseHelper.ErrorResponse<IReadOnlyList<StockTransactionDto>>(
-                "Insufficient non-expired stock to complete the sale.");
-        }
-
+        var utcNow = DateTime.UtcNow;
         var createdTransactions = new List<StockTransaction>();
 
-        foreach (var (batch, quantity) in allocations)
+        if (request.ProductBatchId.HasValue)
         {
-            batch.Quantity -= quantity;
+            var batch = await batchRepository.GetByIdAsync([request.ProductBatchId.Value], cancellationToken);
+
+            if (batch is null)
+            {
+                return ApiResponseHelper.ErrorResponse<IReadOnlyList<StockTransactionDto>>(
+                    "Product batch not found.");
+            }
+
+            if (batch.ProductInventoryId != request.ProductInventoryId)
+            {
+                return ApiResponseHelper.ErrorResponse<IReadOnlyList<StockTransactionDto>>(
+                    "The selected batch does not belong to this product.");
+            }
+
+            if (batch.IsArchived)
+            {
+                return ApiResponseHelper.ErrorResponse<IReadOnlyList<StockTransactionDto>>(
+                    "Cannot sell stock from an archived product batch.");
+            }
+
+            if (FefoBatchSelector.IsExpired(batch, utcNow))
+            {
+                return ApiResponseHelper.ErrorResponse<IReadOnlyList<StockTransactionDto>>(
+                    "Cannot sell stock from an expired product batch.");
+            }
+
+            if (batch.Quantity < request.Quantity)
+            {
+                return ApiResponseHelper.ErrorResponse<IReadOnlyList<StockTransactionDto>>(
+                    "Insufficient batch quantity to complete the sale.");
+            }
+
+            batch.Quantity -= request.Quantity;
             batchRepository.Update(batch);
 
             var transaction = await CreateTransactionAsync(
                 batch.ProductBatchId,
                 userId,
                 StockTransactionType.Sale,
-                quantity,
+                request.Quantity,
                 request.Notes,
                 cancellationToken,
                 saveChanges: false);
 
             createdTransactions.Add(transaction);
+        }
+        else
+        {
+            var batches = await batchRepository.FindAsync(
+                pb => pb.ProductInventoryId == request.ProductInventoryId,
+                cancellationToken);
+
+            var allocations = FefoBatchSelector.Allocate(batches, request.Quantity, utcNow);
+
+            if (allocations.Count == 0)
+            {
+                return ApiResponseHelper.ErrorResponse<IReadOnlyList<StockTransactionDto>>(
+                    "Insufficient non-expired stock to complete the sale.");
+            }
+
+            foreach (var (batch, quantity) in allocations)
+            {
+                batch.Quantity -= quantity;
+                batchRepository.Update(batch);
+
+                var transaction = await CreateTransactionAsync(
+                    batch.ProductBatchId,
+                    userId,
+                    StockTransactionType.Sale,
+                    quantity,
+                    request.Notes,
+                    cancellationToken,
+                    saveChanges: false);
+
+                createdTransactions.Add(transaction);
+            }
         }
 
         if (saveChanges)
@@ -376,5 +488,11 @@ public class StockTransactionService : IStockTransactionService
                 CreatedAt = transaction.CreatedAt
             };
         }).ToList();
+    }
+
+    private static bool IsCashPayment(string? paymentMethod)
+    {
+        return string.IsNullOrWhiteSpace(paymentMethod) ||
+               string.Equals(paymentMethod, PaymentMethod.Cash, StringComparison.OrdinalIgnoreCase);
     }
 }

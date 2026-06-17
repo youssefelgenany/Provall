@@ -1,0 +1,49 @@
+.batch-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.batch-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--provall-text-secondary);
+
+  select {
+    min-height: var(--provall-input-height);
+    border: 1px solid var(--provall-border);
+    border-radius: var(--provall-radius-input);
+    padding: 0 12px;
+    background: var(--provall-card);
+    color: var(--provall-text);
+  }
+}
+
+.batch-form__link {
+  align-self: flex-start;
+  border: none;
+  background: none;
+  color: var(--provall-primary);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.batch-form__error {
+  margin: 0;
+  color: #c62828;
+  font-size: 0.875rem;
+}
+
+.batch-form__submit {
+  margin-top: 8px;
+  min-height: var(--provall-input-height);
+  border: none;
+  border-radius: var(--provall-radius-button);
+  background: var(--provall-primary);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}

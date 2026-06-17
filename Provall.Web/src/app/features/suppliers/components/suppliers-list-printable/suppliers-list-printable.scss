@@ -1,0 +1,10 @@
+@import '../../../clients/components/clients-list-printable/clients-list-printable.scss';
+
+.printable-report__table--wide {
+  font-size: 8px;
+
+  th,
+  td {
+    padding: 4px 5px;
+  }
+}

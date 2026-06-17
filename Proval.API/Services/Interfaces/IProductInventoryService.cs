@@ -14,14 +14,17 @@ public interface IProductInventoryService : IService
 
     Task<ApiResponse<ProductInventoryDto>> CreateAsync(
         CreateProductInventoryDto request,
+        int userId,
         CancellationToken cancellationToken = default);
 
     Task<ApiResponse<ProductInventoryDto>> UpdateAsync(
         int id,
         UpdateProductInventoryDto request,
+        int userId,
         CancellationToken cancellationToken = default);
 
     Task<ApiResponse<object?>> DeleteAsync(
         int id,
+        int userId,
         CancellationToken cancellationToken = default);
 }

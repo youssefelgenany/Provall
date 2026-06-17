@@ -1,0 +1,27 @@
+<div class="report-print-page" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'">
+  @if (loading()) {
+    <div class="report-print-page__loading">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+    </div>
+  } @else if (loadError() || !supplier()) {
+    <div class="report-print-page__error">
+      {{ lang() === 'ar' ? 'تعذر تحميل تقرير المورد.' : 'Unable to load supplier report.' }}
+    </div>
+  } @else {
+    <app-supplier-report-printable
+      [supplier]="supplier()!"
+      [batches]="batches()"
+      [payments]="payments()"
+      [ledger]="ledger()"
+      [exportedAt]="exportedAt()"
+      [lang]="lang()"
+    />
+
+    <div class="report-print-page__actions no-print">
+      <button type="button" mat-flat-button color="primary" (click)="print()">
+        <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+        {{ lang() === 'ar' ? 'طباعة' : 'Print' }}
+      </button>
+    </div>
+  }
+</div>

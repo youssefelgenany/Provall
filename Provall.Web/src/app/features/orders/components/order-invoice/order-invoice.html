@@ -1,0 +1,83 @@
+<article class="invoice" id="order-invoice-print">
+  <header class="invoice__header">
+    <div>
+      <h1 class="invoice__brand">{{ brandName }}</h1>
+      <p class="invoice__meta">{{ 'ORDERS.INVOICE.INVOICE_NUMBER' | translate }}: <strong>{{ order().orderNumber }}</strong></p>
+      <p class="invoice__meta">{{ 'ORDERS.INVOICE.ORDER_DATE' | translate }}: <strong>{{ formatDate(order().createdAt) }}</strong></p>
+    </div>
+  </header>
+
+  <section class="invoice__section">
+    <h2 class="invoice__section-title">{{ 'ORDERS.INVOICE.CUSTOMER_INFORMATION' | translate }}</h2>
+    <dl class="invoice__customer">
+      <div>
+        <dt>{{ 'ORDERS.INVOICE.CUSTOMER_NAME_EN' | translate }}</dt>
+        <dd>{{ order().clientNameEn || '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'ORDERS.INVOICE.CUSTOMER_NAME_AR' | translate }}</dt>
+        <dd dir="rtl">{{ order().clientNameAr || '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'ORDERS.INVOICE.PHONE' | translate }}</dt>
+        <dd>{{ order().clientPhone || '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'ORDERS.INVOICE.ADDRESS' | translate }}</dt>
+        <dd>{{ order().clientAddress || '—' }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="invoice__section">
+    <h2 class="invoice__section-title">{{ 'ORDERS.INVOICE.PRODUCTS' | translate }}</h2>
+    <table class="invoice__table">
+      <thead>
+        <tr>
+          <th>{{ 'ORDERS.INVOICE.COL_PRODUCT' | translate }}</th>
+          <th>{{ 'ORDERS.INVOICE.COL_BATCH' | translate }}</th>
+          <th>{{ 'ORDERS.INVOICE.COL_QUANTITY' | translate }}</th>
+          <th>{{ 'ORDERS.INVOICE.COL_UNIT_PRICE' | translate }}</th>
+          <th>{{ 'ORDERS.INVOICE.COL_LINE_TOTAL' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of order().details; track line.orderDetailId) {
+          <tr>
+            <td>{{ productLabel(line) }}</td>
+            <td>{{ line.batchNumber || '—' }} @if (line.expiryYear) { <span class="invoice__batch-exp">({{ batchExpiry(line) }})</span> }</td>
+            <td>{{ line.quantity | number:'1.0-2' }}</td>
+            <td>{{ line.unitPrice | number:'1.2-2' }}</td>
+            <td>{{ line.lineTotal | number:'1.2-2' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="invoice__totals">
+    <div class="invoice__totals-row">
+      <span>{{ 'ORDERS.INVOICE.TOTAL_QUANTITY' | translate }}</span>
+      <strong>{{ totalQuantity() | number:'1.0-2' }}</strong>
+    </div>
+    <div class="invoice__totals-row">
+      <span>{{ 'ORDERS.INVOICE.SUBTOTAL' | translate }}</span>
+      <strong>{{ subtotal() | number:'1.2-2' }}</strong>
+    </div>
+    <div class="invoice__totals-row invoice__totals-row--grand">
+      <span>{{ 'ORDERS.INVOICE.GRAND_TOTAL' | translate }}</span>
+      <strong>{{ order().totalAmount | number:'1.2-2' }}</strong>
+    </div>
+  </section>
+
+  @if (order().notes?.trim()) {
+    <section class="invoice__section">
+      <h2 class="invoice__section-title">{{ 'ORDERS.MODAL.NOTES' | translate }}</h2>
+      <p class="invoice__notes">{{ order().notes }}</p>
+    </section>
+  }
+
+  <footer class="invoice__footer">
+    {{ 'ORDERS.INVOICE.FOOTER' | translate }}
+  </footer>
+</article>

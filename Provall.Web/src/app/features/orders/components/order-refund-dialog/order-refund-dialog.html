@@ -1,0 +1,162 @@
+<provall-form-dialog-shell
+  [title]="'ORDERS.REFUND.TITLE' | translate"
+  [subtitle]="order.orderNumber"
+  [closeAriaLabel]="'ORDERS.MODAL.CANCEL' | translate"
+  (closed)="close()"
+>
+  <div class="provall-dialog__body order-refund">
+    @if (loadingRefunds()) {
+      <div class="order-refund__loading">
+        <mat-progress-spinner diameter="36" mode="indeterminate" />
+      </div>
+    } @else {
+      <section class="order-refund__section provall-surface provall-surface--static">
+        <h3 class="order-refund__section-title">{{ 'ORDERS.MODAL.SECTIONS.ORDER_INFORMATION' | translate }}</h3>
+        <dl class="order-refund__grid">
+          <div class="order-refund__item">
+            <dt>{{ 'ORDERS.TABLE.ORDER_NUMBER' | translate }}</dt>
+            <dd>{{ order.orderNumber }}</dd>
+          </div>
+          <div class="order-refund__item">
+            <dt>{{ 'ORDERS.TABLE.CLIENT' | translate }}</dt>
+            <dd>{{ clientDisplay() }}</dd>
+          </div>
+          <div class="order-refund__item">
+            <dt>{{ 'ORDERS.TABLE.DATE' | translate }}</dt>
+            <dd>{{ formatDate(order.createdAt) }}</dd>
+          </div>
+          <div class="order-refund__item">
+            <dt>{{ 'ORDERS.TABLE.STATUS' | translate }}</dt>
+            <dd>
+              <span class="status-badge status-badge--{{ statusClass() }}">{{ statusKey() | translate }}</span>
+            </dd>
+          </div>
+          <div class="order-refund__item">
+            <dt>{{ 'ORDERS.MODAL.GRAND_TOTAL' | translate }}</dt>
+            <dd>{{ grandTotal() | number:'1.2-2' }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="order-refund__section provall-surface provall-surface--static">
+        <h3 class="order-refund__section-title">{{ 'ORDERS.MODAL.SECTIONS.PAYMENT' | translate }}</h3>
+        <dl class="order-refund__grid">
+          <div class="order-refund__item">
+            <dt>{{ 'ORDERS.PAYMENT.PAYMENT_STATUS' | translate }}</dt>
+            <dd>{{ paymentStatusLabel() | translate }}</dd>
+          </div>
+          <div class="order-refund__item">
+            <dt>{{ 'ORDERS.PAYMENT.PAYMENT_METHOD' | translate }}</dt>
+            <dd>{{ paymentMethodLabel() | translate }}</dd>
+          </div>
+          <div class="order-refund__item">
+            <dt>{{ 'ORDERS.PAYMENT.AMOUNT_PAID' | translate }}</dt>
+            <dd>{{ order.amountPaidAtPurchase | number:'1.2-2' }}</dd>
+          </div>
+          <div class="order-refund__item">
+            <dt>{{ 'ORDERS.PAYMENT.REMAINING_BALANCE' | translate }}</dt>
+            <dd>{{ order.remainingBalance | number:'1.2-2' }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="order-refund__section provall-surface provall-surface--static">
+        <h3 class="order-refund__section-title">{{ 'ORDERS.MODAL.SECTIONS.PRODUCTS' | translate }}</h3>
+        <div class="table-wrap">
+          <table class="data-table order-refund__table">
+            <thead>
+              <tr>
+                <th>{{ 'ORDERS.MODAL.PRODUCT' | translate }}</th>
+                <th>{{ 'ORDERS.REFUND.ORDERED_QTY' | translate }}</th>
+                @if (form.controls.refundType.value === RefundType.Partial) {
+                  <th>{{ 'ORDERS.REFUND.REFUND_QTY' | translate }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of lines(); track row.detail.orderDetailId) {
+                <tr>
+                  <td>{{ productLabel(row.detail) }}</td>
+                  <td>{{ row.detail.quantity | number:'1.0-2' }}</td>
+                  @if (form.controls.refundType.value === RefundType.Partial) {
+                    <td>
+                      <input
+                        type="number"
+                        class="order-refund__qty-input"
+                        min="0"
+                        [max]="row.remaining"
+                        [value]="row.refundQuantity"
+                        [disabled]="row.remaining === 0"
+                        (input)="onQuantityChange(row.detail.orderDetailId, $any($event.target).value)"
+                      />
+                      @if (row.alreadyRefunded > 0) {
+                        <span class="order-refund__hint">
+                          {{ 'ORDERS.REFUND.ALREADY_REFUNDED' | translate:{ qty: row.alreadyRefunded } }}
+                        </span>
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="order-refund__section provall-surface provall-surface--static">
+        <h3 class="order-refund__section-title">{{ 'ORDERS.REFUND.REFUND_DETAILS' | translate }}</h3>
+
+        <div class="order-refund__field">
+          <span class="order-refund__label">{{ 'ORDERS.REFUND.TYPE' | translate }}</span>
+          <mat-radio-group [formControl]="form.controls.refundType" class="order-refund__radio-group">
+            <mat-radio-button [value]="RefundType.Full">{{ 'ORDERS.REFUND.TYPE_FULL' | translate }}</mat-radio-button>
+            <mat-radio-button [value]="RefundType.Partial">{{ 'ORDERS.REFUND.TYPE_PARTIAL' | translate }}</mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <div class="order-refund__field">
+          <span class="order-refund__label">{{ 'ORDERS.REFUND.METHOD' | translate }} *</span>
+          <mat-radio-group [formControl]="form.controls.refundMethod" class="order-refund__radio-group">
+            <mat-radio-button [value]="RefundMethod.AccountAdjustment">
+              {{ 'ORDERS.REFUND.METHOD_ACCOUNT_ADJUSTMENT' | translate }}
+            </mat-radio-button>
+            <mat-radio-button [value]="RefundMethod.Cash">
+              {{ 'ORDERS.REFUND.METHOD_CASH' | translate }}
+            </mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <div class="order-refund__field">
+          <label class="order-refund__label">{{ 'ORDERS.REFUND.REASON' | translate }} *</label>
+          <textarea
+            class="order-refund__textarea"
+            rows="3"
+            [formControl]="form.controls.reason"
+            [placeholder]="'ORDERS.REFUND.REASON_PLACEHOLDER' | translate"
+          ></textarea>
+          @if (form.controls.reason.touched && form.controls.reason.invalid) {
+            <p class="order-refund__error">{{ 'ORDERS.REFUND.ERRORS.REASON_REQUIRED' | translate }}</p>
+          }
+        </div>
+      </section>
+    }
+  </div>
+
+  <footer class="provall-dialog__footer">
+    <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" [disabled]="submitting()" (click)="close()">
+      {{ 'ORDERS.MODAL.CANCEL' | translate }}
+    </button>
+    <button
+      type="button"
+      class="provall-dialog__btn provall-dialog__btn--primary"
+      [disabled]="!canSubmit()"
+      (click)="submit()"
+    >
+      @if (submitting()) {
+        <mat-progress-spinner diameter="18" mode="indeterminate" />
+      } @else {
+        {{ 'ORDERS.REFUND.SUBMIT' | translate }}
+      }
+    </button>
+  </footer>
+</provall-form-dialog-shell>

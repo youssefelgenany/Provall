@@ -1,0 +1,263 @@
+<div class="users-page page-content">
+  <header class="users-page__header">
+    <div class="users-page__header-text">
+      <h1 class="users-page__title">{{ 'USERS.TITLE' | translate }}</h1>
+      <p class="users-page__subtitle">{{ 'USERS.SUBTITLE' | translate }}</p>
+    </div>
+
+    <div class="users-page__header-actions">
+      <button
+        type="button"
+        mat-flat-button
+        color="primary"
+        class="users-page__btn users-page__btn--primary"
+        [disabled]="loading()"
+        (click)="openCreateDialog()"
+      >
+        <mat-icon fontSet="material-symbols-outlined">person_add</mat-icon>
+        {{ 'USERS.ACTIONS.ADD_USER' | translate }}
+      </button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" class="users-page__progress"></mat-progress-bar>
+  }
+
+  <section class="users-page__section">
+    @if (loading()) {
+      <div class="users-page__cards">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="summary-card provall-surface summary-card--skeleton">
+            <div class="skeleton skeleton--icon"></div>
+            <div class="skeleton skeleton--label"></div>
+            <div class="skeleton skeleton--value"></div>
+          </div>
+        }
+      </div>
+    } @else if (!loadError()) {
+      <div class="users-page__cards">
+        @for (card of summaryCards(); track card.key) {
+          <article class="summary-card provall-surface">
+            <div class="summary-card__icon-wrap">
+              <mat-icon class="summary-card__icon" fontSet="material-symbols-outlined">{{ card.icon }}</mat-icon>
+            </div>
+            <p class="summary-card__label">{{ card.labelKey | translate }}</p>
+            <p class="summary-card__value">{{ card.value }}</p>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="users-page__filters provall-surface provall-surface--static" aria-label="Filters">
+    <div class="users-filters">
+      <label class="users-filters__search">
+        <mat-icon class="users-filters__search-icon" fontSet="material-symbols-outlined">search</mat-icon>
+        <input
+          type="search"
+          class="users-filters__search-input"
+          [value]="searchQuery()"
+          [placeholder]="'USERS.FILTERS.SEARCH' | translate"
+          (input)="onSearchInput($any($event.target).value)"
+        />
+      </label>
+
+      <mat-select
+        class="users-filters__select provall-mat-select"
+        panelClass="provall-mat-select-panel"
+        [placeholder]="'USERS.FILTERS.ROLE' | translate"
+        [value]="roleFilter()"
+        (valueChange)="onRoleChange($event)"
+      >
+        <mat-option value="ALL">{{ 'USERS.FILTERS.ALL_ROLES' | translate }}</mat-option>
+        @for (role of roles; track role) {
+          <mat-option [value]="role">{{ roleLabel(role) | translate }}</mat-option>
+        }
+      </mat-select>
+
+      <mat-select
+        class="users-filters__select provall-mat-select"
+        panelClass="provall-mat-select-panel"
+        [placeholder]="'USERS.FILTERS.STATUS' | translate"
+        [value]="statusFilter()"
+        (valueChange)="onStatusChange($event)"
+      >
+        <mat-option value="ALL">{{ 'USERS.FILTERS.ALL_STATUSES' | translate }}</mat-option>
+        <mat-option value="ACTIVE">{{ 'USERS.STATUS.ACTIVE' | translate }}</mat-option>
+        <mat-option value="DISABLED">{{ 'USERS.STATUS.DISABLED' | translate }}</mat-option>
+      </mat-select>
+
+      <button
+        type="button"
+        mat-stroked-button
+        class="users-filters__reset"
+        [disabled]="!hasActiveFilters()"
+        (click)="resetFilters()"
+      >
+        {{ 'USERS.FILTERS.RESET_FILTERS' | translate }}
+      </button>
+    </div>
+  </section>
+
+  <section class="users-page__table-section provall-surface provall-surface--static">
+    @if (loadError()) {
+      <div class="empty-state">
+        <mat-icon fontSet="material-symbols-outlined">error</mat-icon>
+        <p>{{ 'USERS.ERRORS.LOAD_FAILED' | translate }}</p>
+      </div>
+    } @else if (!loading() && filteredUsers().length === 0) {
+      <div class="empty-state">
+        <mat-icon fontSet="material-symbols-outlined">group_off</mat-icon>
+        <p>{{ hasActiveFilters() ? ('USERS.EMPTY.FILTERED' | translate) : ('USERS.EMPTY.NO_USERS' | translate) }}</p>
+      </div>
+    } @else if (!loading()) {
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>{{ 'USERS.TABLE.USERNAME' | translate }}</th>
+              <th>{{ 'USERS.TABLE.EMAIL' | translate }}</th>
+              <th>{{ 'USERS.TABLE.ROLE' | translate }}</th>
+              <th>{{ 'USERS.TABLE.STATUS' | translate }}</th>
+              <th>{{ 'USERS.TABLE.CREATED_BY' | translate }}</th>
+              <th>{{ 'USERS.TABLE.CREATED_DATE' | translate }}</th>
+              <th>{{ 'USERS.TABLE.LAST_LOGIN' | translate }}</th>
+              <th>{{ 'USERS.TABLE.ACTIONS' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of filteredUsers(); track user.userId) {
+              <tr class="users-table__row" [class.users-table__row--expanded]="isExpanded(user.userId)">
+                <td class="users-table__username">{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                  <span
+                    class="users-table__role-badge"
+                    [class.users-table__role-badge--admin]="user.role === 'Admin'"
+                    [class.users-table__role-badge--warehouse]="user.role === 'WarehouseManager'"
+                  >
+                    {{ roleLabel(user.role) | translate }}
+                  </span>
+                </td>
+                <td>
+                  <span
+                    class="users-table__status-badge"
+                    [class.users-table__status-badge--active]="user.isActive"
+                    [class.users-table__status-badge--disabled]="!user.isActive"
+                  >
+                    {{ (user.isActive ? 'USERS.STATUS.ACTIVE' : 'USERS.STATUS.DISABLED') | translate }}
+                  </span>
+                </td>
+                <td>{{ user.createdByUserName || '—' }}</td>
+                <td>{{ user.createdAt | date: 'mediumDate' }}</td>
+                <td>{{ user.lastLoginAt ? (user.lastLoginAt | date: 'medium') : ('USERS.TABLE.NEVER' | translate) }}</td>
+                <td class="users-table__actions">
+                  <button
+                    type="button"
+                    mat-icon-button
+                    class="users-table__action-btn"
+                    [class.users-table__action-btn--active]="isExpanded(user.userId)"
+                    [matTooltip]="'USERS.ACTIONS.VIEW' | translate"
+                    (click)="toggleDetails(user)"
+                  >
+                    <mat-icon fontSet="material-symbols-outlined">visibility</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    mat-icon-button
+                    class="users-table__action-btn"
+                    [matTooltip]="'USERS.ACTIONS.EDIT' | translate"
+                    (click)="openEditDialog(user)"
+                  >
+                    <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                  </button>
+                  @if (user.isActive) {
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="users-table__action-btn"
+                      [disabled]="isCurrentUser(user) || actionLoadingId() === user.userId"
+                      [matTooltip]="'USERS.ACTIONS.DISABLE' | translate"
+                      (click)="disableUser(user)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">block</mat-icon>
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="users-table__action-btn"
+                      [disabled]="actionLoadingId() === user.userId"
+                      [matTooltip]="'USERS.ACTIONS.ENABLE' | translate"
+                      (click)="enableUser(user)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">check_circle</mat-icon>
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    mat-icon-button
+                    class="users-table__action-btn"
+                    [matTooltip]="'USERS.ACTIONS.RESET_PASSWORD' | translate"
+                    (click)="openResetPasswordDialog(user)"
+                  >
+                    <mat-icon fontSet="material-symbols-outlined">lock_reset</mat-icon>
+                  </button>
+                </td>
+              </tr>
+
+              @if (isExpanded(user.userId)) {
+                <tr class="users-table__expand-row">
+                  <td colspan="8">
+                    <div class="user-details-panel">
+                      <h3 class="user-details-panel__title">{{ 'USERS.DETAILS.TITLE' | translate }}</h3>
+                      <dl class="user-details-panel__grid">
+                        <div>
+                          <dt>{{ 'USERS.TABLE.USERNAME' | translate }}</dt>
+                          <dd>{{ user.username }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'USERS.TABLE.EMAIL' | translate }}</dt>
+                          <dd>{{ user.email }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'USERS.TABLE.ROLE' | translate }}</dt>
+                          <dd>{{ roleLabel(user.role) | translate }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'USERS.TABLE.STATUS' | translate }}</dt>
+                          <dd>
+                            <span
+                              class="users-table__status-badge"
+                              [class.users-table__status-badge--active]="user.isActive"
+                              [class.users-table__status-badge--disabled]="!user.isActive"
+                            >
+                              {{ (user.isActive ? 'USERS.STATUS.ACTIVE' : 'USERS.STATUS.DISABLED') | translate }}
+                            </span>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'USERS.TABLE.CREATED_BY' | translate }}</dt>
+                          <dd>{{ user.createdByUserName || '—' }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'USERS.TABLE.CREATED_DATE' | translate }}</dt>
+                          <dd>{{ user.createdAt | date: 'medium' }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'USERS.TABLE.LAST_LOGIN' | translate }}</dt>
+                          <dd>{{ user.lastLoginAt ? (user.lastLoginAt | date: 'medium') : ('USERS.TABLE.NEVER' | translate) }}</dd>
+                        </div>
+                      </dl>
+                    </div>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

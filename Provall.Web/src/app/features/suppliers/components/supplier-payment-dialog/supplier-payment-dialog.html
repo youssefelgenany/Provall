@@ -1,0 +1,127 @@
+<provall-form-dialog-shell
+  [title]="'SUPPLIERS.PAYMENTS.TITLE' | translate"
+  [subtitle]="'SUPPLIERS.PAYMENTS.SUBTITLE' | translate"
+  [closeAriaLabel]="'SUPPLIERS.ACTIONS.CLOSE' | translate"
+  (closed)="cancel()"
+>
+  <form class="provall-dialog__form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="provall-dialog__body">
+      @if (apiError()) {
+        <div class="provall-dialog__error" role="alert">{{ apiError() }}</div>
+      }
+
+      <provall-form-dialog-section [title]="'SUPPLIERS.PAYMENTS.SUMMARY' | translate">
+        <div class="supplier-payment-summary provall-surface provall-surface--static">
+          <div class="supplier-payment-summary__cards">
+            <article class="supplier-payment-summary__card">
+              <span>{{ 'SUPPLIERS.PAYMENTS.SUPPLIER_NAME' | translate }}</span>
+              <strong>{{ supplierLabel() }}</strong>
+            </article>
+            <article class="supplier-payment-summary__card supplier-payment-summary__card--debt">
+              <span>{{ 'SUPPLIERS.PAYMENTS.CURRENT_DEBT' | translate }}</span>
+              <strong>{{ formatMoney(data.supplier.currentDebt) }}</strong>
+            </article>
+            <article class="supplier-payment-summary__card supplier-payment-summary__card--credit">
+              <span>{{ 'SUPPLIERS.PAYMENTS.CURRENT_CREDIT' | translate }}</span>
+              <strong>{{ formatMoney(data.supplier.currentCredit) }}</strong>
+            </article>
+          </div>
+        </div>
+      </provall-form-dialog-section>
+
+      <provall-form-dialog-section [title]="'SUPPLIERS.PAYMENTS.DETAILS' | translate">
+        <div class="supplier-payment-section-card provall-surface provall-surface--static">
+          <provall-form-dialog-grid>
+            <provall-form-field
+              [label]="'SUPPLIERS.PAYMENTS.AMOUNT' | translate"
+              controlId="supplier-payment-amount"
+              [error]="hasError('amount') ? ('SUPPLIERS.PAYMENTS.ERRORS.AMOUNT_REQUIRED' | translate) : null"
+            >
+              <input
+                id="supplier-payment-amount"
+                class="provall-field__control"
+                type="number"
+                min="0.01"
+                step="0.01"
+                formControlName="amount"
+              />
+            </provall-form-field>
+
+            <provall-form-field [label]="'SUPPLIERS.PAYMENTS.PAYMENT_DATE' | translate" controlId="supplier-payment-date">
+              <provall-date-picker
+                [value]="form.controls.paymentDate.value"
+                (valueChange)="form.controls.paymentDate.setValue($event)"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'SUPPLIERS.PAYMENTS.NOTES' | translate"
+              controlId="supplier-payment-notes"
+              [fullWidth]="true"
+            >
+              <textarea
+                id="supplier-payment-notes"
+                class="provall-field__control supplier-payment__notes"
+                rows="3"
+                formControlName="notes"
+              ></textarea>
+            </provall-form-field>
+          </provall-form-dialog-grid>
+        </div>
+      </provall-form-dialog-section>
+
+      @if (preview().paymentAmount > 0) {
+        <provall-form-dialog-section [title]="'SUPPLIERS.PAYMENTS.PREVIEW' | translate">
+          <div class="supplier-payment-preview provall-surface provall-surface--static">
+            @if (preview().mode === 'debt') {
+              <div class="supplier-payment-preview__row">
+                <span>{{ 'SUPPLIERS.PAYMENTS.PREVIEW_DEBT' | translate }}</span>
+                <strong>{{ formatMoney(preview().currentDebt) }}</strong>
+              </div>
+              <div class="supplier-payment-preview__row">
+                <span>{{ 'SUPPLIERS.PAYMENTS.PREVIEW_PAYMENT' | translate }}</span>
+                <strong>{{ formatMoney(preview().paymentAmount) }}</strong>
+              </div>
+              <div class="supplier-payment-preview__row supplier-payment-preview__row--highlight">
+                <span>{{ 'SUPPLIERS.PAYMENTS.PREVIEW_REMAINING_DEBT' | translate }}</span>
+                <strong>{{ formatMoney(preview().remainingDebt) }}</strong>
+              </div>
+              @if (preview().hasOverpay) {
+                <div class="supplier-payment-preview__row supplier-payment-preview__row--credit">
+                  <span>{{ 'SUPPLIERS.PAYMENTS.PREVIEW_EXTRA_CREDIT' | translate }}</span>
+                  <strong>{{ formatMoney(preview().extraCredit) }}</strong>
+                </div>
+              }
+            } @else {
+              <div class="supplier-payment-preview__row">
+                <span>{{ 'SUPPLIERS.PAYMENTS.PREVIEW_CREDIT' | translate }}</span>
+                <strong>{{ formatMoney(preview().currentCredit) }}</strong>
+              </div>
+              <div class="supplier-payment-preview__row">
+                <span>{{ 'SUPPLIERS.PAYMENTS.PREVIEW_PAYMENT' | translate }}</span>
+                <strong>{{ formatMoney(preview().paymentAmount) }}</strong>
+              </div>
+              <div class="supplier-payment-preview__row supplier-payment-preview__row--highlight">
+                <span>{{ 'SUPPLIERS.PAYMENTS.PREVIEW_REMAINING_CREDIT' | translate }}</span>
+                <strong>{{ formatMoney(preview().remainingCredit) }}</strong>
+              </div>
+            }
+          </div>
+        </provall-form-dialog-section>
+      }
+    </div>
+
+    <footer class="provall-dialog__footer">
+      <button type="button" class="provall-dialog__btn" (click)="cancel()" [disabled]="saving()">
+        {{ 'SUPPLIERS.ACTIONS.CANCEL' | translate }}
+      </button>
+      <button type="submit" class="provall-dialog__btn provall-dialog__btn--primary" [disabled]="form.invalid || saving()">
+        @if (saving()) {
+          <mat-spinner diameter="18" />
+        } @else {
+          {{ 'SUPPLIERS.PAYMENTS.SUBMIT' | translate }}
+        }
+      </button>
+    </footer>
+  </form>
+</provall-form-dialog-shell>

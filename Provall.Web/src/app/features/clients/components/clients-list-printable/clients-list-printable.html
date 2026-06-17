@@ -1,0 +1,40 @@
+<article class="printable-report" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'" id="clients-list-print">
+  <header class="printable-report__header">
+    <h1 class="printable-report__brand">{{ labels().brand }}</h1>
+    <p class="printable-report__title">{{ labels().title }}</p>
+    <p class="printable-report__meta">{{ labels().exported }}: {{ formatExportedAt() }}</p>
+    <p class="printable-report__meta">{{ labels().currency }}</p>
+    <p class="printable-report__meta">{{ labels().totalClients }}: {{ clients().length }}</p>
+  </header>
+
+  <section class="printable-report__section">
+    <table class="printable-report__table printable-report__table--wide">
+      <thead>
+        <tr>
+          @for (column of labels().columns; track column) {
+            <th>{{ column }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (client of clients(); track client.clientId) {
+          <tr>
+            <td>{{ client.clientId }}</td>
+            <td>{{ client.clientNameEn || labels().empty }}</td>
+            <td>{{ client.clientNameAr || labels().empty }}</td>
+            <td>{{ client.phoneNumber || labels().empty }}</td>
+            <td>{{ formatMoney(client.openingBalance) }}</td>
+            <td>{{ formatMoney(client.yearlySales) }}</td>
+            <td>{{ formatMoney(client.totalPaid) }}</td>
+            <td>{{ formatMoney(client.currentDebt) }}</td>
+            <td>{{ formatMoney(client.currentBalance) }}</td>
+            <td>{{ formatMoney(client.yearlyRefunds) }}</td>
+            <td>{{ formatMoney(client.netProfit) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="printable-report__footer">{{ labels().footer }}</footer>
+</article>

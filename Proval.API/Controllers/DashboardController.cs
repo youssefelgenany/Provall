@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Proval.API.Constants;
 using Proval.API.DTOs.Common;
 using Proval.API.DTOs.Dashboard;
+using Proval.API.DTOs.Warehouse;
+using Proval.API.Helpers;
 using Proval.API.Services.Interfaces;
 
 namespace Proval.API.Controllers;
@@ -19,7 +21,7 @@ public class DashboardController : BaseApiController
     }
 
     [HttpGet("summary")]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
+    [Authorize(Roles = AppRoles.Both)]
     [ProducesResponseType(typeof(ApiResponse<DashboardSummaryDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<DashboardSummaryDto>>> GetSummary(
         CancellationToken cancellationToken)
@@ -39,17 +41,30 @@ public class DashboardController : BaseApiController
     }
 
     [HttpGet("recent-orders")]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
+    [Authorize(Roles = AppRoles.Both)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<DashboardRecentOrderDto>>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<DashboardRecentOrderDto>>>> GetRecentOrders(
-        CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<WarehouseDashboardRecentOrderDto>>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetRecentOrders(CancellationToken cancellationToken)
     {
         var result = await _dashboardService.GetRecentOrdersAsync(cancellationToken);
+
+        if (!result.Success || result.Data is null)
+        {
+            return Ok(result);
+        }
+
+        if (IsWarehouseManager() && !IsAdmin())
+        {
+            return Ok(ApiResponseHelper.SuccessResponse(
+                WarehouseDtoMapper.ToWarehouseRecentOrders(result.Data),
+                result.Message));
+        }
+
         return Ok(result);
     }
 
     [HttpGet("low-stock")]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
+    [Authorize(Roles = AppRoles.Both)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<DashboardLowStockDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<DashboardLowStockDto>>>> GetLowStock(
         CancellationToken cancellationToken)
@@ -59,7 +74,7 @@ public class DashboardController : BaseApiController
     }
 
     [HttpGet("out-of-stock")]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
+    [Authorize(Roles = AppRoles.Both)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<DashboardOutOfStockDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<DashboardOutOfStockDto>>>> GetOutOfStock(
         CancellationToken cancellationToken)
@@ -69,7 +84,7 @@ public class DashboardController : BaseApiController
     }
 
     [HttpGet("expiring-products")]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
+    [Authorize(Roles = AppRoles.Both)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<DashboardExpiringProductDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<DashboardExpiringProductDto>>>> GetExpiringProducts(
         CancellationToken cancellationToken)
@@ -79,7 +94,7 @@ public class DashboardController : BaseApiController
     }
 
     [HttpGet("recent-stock-transactions")]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
+    [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<DashboardRecentStockTransactionDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<DashboardRecentStockTransactionDto>>>> GetRecentStockTransactions(
         CancellationToken cancellationToken)

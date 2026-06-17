@@ -1,0 +1,100 @@
+<provall-form-dialog-shell
+  [title]="'CATALOG.IMAGES.TITLE' | translate"
+  [subtitle]="data.catalog.productNameEn"
+  [closeAriaLabel]="'CATALOG.MODAL.CANCEL' | translate"
+  (closed)="cancel()"
+>
+  <div class="provall-dialog__form">
+    <div class="provall-dialog__body catalog-images-dialog__body">
+      @if (apiError()) {
+        <div class="provall-dialog__error" role="alert">{{ apiError() }}</div>
+      }
+
+      <div class="catalog-images-dialog__toolbar">
+        <label class="catalog-images-dialog__upload">
+          <input type="file" accept="image/*" hidden (change)="onFileSelected($event)" />
+          <mat-icon fontSet="material-symbols-outlined">upload</mat-icon>
+          {{ 'CATALOG.IMAGES.UPLOAD' | translate }}
+          @if (uploading()) {
+            <mat-spinner diameter="16" />
+          }
+        </label>
+      </div>
+
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" />
+      } @else if (images().length === 0) {
+        <div class="catalog-images-dialog__empty">
+          <mat-icon fontSet="material-symbols-outlined">image</mat-icon>
+          <p>{{ 'CATALOG.IMAGES.EMPTY' | translate }}</p>
+        </div>
+      } @else {
+        <div class="catalog-images-dialog__grid">
+          @for (image of images(); track image.productImageId; let index = $index) {
+            <article class="catalog-images-dialog__card">
+              <button type="button" class="catalog-images-dialog__preview-btn" (click)="openPreview(image)">
+                <img [src]="imageUrl(image)" [alt]="data.catalog.productNameEn" />
+              </button>
+
+              <div class="catalog-images-dialog__meta">
+                @if (isPrimary(image, index)) {
+                  <span class="catalog-images-dialog__primary">{{ 'CATALOG.IMAGES.PRIMARY' | translate }}</span>
+                }
+
+                <div class="catalog-images-dialog__actions">
+                  @if (!isPrimary(image, index)) {
+                    <button
+                      type="button"
+                      mat-icon-button
+                      [matTooltip]="'CATALOG.IMAGES.SET_PRIMARY' | translate"
+                      [disabled]="busy()"
+                      (click)="setPrimary(image)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">star</mat-icon>
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    mat-icon-button
+                    [disabled]="busy() || index === 0"
+                    (click)="moveImage(image, -1)"
+                  >
+                    <mat-icon fontSet="material-symbols-outlined">arrow_upward</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    mat-icon-button
+                    [disabled]="busy() || index === images().length - 1"
+                    (click)="moveImage(image, 1)"
+                  >
+                    <mat-icon fontSet="material-symbols-outlined">arrow_downward</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    mat-icon-button
+                    [disabled]="busy()"
+                    (click)="deleteImage(image)"
+                  >
+                    <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+
+    @if (previewImage(); as preview) {
+      <div class="catalog-images-dialog__lightbox" (click)="closePreview()">
+        <img [src]="imageUrl(preview)" [alt]="data.catalog.productNameEn" (click)="$event.stopPropagation()" />
+      </div>
+    }
+
+    <footer class="provall-dialog__footer">
+      <button type="button" class="provall-dialog__btn provall-dialog__btn--primary" (click)="cancel()">
+        {{ 'CATALOG.IMAGES.DONE' | translate }}
+      </button>
+    </footer>
+  </div>
+</provall-form-dialog-shell>

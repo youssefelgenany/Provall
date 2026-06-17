@@ -1,0 +1,105 @@
+<div class="app-shell" [attr.dir]="direction()">
+  @if (showOverlayBackdrop()) {
+    <button
+      type="button"
+      class="app-shell__backdrop"
+      [attr.aria-label]="'LAYOUT.TOGGLE_NAV' | translate"
+      (click)="closeOverlaySidebar()"></button>
+  }
+
+  <aside
+    class="app-shell__sidebar"
+    [class.app-shell__sidebar--expanded]="sidebarExpanded()"
+    [class.app-shell__sidebar--collapsed]="!sidebarExpanded()"
+    [class.app-shell__sidebar--overlay]="showOverlayBackdrop()">
+    <div class="app-shell__sidebar-header">
+      @if (sidebarExpanded()) {
+        <img
+          class="app-shell__sidebar-logo"
+          src="assets/branding/provall-logo.png"
+          alt="Provall" />
+      } @else {
+        <img
+          class="app-shell__sidebar-icon"
+          src="assets/branding/provall-icon.png"
+          alt="Provall" />
+      }
+    </div>
+
+    <nav class="app-shell__nav">
+      @for (section of visibleSections(); track section.labelKey) {
+        @if (sidebarExpanded()) {
+          <p class="app-shell__section-label">{{ section.labelKey | translate }}</p>
+        }
+
+        @for (item of section.items; track item.route) {
+          <a
+            class="app-shell__nav-item"
+            [routerLink]="item.route"
+            routerLinkActive="active-nav-item"
+            [matTooltip]="item.labelKey | translate"
+            [matTooltipDisabled]="sidebarExpanded()"
+            matTooltipPosition="after"
+            (click)="closeOverlaySidebar()">
+            <mat-icon fontSet="material-symbols-outlined">{{ item.icon }}</mat-icon>
+            @if (sidebarExpanded()) {
+              <span class="app-shell__nav-label">{{ item.labelKey | translate }}</span>
+            }
+          </a>
+        }
+      }
+    </nav>
+  </aside>
+
+  <div class="app-shell__content">
+    <div class="app-shell__toolbar-wrap">
+      <mat-toolbar class="app-shell__toolbar">
+        <button
+          mat-icon-button
+          type="button"
+          class="app-shell__sidebar-toggle"
+          (click)="toggleSidebar()"
+          [attr.aria-label]="'LAYOUT.TOGGLE_NAV' | translate">
+          <app-sidebar-panel-icon />
+        </button>
+
+        <span class="app-shell__spacer"></span>
+
+        <app-language-switcher class="app-shell__language" />
+
+        <button
+          mat-icon-button
+          type="button"
+          class="app-shell__notifications"
+          [attr.aria-label]="'LAYOUT.NOTIFICATIONS' | translate">
+          <mat-icon fontSet="material-symbols-outlined">notifications</mat-icon>
+        </button>
+
+        @if (currentUser(); as user) {
+          <button
+            mat-icon-button
+            type="button"
+            class="app-shell__avatar"
+            [matMenuTriggerFor]="userMenu"
+            [attr.aria-label]="'LAYOUT.USER_MENU' | translate">
+            <span class="app-shell__avatar-initials">{{ getUserInitials(user.email) }}</span>
+          </button>
+
+          <mat-menu #userMenu="matMenu" xPosition="before">
+            <div class="app-shell__user-info" mat-menu-item disabled>
+              <span class="app-shell__user-email">{{ user.email }}</span>
+            </div>
+            <button mat-menu-item type="button" (click)="logout()">
+              <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
+              <span>{{ 'LAYOUT.LOGOUT' | translate }}</span>
+            </button>
+          </mat-menu>
+        }
+      </mat-toolbar>
+    </div>
+
+    <main class="app-shell__main">
+      <router-outlet />
+    </main>
+  </div>
+</div>

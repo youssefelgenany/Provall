@@ -6,6 +6,14 @@ namespace Proval.API.Services.Interfaces;
 public interface IPaymentService : IService
 {
     Task<ApiResponse<IReadOnlyList<PaymentDto>>> GetAllAsync(
+        PaymentFilterDto? filter = null,
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<PaymentSummaryDto>> GetSummaryAsync(
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<PaymentDto>> GetByIdAsync(
+        int paymentId,
         CancellationToken cancellationToken = default);
 
     Task<ApiResponse<IReadOnlyList<PaymentDto>>> GetByClientAsync(

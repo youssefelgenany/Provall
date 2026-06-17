@@ -1,0 +1,42 @@
+.page-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--provall-text-secondary);
+  font-size: 0.9375rem;
+}
+
+.page-state__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.page-state__retry {
+  min-height: var(--provall-touch-min);
+  padding: 0 18px;
+  border: 1px solid var(--provall-border);
+  border-radius: var(--provall-radius-button);
+  background: var(--provall-card);
+  color: var(--provall-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.page-state__spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid rgba(15, 22, 68, 0.12);
+  border-top-color: var(--provall-primary);
+  border-radius: 50%;
+  animation: pageStateSpin 0.8s linear infinite;
+}
+
+@keyframes pageStateSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,120 @@
+<article class="printable-report" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'" id="supplier-report-print">
+  <header class="printable-report__header">
+    <h1 class="printable-report__brand">{{ labels.brand }}</h1>
+    <p class="printable-report__title">{{ labels.title }}</p>
+    <p class="printable-report__subtitle">{{ supplier().supplierNameAr || supplier().supplierNameEn }}</p>
+    <p class="printable-report__meta">{{ labels.exported }}: {{ formatExportedAt() }}</p>
+  </header>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels.sectionSupplier }}</h2>
+    <dl class="printable-report__grid">
+      <div><dt>{{ labels.supplierFields[0] }}</dt><dd>{{ supplier().supplierId }}</dd></div>
+      <div><dt>{{ labels.supplierFields[1] }}</dt><dd>{{ supplier().supplierNameEn || labels.empty }}</dd></div>
+      <div><dt>{{ labels.supplierFields[2] }}</dt><dd>{{ supplier().supplierNameAr || labels.empty }}</dd></div>
+      <div><dt>{{ labels.supplierFields[3] }}</dt><dd>{{ supplier().phoneNumber || labels.empty }}</dd></div>
+      <div><dt>{{ labels.supplierFields[4] }}</dt><dd>{{ supplier().address || labels.empty }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels.sectionFinancial }}</h2>
+    <dl class="printable-report__grid">
+      <div><dt>{{ labels.financialFields[0] }}</dt><dd>{{ formatMoney(supplier().totalPurchases) }}</dd></div>
+      <div><dt>{{ labels.financialFields[1] }}</dt><dd>{{ formatMoney(supplier().totalPaid) }}</dd></div>
+      <div><dt>{{ labels.financialFields[2] }}</dt><dd>{{ formatMoney(supplier().currentDebt) }}</dd></div>
+      <div><dt>{{ labels.financialFields[3] }}</dt><dd>{{ formatMoney(supplier().currentCredit) }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels.sectionPurchases }}</h2>
+    @if (batches().length === 0) {
+      <p>{{ labels.empty }}</p>
+    } @else {
+      <table class="printable-report__table">
+        <thead>
+          <tr>
+            @for (column of labels.purchaseColumns; track column) {
+              <th>{{ column }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (batch of batches(); track batch.productBatchId) {
+            <tr>
+              <td>{{ batch.batchNumber }}</td>
+              <td>{{ productName(batch) }}</td>
+              <td>{{ batch.quantity }}</td>
+              <td>{{ formatMoney(batch.purchasePrice) }}</td>
+              <td>{{ batch.purchaseDate ? formatDate(batch.purchaseDate) : labels.empty }}</td>
+              <td>{{ formatMoney(batch.totalBatchCost) }}</td>
+              <td>{{ formatMoney(batch.amountPaidAtCreation) }}</td>
+              <td>{{ formatMoney(batch.remainingAmount) }}</td>
+              <td>{{ batchStatusLabel(batch.paymentStatus) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels.sectionPayments }}</h2>
+    @if (payments().length === 0) {
+      <p>{{ labels.empty }}</p>
+    } @else {
+      <table class="printable-report__table">
+        <thead>
+          <tr>
+            @for (column of labels.paymentColumns; track column) {
+              <th>{{ column }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (payment of payments(); track payment.supplierPaymentId) {
+            <tr>
+              <td>{{ formatDate(payment.createdAt) }}</td>
+              <td>{{ formatMoney(payment.amount) }}</td>
+              <td>{{ payment.notes?.trim() || labels.empty }}</td>
+              <td>#{{ payment.supplierPaymentId }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels.sectionLedger }}</h2>
+    @if (ledger().length === 0) {
+      <p>{{ labels.empty }}</p>
+    } @else {
+      <table class="printable-report__table">
+        <thead>
+          <tr>
+            @for (column of labels.ledgerColumns; track column) {
+              <th>{{ column }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of ledger(); track entry.ledgerId) {
+            <tr>
+              <td>{{ formatDate(entry.createdAt) }}</td>
+              <td>{{ ledgerTypeLabel(entry.transactionType) }}</td>
+              <td>{{ entry.referenceLabel || labels.empty }}</td>
+              <td>{{ entry.debit > 0 ? formatMoney(entry.debit) : labels.empty }}</td>
+              <td>{{ entry.credit > 0 ? formatMoney(entry.credit) : labels.empty }}</td>
+              <td>{{ formatMoney(entry.runningBalance) }}</td>
+              <td>{{ entry.notes?.trim() || labels.empty }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  <footer class="printable-report__footer">{{ labels.footer }}</footer>
+</article>

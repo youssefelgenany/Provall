@@ -1,0 +1,107 @@
+.activity-log-detail__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+  color: var(--provall-text-muted);
+}
+
+.activity-log-detail__error,
+.activity-log-detail__empty {
+  margin: 0;
+  padding: 1rem 0;
+  color: var(--provall-text-muted);
+}
+
+.activity-log-detail__summary {
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.activity-log-detail__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.25rem;
+  margin: 0;
+
+  dt {
+    margin: 0 0 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--provall-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--provall-font-label);
+    color: var(--provall-text-secondary);
+    word-break: break-word;
+  }
+}
+
+.activity-log-detail__changes {
+  padding: 1rem;
+}
+
+.activity-log-detail__section-title {
+  margin: 0 0 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--provall-primary);
+}
+
+.activity-log-detail__table-wrap {
+  overflow-x: auto;
+}
+
+.activity-log-detail__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--provall-font-label);
+
+  th,
+  td {
+    padding: 0.625rem 0.75rem;
+    text-align: start;
+    border-bottom: 1px solid var(--provall-border);
+    vertical-align: top;
+  }
+
+  th {
+    font-weight: 600;
+    color: var(--provall-text-muted);
+    background: var(--provall-background);
+    white-space: nowrap;
+  }
+}
+
+.activity-log-detail__field {
+  font-weight: 600;
+  color: var(--provall-text-secondary);
+  white-space: nowrap;
+}
+
+.activity-log-detail__value {
+  max-width: 240px;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+}
+
+.activity-log-detail__value--old {
+  color: var(--provall-text-muted);
+}
+
+.activity-log-detail__value--new {
+  color: var(--provall-primary);
+}
+
+@media (max-width: 640px) {
+  .activity-log-detail__grid {
+    grid-template-columns: 1fr;
+  }
+}

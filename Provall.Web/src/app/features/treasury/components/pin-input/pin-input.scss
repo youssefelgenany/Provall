@@ -1,0 +1,76 @@
+.pin-input {
+  display: flex;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0.625rem;
+  direction: ltr;
+  max-width: 100%;
+}
+
+.pin-input__box {
+  flex: 0 1 3rem;
+  width: 3rem;
+  min-width: 2.5rem;
+  max-width: 3.25rem;
+  height: 3.75rem;
+  border: 2px solid var(--provall-border, #d0d5dd);
+  border-radius: 0.75rem;
+  background: var(--provall-surface, #fff);
+  color: var(--provall-primary, #1b4332);
+  font-size: 1.75rem;
+  font-weight: 700;
+  text-align: center;
+  caret-color: transparent;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+  -webkit-text-security: disc;
+  text-security: disc;
+
+  &:focus {
+    border-color: var(--provall-primary, #1b4332);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--provall-primary, #1b4332) 18%, transparent);
+  }
+
+  &--filled {
+    border-color: color-mix(in srgb, var(--provall-primary, #1b4332) 55%, var(--provall-border, #d0d5dd));
+  }
+}
+
+.pin-input--shake {
+  animation: pin-shake 0.45s ease;
+}
+
+@keyframes pin-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+
+@media (max-width: 480px) {
+  .pin-input {
+    gap: 0.375rem;
+  }
+
+  .pin-input__box {
+    flex-basis: 2.5rem;
+    width: 2.5rem;
+    min-width: 2.25rem;
+    height: 3rem;
+    font-size: 1.375rem;
+    border-radius: 0.625rem;
+  }
+}

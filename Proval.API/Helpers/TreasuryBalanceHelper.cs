@@ -1,4 +1,3 @@
-using Proval.API.Constants;
 using Proval.API.Models;
 
 namespace Proval.API.Helpers;
@@ -11,32 +10,46 @@ public static class TreasuryBalanceHelper
 
         foreach (var transaction in transactions)
         {
-            balance += transaction.TransactionType == TreasuryTransactionType.Deposit
-                ? transaction.Amount
-                : -transaction.Amount;
+            balance += transaction.IncomingAmount - transaction.OutgoingAmount;
         }
 
         return balance;
     }
 
-    public static (decimal TotalDeposits, decimal TotalWithdrawals) CalculateTotals(
+    public static (decimal TotalIncome, decimal TotalExpenses) CalculateTotals(
         IEnumerable<TreasuryTransaction> transactions)
     {
-        decimal totalDeposits = 0;
-        decimal totalWithdrawals = 0;
+        decimal totalIncome = 0;
+        decimal totalExpenses = 0;
 
         foreach (var transaction in transactions)
         {
-            if (transaction.TransactionType == TreasuryTransactionType.Deposit)
-            {
-                totalDeposits += transaction.Amount;
-            }
-            else
-            {
-                totalWithdrawals += transaction.Amount;
-            }
+            totalIncome += transaction.IncomingAmount;
+            totalExpenses += transaction.OutgoingAmount;
         }
 
-        return (totalDeposits, totalWithdrawals);
+        return (totalIncome, totalExpenses);
+    }
+
+    public static (decimal TodayIncome, decimal TodayExpenses) CalculateTodayTotals(
+        IEnumerable<TreasuryTransaction> transactions,
+        DateTime utcNow)
+    {
+        var today = utcNow.Date;
+        decimal todayIncome = 0;
+        decimal todayExpenses = 0;
+
+        foreach (var transaction in transactions)
+        {
+            if (transaction.TransactionDate.Date != today)
+            {
+                continue;
+            }
+
+            todayIncome += transaction.IncomingAmount;
+            todayExpenses += transaction.OutgoingAmount;
+        }
+
+        return (todayIncome, todayExpenses);
     }
 }

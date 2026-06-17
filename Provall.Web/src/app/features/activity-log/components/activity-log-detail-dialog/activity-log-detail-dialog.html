@@ -1,0 +1,81 @@
+<provall-form-dialog-shell
+  [title]="'ACTIVITY_LOG.DETAIL.TITLE' | translate"
+  [subtitle]="detail()?.description || ''"
+  [closeAriaLabel]="'ACTIVITY_LOG.DETAIL.CLOSE' | translate"
+  (closed)="close()"
+>
+  <div class="provall-dialog__body activity-log-detail">
+    @if (loading()) {
+      <div class="activity-log-detail__loading">
+        <mat-progress-spinner diameter="40" mode="indeterminate" />
+        <p>{{ 'ACTIVITY_LOG.DETAIL.LOADING' | translate }}</p>
+      </div>
+    } @else if (loadError()) {
+      <div class="activity-log-detail__error">{{ 'ACTIVITY_LOG.ERRORS.LOAD_FAILED' | translate }}</div>
+    } @else if (detail(); as item) {
+      <section class="activity-log-detail__summary provall-surface provall-surface--static">
+        <dl class="activity-log-detail__grid">
+          <div>
+            <dt>{{ 'ACTIVITY_LOG.TABLE.DATE' | translate }}</dt>
+            <dd>{{ item.createdAt | date: 'medium' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'ACTIVITY_LOG.TABLE.USER' | translate }}</dt>
+            <dd>{{ item.userName || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'ACTIVITY_LOG.TABLE.ACTION' | translate }}</dt>
+            <dd>{{ actionLabel(item.actionType) | translate }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'ACTIVITY_LOG.TABLE.ENTITY' | translate }}</dt>
+            <dd>{{ entityLabel(item.entityType) | translate }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'ACTIVITY_LOG.TABLE.ENTITY_ID' | translate }}</dt>
+            <dd>{{ item.entityId || '—' }}</dd>
+          </div>
+          @if (item.ipAddress) {
+            <div>
+              <dt>{{ 'ACTIVITY_LOG.DETAIL.IP_ADDRESS' | translate }}</dt>
+              <dd>{{ item.ipAddress }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <section class="activity-log-detail__changes provall-surface provall-surface--static">
+        <h3 class="activity-log-detail__section-title">{{ 'ACTIVITY_LOG.DETAIL.CHANGES' | translate }}</h3>
+
+        @if (item.changes.length === 0) {
+          <p class="activity-log-detail__empty">{{ 'ACTIVITY_LOG.DETAIL.NO_CHANGES' | translate }}</p>
+        } @else {
+          <div class="activity-log-detail__table-wrap">
+            <table class="activity-log-detail__table">
+              <thead>
+                <tr>
+                  <th>{{ 'ACTIVITY_LOG.DETAIL.FIELD' | translate }}</th>
+                  <th>{{ 'ACTIVITY_LOG.DETAIL.OLD_VALUE' | translate }}</th>
+                  <th>{{ 'ACTIVITY_LOG.DETAIL.NEW_VALUE' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (change of item.changes; track change.field) {
+                  <tr>
+                    <td class="activity-log-detail__field">{{ change.field }}</td>
+                    <td class="activity-log-detail__value activity-log-detail__value--old">
+                      {{ displayValue(change.oldValue) }}
+                    </td>
+                    <td class="activity-log-detail__value activity-log-detail__value--new">
+                      {{ displayValue(change.newValue) }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+  </div>
+</provall-form-dialog-shell>

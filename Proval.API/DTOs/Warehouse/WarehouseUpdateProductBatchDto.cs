@@ -1,0 +1,13 @@
+namespace Proval.API.DTOs.Warehouse;
+
+public class WarehouseUpdateProductBatchDto
+{
+    public string BatchNumber { get; set; } = string.Empty;
+    public decimal Quantity { get; set; }
+    public decimal SellingPrice { get; set; }
+    public int? SupplierId { get; set; }
+    public int ProductionMonthNumber { get; set; }
+    public int ProductionYear { get; set; }
+    public int ExpiryMonthNumber { get; set; }
+    public int ExpiryYear { get; set; }
+}

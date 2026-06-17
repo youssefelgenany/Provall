@@ -1,0 +1,121 @@
+<article class="printable-report" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'" id="inventory-product-report-print">
+  <header class="printable-report__header">
+    <h1 class="printable-report__brand">{{ labels.brand }}</h1>
+    <p class="printable-report__title">{{ labels.title }}</p>
+    <p class="printable-report__subtitle">
+      {{ row().product.productNameAr || row().product.productNameEn || labels.empty }}
+    </p>
+    <p class="printable-report__meta">{{ labels.exported }}: {{ formatExportedAt() }}</p>
+  </header>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels.sectionProduct }}</h2>
+    <table class="printable-report__table printable-report__table--info">
+      <tbody>
+        <tr>
+          <th>{{ labels.productInfo[0] }}</th>
+          <td>{{ row().product.productCode }}</td>
+        </tr>
+        <tr>
+          <th>{{ labels.productInfo[1] }}</th>
+          <td>{{ row().product.productNameEn || labels.empty }}</td>
+        </tr>
+        <tr>
+          <th>{{ labels.productInfo[2] }}</th>
+          <td>{{ row().product.productNameAr || labels.empty }}</td>
+        </tr>
+        <tr>
+          <th>{{ labels.productInfo[3] }}</th>
+          <td>{{ productTypeName() }}</td>
+        </tr>
+        <tr>
+          <th>{{ labels.productInfo[4] }}</th>
+          <td>{{ row().product.unit || labels.empty }}</td>
+        </tr>
+        <tr>
+          <th>{{ labels.productInfo[5] }}</th>
+          <td>{{ row().product.productionCompanyEn || labels.empty }}</td>
+        </tr>
+        <tr>
+          <th>{{ labels.productInfo[6] }}</th>
+          <td>{{ row().product.productionCompanyAr || labels.empty }}</td>
+        </tr>
+        <tr>
+          <th>{{ labels.productInfo[7] }}</th>
+          <td>{{ row().product.totalStock }}</td>
+        </tr>
+        <tr>
+          <th>{{ labels.productInfo[8] }}</th>
+          <td>{{ row().batchCount }}</td>
+        </tr>
+        <tr>
+          <th>{{ labels.productInfo[9] }}</th>
+          <td>{{ statusLabel(row().status) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels.sectionBatches }}</h2>
+    @if (row().batches.length === 0) {
+      <p class="printable-report__empty">{{ labels.noBatches }}</p>
+    } @else {
+      <table class="printable-report__table">
+        <thead>
+          <tr>
+            @for (column of labels.batchColumns; track column) {
+              <th>{{ column }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (batch of row().batches; track batch.productBatchId) {
+            <tr>
+              <td>{{ batch.batchNumber }}</td>
+              <td>{{ batch.quantity }}</td>
+              <td>{{ formatMoney(batch.purchasePrice) }}</td>
+              <td>{{ formatMoney(batch.sellingPrice) }}</td>
+              <td>{{ formatMonth(batch.productionMonthNumber, batch.productionYear) }}</td>
+              <td>{{ formatMonth(batch.expiryMonthNumber, batch.expiryYear) }}</td>
+              <td>{{ batch.supplierNameEn || labels.empty }}</td>
+              <td>{{ batch.supplierNameAr || labels.empty }}</td>
+              <td>{{ batchStatusLabel(batch) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels.sectionHistory }}</h2>
+    @if (transactions().length === 0) {
+      <p class="printable-report__empty">{{ labels.noHistory }}</p>
+    } @else {
+      <table class="printable-report__table">
+        <thead>
+          <tr>
+            @for (column of labels.historyColumns; track column) {
+              <th>{{ column }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (tx of transactions(); track tx.stockTransactionId) {
+            <tr>
+              <td>{{ formatDate(tx.createdAt) }}</td>
+              <td>{{ tx.transactionType }}</td>
+              <td>{{ tx.quantity }}</td>
+              <td>{{ tx.productCode }}</td>
+              <td>{{ tx.userName || labels.empty }}</td>
+              <td>{{ tx.notes || labels.empty }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  <footer class="printable-report__footer">{{ labels.footer }}</footer>
+</article>

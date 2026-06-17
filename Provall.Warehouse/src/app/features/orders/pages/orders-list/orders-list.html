@@ -1,0 +1,24 @@
+<section class="provall-page">
+  <app-page-header title="Orders" />
+
+  <button class="orders-list__create" type="button" (click)="createOrder()">+ Create Order</button>
+
+  <ul class="provall-list">
+    @for (order of orders; track order.id) {
+      <li>
+        <app-provall-card [clickable]="true" (click)="openOrder(order.id)">
+          <div class="order-item">
+            <div>
+              <p class="order-item__number">{{ order.number }}</p>
+              <p class="order-item__client">{{ order.client }}</p>
+            </div>
+            <div class="order-item__meta">
+              <span class="order-item__total">{{ order.total | currency:'EGP':'symbol':'1.0-0' }}</span>
+              <span class="order-item__status">{{ order.status }}</span>
+            </div>
+          </div>
+        </app-provall-card>
+      </li>
+    }
+  </ul>
+</section>

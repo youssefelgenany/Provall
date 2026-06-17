@@ -1,0 +1,24 @@
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  color: var(--provall-text-secondary);
+
+  strong {
+    color: var(--provall-text);
+    text-align: right;
+  }
+}
+
+.profile__logout {
+  width: 100%;
+  margin-top: 20px;
+  min-height: var(--provall-input-height);
+  border: none;
+  border-radius: var(--provall-radius-button);
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--provall-danger);
+  font-weight: 700;
+  cursor: pointer;
+}

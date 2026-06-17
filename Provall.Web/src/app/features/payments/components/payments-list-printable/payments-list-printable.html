@@ -1,0 +1,39 @@
+<article class="printable-report" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'" id="payments-list-print">
+  <header class="printable-report__header">
+    <h1 class="printable-report__brand">{{ labels.brand }}</h1>
+    <p class="printable-report__title">{{ labels.title }}</p>
+    <p class="printable-report__meta">{{ labels.exported }}: {{ formatExportedAt() }}</p>
+    <p class="printable-report__meta">{{ labels.currency }}</p>
+    <p class="printable-report__meta">
+      {{ payments().length }} {{ lang() === 'ar' ? 'مدفوعات' : 'Payments' }}
+    </p>
+  </header>
+
+  <section class="printable-report__section">
+    <table class="printable-report__table printable-report__table--wide">
+      <thead>
+        <tr>
+          @for (column of labels.columns; track column) {
+            <th>{{ column }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (payment of payments(); track payment.paymentId) {
+          <tr>
+            <td>{{ referenceLabel(payment) }}</td>
+            <td>{{ clientName(payment) }}</td>
+            <td>{{ formatDate(payment.createdAt) }}</td>
+            <td>{{ formatMoney(payment.amount) }}</td>
+            <td>{{ methodLabel(payment) }}</td>
+            <td>{{ typeLabel(payment) }}</td>
+            <td>{{ orderLabel(payment) }}</td>
+            <td>{{ payment.notes?.trim() || labels.empty }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="printable-report__footer">{{ labels.footer }}</footer>
+</article>

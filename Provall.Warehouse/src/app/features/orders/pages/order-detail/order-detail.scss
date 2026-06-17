@@ -1,0 +1,22 @@
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 12px;
+  color: var(--provall-text-secondary);
+
+  strong {
+    color: var(--provall-text);
+  }
+}
+
+.order-detail__action {
+  width: 100%;
+  margin-top: 20px;
+  min-height: var(--provall-input-height);
+  border: none;
+  border-radius: var(--provall-radius-button);
+  background: var(--provall-primary);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}

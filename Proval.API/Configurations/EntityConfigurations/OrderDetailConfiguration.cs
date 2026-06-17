@@ -20,6 +20,11 @@ public class OrderDetailConfiguration : IEntityTypeConfiguration<OrderDetail>
             .HasPrecision(18, 2)
             .HasComputedColumnSql("[Quantity] * [UnitPrice]", stored: true);
 
+        builder.HasOne(od => od.ProductBatch)
+            .WithMany()
+            .HasForeignKey(od => od.ProductBatchId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasData(SeedData.OrderDetailsSeed.Data);
     }
 }

@@ -11,6 +11,8 @@ public class ProductInventory
     public string Unit { get; set; } = null!;
     public int ProductTypeId { get; set; }
     public DateTime CreatedAt { get; set; }
+    public int? CreatedByUserId { get; set; }
+    public string? CreatedByUserName { get; set; }
     public bool IsArchived { get; set; }
 
     public ProductType ProductType { get; set; } = null!;

@@ -1,0 +1,85 @@
+.supplier-payment-summary {
+  padding: 16px;
+}
+
+.supplier-payment-summary__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.supplier-payment-summary__card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--provall-border);
+  border-radius: var(--provall-radius-lg);
+  background: #ffffff;
+
+  span {
+    font-size: var(--provall-font-label);
+    font-weight: 500;
+    color: var(--provall-text-muted);
+  }
+
+  strong {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--provall-primary);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.supplier-payment-summary__card--debt strong {
+  color: #b91c1c;
+}
+
+.supplier-payment-summary__card--credit strong {
+  color: #047857;
+}
+
+.supplier-payment-section-card {
+  padding: 16px;
+}
+
+.supplier-payment__notes {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.supplier-payment-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.supplier-payment-preview__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: var(--provall-font-nav);
+  color: var(--provall-text-muted);
+}
+
+.supplier-payment-preview__row strong {
+  font-size: 1rem;
+  color: var(--provall-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.supplier-payment-preview__row--highlight strong {
+  color: var(--provall-primary);
+}
+
+.supplier-payment-preview__row--credit strong {
+  color: #0f766e;
+}
+
+@media (max-width: 768px) {
+  .supplier-payment-summary__cards {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,30 @@
+.auth-layout {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background-color: var(--provall-background);
+}
+
+.auth-layout__panel {
+  width: 100%;
+  max-width: 440px;
+}
+
+.auth-layout__brand {
+  text-align: center;
+  margin-bottom: 2rem;
+
+  h1 {
+    margin: 0;
+    color: var(--provall-primary);
+    font-size: 2rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0.5rem 0 0;
+    color: rgba(48, 36, 118, 0.7);
+  }
+}

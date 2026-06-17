@@ -1,0 +1,1270 @@
+{
+  "BRAND": {
+    "NAME": "Provall",
+    "SUBTITLE": "Inventory Management"
+  },
+  "LANGUAGE": {
+    "EN": "English",
+    "AR": "العربية",
+    "SWITCH": "Change language"
+  },
+  "NAV": {
+    "DASHBOARD": "Dashboard",
+    "INVENTORY": "Inventory",
+    "CATALOG": "Catalog",
+    "CLIENTS": "Clients",
+    "SUPPLIERS": "Suppliers",
+    "ORDERS": "Orders",
+    "PAYMENTS": "Payments",
+    "TREASURY": "Treasury",
+    "USERS_ROLES": "Users & Roles",
+    "SETTINGS": "Settings",
+    "ACTIVITY_LOG": "Activity Log",
+    "SECTIONS": {
+      "OPERATIONS": "Operations",
+      "SALES": "Sales",
+      "FINANCE": "Finance",
+      "ADMINISTRATION": "Administration"
+    }
+  },
+  "LAYOUT": {
+    "NOTIFICATIONS": "Notifications",
+    "USER_MENU": "User menu",
+    "LOGOUT": "Logout",
+    "TOGGLE_NAV": "Toggle navigation"
+  },
+  "LOGIN": {
+    "HEADLINE": "Professional Veterinary Stock Management",
+    "DESCRIPTION": "Empowering veterinary businesses with precise inventory control, secure operations, and efficient management.",
+    "TITLE": "Welcome Back",
+    "SUBTITLE": "Enter your credentials to access your dashboard.",
+    "EMAIL": "Email",
+    "EMAIL_PLACEHOLDER": "Enter your email address",
+    "PASSWORD": "Password",
+    "PASSWORD_PLACEHOLDER": "Enter your password",
+    "REMEMBER_ME": "Remember Me",
+    "SUBMIT": "Login",
+    "SHOW_PASSWORD": "Show password",
+    "HIDE_PASSWORD": "Hide password",
+    "ERRORS": {
+      "EMAIL_REQUIRED": "Email is required.",
+      "EMAIL_INVALID": "Enter a valid email address.",
+      "PASSWORD_REQUIRED": "Password is required.",
+      "PASSWORD_MIN_LENGTH": "Password must be at least 6 characters.",
+      "LOGIN_FAILED": "Login failed. Please try again.",
+      "INVALID_CREDENTIALS": "Invalid email or password.",
+      "ACCOUNT_DISABLED": "Your account has been disabled. Please contact an administrator."
+    },
+    "SUCCESS": "Login successful."
+  },
+  "DASHBOARD": {
+    "TITLE": "Dashboard",
+    "SUMMARY": {
+      "INVENTORY_PRODUCTS": "Inventory Products",
+      "CATALOG_PRODUCTS": "Catalog Products",
+      "PRODUCT_BATCHES": "Product Batches",
+      "STOCK_UNITS": "Stock Units"
+    },
+    "ADMIN_SUMMARY": {
+      "TITLE": "Business Overview",
+      "CLIENTS": "Total Clients",
+      "ORDERS": "Total Orders",
+      "PAYMENTS": "Total Payments",
+      "SUPPLIERS": "Total Suppliers",
+      "SUPPLIER_DEBT": "Supplier Debt",
+      "SUPPLIER_CREDIT": "Supplier Credit"
+    },
+    "RECENT_ORDERS": {
+      "TITLE": "Recent Orders",
+      "ORDER_NUMBER": "Order #",
+      "CLIENT": "Client",
+      "DATE": "Date",
+      "AMOUNT": "Amount",
+      "EMPTY": "No recent orders yet."
+    },
+    "RECENT_TRANSACTIONS": {
+      "TITLE": "Recent Stock Transactions",
+      "PRODUCT": "Product",
+      "TYPE": "Type",
+      "QUANTITY": "Quantity",
+      "DATE": "Date",
+      "EMPTY": "No stock transactions yet."
+    },
+    "EXPIRING": {
+      "TITLE": "Expiring Products",
+      "PRODUCT": "Product",
+      "BATCH": "Batch",
+      "QUANTITY": "Qty",
+      "EXPIRY": "Expiry",
+      "EMPTY": "No products expiring soon."
+    },
+    "LOW_STOCK": {
+      "TITLE": "Low Stock",
+      "PRODUCT": "Product",
+      "CODE": "Code",
+      "STOCK": "Stock",
+      "EMPTY": "No low stock products."
+    },
+    "OUT_OF_STOCK": {
+      "TITLE": "Out of Stock",
+      "PRODUCT": "Product",
+      "CODE": "Code"
+    },
+    "TRANSACTION_TYPES": {
+      "PURCHASE": "Purchase",
+      "SALE": "Sale",
+      "RETURN": "Return",
+      "ADJUSTMENT": "Adjustment"
+    },
+    "LOAD_ERROR": "Unable to load dashboard data. Please try again."
+  },
+  "INVENTORY": {
+    "TITLE": "Inventory",
+    "SUBTITLE": "Manage stock quantities, batches and expiry dates.",
+    "SUMMARY": {
+      "INVENTORY_PRODUCTS": "Inventory Products",
+      "PRODUCT_BATCHES": "Product Batches",
+      "STOCK_UNITS": "Stock Units",
+      "EXPIRING_SOON": "Expiring Soon"
+    },
+    "ACTIONS": {
+      "ADD_PRODUCT": "Add Product",
+      "EXPORT": "Export",
+      "EXPORTING": "Exporting…",
+      "EXPORT_ERROR": "Unable to export inventory report.",
+      "EXPORT_ENGLISH_PDF": "Export PDF (English)",
+      "EXPORT_ARABIC_PDF": "Export PDF (Arabic)",
+      "EXPORT_REPORT": "Export Report",
+      "EXPORT_ENGLISH_REPORT": "Export English Report",
+      "EXPORT_ARABIC_REPORT": "Export Arabic Report",
+      "VIEW": "View",
+      "VIEW_DETAILS": "View Product Details",
+      "EDIT": "Edit",
+      "CLOSE": "Close"
+    },
+    "FILTERS": {
+      "SEARCH_PLACEHOLDER": "Search product name or code",
+      "PRODUCT_TYPE": "Product Type",
+      "ALL_TYPES": "All types",
+      "LOW_STOCK": "Low Stock",
+      "EXPIRING_SOON": "Expiring Soon",
+      "RESET": "Reset Filters"
+    },
+    "TABLE": {
+      "PRODUCT_CODE": "Product Code",
+      "PRODUCT_NAME_EN": "Product Name English",
+      "PRODUCT_NAME_AR": "Product Name Arabic",
+      "PRODUCT_TYPE": "Product Type",
+      "UNIT": "Unit",
+      "TOTAL_QUANTITY": "Total Quantity",
+      "BATCH_COUNT": "Batch Count",
+      "NEAREST_EXPIRY": "Nearest Expiry",
+      "STATUS": "Status",
+      "ACTIONS": "Actions"
+    },
+    "BATCHES": {
+      "TITLE": "Batches",
+      "BATCH_NUMBER": "Batch Number",
+      "QUANTITY": "Quantity",
+      "PURCHASE_PRICE": "Purchase Price",
+      "PRODUCTION_MONTH": "Production Month",
+      "EXPIRY_MONTH": "Expiry Month",
+      "CREATED_BY": "Created By",
+      "CREATED_AT": "Created At",
+      "STATUS": "Status",
+      "EMPTY": "No batches for this product."
+    },
+    "STATUS": {
+      "IN_STOCK": "In Stock",
+      "LOW_STOCK": "Low Stock",
+      "OUT_OF_STOCK": "Out of Stock",
+      "EXPIRING_SOON": "Expiring Soon"
+    },
+    "EMPTY": {
+      "TITLE": "No inventory products found",
+      "FILTERED": "No products match the current filters."
+    },
+    "LOAD_ERROR": "Unable to load inventory data. Please try again.",
+    "DETAILS": {
+      "TITLE": "Product Details",
+      "PRODUCT_INFO": "Product Information",
+      "SUPPLIER": "Supplier",
+      "HISTORY": "Inventory History",
+      "HISTORY_DATE": "Date",
+      "HISTORY_TYPE": "Type",
+      "HISTORY_USER": "User",
+      "HISTORY_NOTES": "Notes",
+      "HISTORY_EMPTY": "No stock movements recorded for this product.",
+      "HISTORY_ERROR": "Unable to load stock movement history.",
+      "CREATED_BY": "Created By",
+      "CREATED_AT": "Created At"
+    },
+    "MODAL": {
+      "TITLE": "Add Product",
+      "TITLE_BATCH": "New Batch",
+      "TITLE_EDIT": "Edit Product",
+      "SUBTITLE": "Create a new warehouse product with type and unit details.",
+      "SUBTITLE_CREATE": "Create a warehouse product and its first stock batch in one step.",
+      "SUBTITLE_BATCH": "Record a purchase batch for an existing product.",
+      "SUBTITLE_EDIT": "Update product information and stock settings.",
+      "TABS": {
+        "NEW_PRODUCT": "New Product",
+        "NEW_BATCH": "New Batch"
+      },
+      "SAVE_PRODUCT": "Save Product",
+      "SAVE_CREATE_PRODUCT_AND_BATCH": "Create Product & Batch",
+      "SAVE_UPDATE_PRODUCT": "Update Product",
+      "SAVE_BATCH": "Save Batch",
+      "CANCEL": "Cancel",
+      "SECTIONS": {
+        "PRODUCT_INFORMATION": "Product Information",
+        "COMPANY_DETAILS": "Company Details",
+        "TYPE_METADATA": "Type Metadata",
+        "BATCH_INFORMATION": "Batch Information",
+        "INITIAL_BATCH": "Initial Batch Information",
+        "SUPPLIER": "Supplier",
+        "PAYMENT": "Payment",
+        "DATES": "Dates"
+      },
+      "PRODUCT": {
+        "SELECT_TYPE": "Select product type",
+        "OTHER_TYPE": "Other",
+        "NEW_TYPE_NAME_EN": "Product Type Name English",
+        "NEW_TYPE_NAME_AR": "Product Type Name Arabic",
+        "PRODUCT_NAME_EN": "Product Name English",
+        "PRODUCT_NAME_AR": "Product Name Arabic",
+        "PRODUCT_TYPE": "Product Type",
+        "DESCRIPTION": "Description",
+        "CODE_PREFIX": "Code Prefix",
+        "CODE_PREFIX_AUTO": "Generated automatically from the English type name.",
+        "CODE_PREFIX_AVAILABLE": "✓ Prefix available",
+        "CODE_PREFIX_TAKEN": "✗ Prefix already exists",
+        "MINIMUM_STOCK_LEVEL": "Minimum Stock Level",
+        "PRODUCTION_COMPANY_AR": "Production Company Arabic",
+        "PRODUCTION_COMPANY_EN": "Production Company English",
+        "UNIT": "Unit"
+      },
+      "BATCH": {
+        "SELECT_PRODUCT": "Select product",
+        "PRODUCT": "Product",
+        "BATCH_NUMBER": "Batch Number",
+        "BATCH_NUMBER_AUTO": "Assigned automatically when the product is created.",
+        "QUANTITY": "Quantity",
+        "PURCHASE_PRICE": "Purchase Price",
+        "SELLING_PRICE": "Selling Price",
+        "PRODUCTION_MONTH": "Production Month",
+        "EXPIRY_MONTH": "Expiry Month"
+      },
+      "SUPPLIER": {
+        "MODE_EXISTING": "Existing Supplier",
+        "MODE_NEW": "New Supplier",
+        "SELECT_SUPPLIER": "Select supplier",
+        "NAME_EN": "Supplier Name (English)",
+        "NAME_AR": "Supplier Name (Arabic)",
+        "PHONE": "Phone",
+        "ADDRESS": "Address",
+        "AMOUNT_PAID": "Amount Paid Now",
+        "PAYMENT_METHOD": "Payment Method",
+        "BATCH_COST": "Batch Cost"
+      },
+      "SUCCESS": {
+        "PRODUCT_CREATED": "Product created successfully.",
+        "PRODUCT_AND_BATCH_CREATED": "Product and initial batch created successfully.",
+        "PRODUCT_UPDATED": "Product updated successfully.",
+        "BATCH_CREATED": "Batch created successfully."
+      },
+      "ERRORS": {
+        "PRODUCT_NAME_EN_REQUIRED": "Product name in English is required.",
+        "PRODUCT_NAME_AR_REQUIRED": "Product name in Arabic is required.",
+        "PRODUCT_TYPE_REQUIRED": "Product type is required.",
+        "NEW_TYPE_NAME_EN_REQUIRED": "Product type name in English is required.",
+        "NEW_TYPE_NAME_AR_REQUIRED": "Product type name in Arabic is required.",
+        "NEW_TYPE_NAMES_REQUIRED": "Product type name in English and Arabic are required.",
+        "INVALID_PRODUCT_TYPE": "Select a valid product type or create a new one using Other.",
+        "CODE_PREFIX_REQUIRED": "A 3-letter code prefix is required.",
+        "CODE_PREFIX_INVALID": "Code prefix must be exactly 3 letters (A-Z).",
+        "PRODUCTION_COMPANY_EN_REQUIRED": "Production company in English is required.",
+        "PRODUCTION_COMPANY_AR_REQUIRED": "Production company in Arabic is required.",
+        "UNIT_REQUIRED": "Unit is required.",
+        "PRODUCT_REQUIRED": "Product is required.",
+        "QUANTITY_REQUIRED": "Quantity must be greater than zero.",
+        "PURCHASE_PRICE_REQUIRED": "Purchase price is required.",
+        "SELLING_PRICE_REQUIRED": "Selling price is required.",
+        "PRODUCTION_MONTH_REQUIRED": "Production month is required.",
+        "EXPIRY_MONTH_REQUIRED": "Expiry month is required.",
+        "INVALID_MONTH_YEAR": "Enter a valid month and year.",
+        "EXPIRY_AFTER_PRODUCTION": "Expiry month must be after production month.",
+        "SUPPLIER_REQUIRED": "Supplier is required.",
+        "NEW_SUPPLIER_NAMES_REQUIRED": "Supplier name in English and Arabic are required.",
+        "REQUEST_FAILED": "Request failed. Please try again."
+      }
+    }
+  },
+  "CATALOG": {
+    "TITLE": "Catalog",
+    "SUBTITLE": "Manage customer-facing product content, tags and images.",
+    "ACTIONS": {
+      "ADD_PRODUCT": "Add Product",
+      "EDIT": "Edit",
+      "MANAGE_IMAGES": "Manage Images"
+    },
+    "TABLE": {
+      "PRIMARY_IMAGE": "Primary Image",
+      "PRODUCT_NAME_EN": "Product Name English",
+      "PRODUCT_NAME_AR": "Product Name Arabic",
+      "PRODUCTION_COMPANY": "Production Company",
+      "PRODUCT_TYPE": "Product Type",
+      "TAGS": "Tags",
+      "STATUS": "Status",
+      "IMAGES_COUNT": "Images Count",
+      "ACTIONS": "Actions"
+    },
+    "STATUS": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive"
+    },
+    "EMPTY": {
+      "TITLE": "No catalog products found"
+    },
+    "LOAD_ERROR": "Unable to load catalog data. Please try again.",
+    "MODAL": {
+      "TITLE_ADD": "Add Catalog Product",
+      "TITLE_EDIT": "Edit Catalog Product",
+      "SUBTITLE_ADD": "Create a new customer-facing product.",
+      "SUBTITLE_EDIT": "Update catalog content, tags, and visibility.",
+      "SECTIONS": {
+        "PRODUCT_INFORMATION": "Product Information",
+        "CLASSIFICATION": "Classification",
+        "DESCRIPTIONS": "Descriptions"
+      },
+      "SELECT_TYPE": "Select product type",
+      "PRODUCT_NAME_EN": "Product Name English",
+      "PRODUCT_NAME_AR": "Product Name Arabic",
+      "DESCRIPTION_EN": "Description English",
+      "DESCRIPTION_AR": "Description Arabic",
+      "PRODUCTION_COMPANY_EN": "Production Company English",
+      "PRODUCTION_COMPANY_AR": "Production Company Arabic",
+      "PRODUCT_TYPE": "Product Type",
+      "TAGS": "Tags",
+      "TAGS_PLACEHOLDER": "Search and select tags",
+      "NO_TAGS_FOUND": "No tags found",
+      "STATUS": "Status",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "SUCCESS": {
+        "CREATED": "Product created successfully.",
+        "UPDATED": "Product updated successfully."
+      },
+      "ERRORS": {
+        "PRODUCT_NAME_EN_REQUIRED": "Product name in English is required.",
+        "PRODUCT_NAME_AR_REQUIRED": "Product name in Arabic is required.",
+        "DESCRIPTION_EN_REQUIRED": "Description in English is required.",
+        "DESCRIPTION_AR_REQUIRED": "Description in Arabic is required.",
+        "PRODUCTION_COMPANY_EN_REQUIRED": "Production company in English is required.",
+        "PRODUCTION_COMPANY_AR_REQUIRED": "Production company in Arabic is required.",
+        "PRODUCT_TYPE_REQUIRED": "Product type is required.",
+        "TAGS_REQUIRED": "At least one tag is required.",
+        "STATUS_REQUIRED": "Status is required.",
+        "REQUEST_FAILED": "Request failed. Please try again."
+      }
+    },
+    "IMAGES": {
+      "TITLE": "Image Management",
+      "UPLOAD": "Upload Image",
+      "EMPTY": "No images uploaded yet.",
+      "PRIMARY": "Primary",
+      "SET_PRIMARY": "Set as primary",
+      "DONE": "Done",
+      "ERRORS": {
+        "REQUEST_FAILED": "Image request failed. Please try again.",
+        "INVALID_IMAGE_IDS": "One or more image IDs are invalid. Reload the dialog and try again."
+      }
+    }
+  },
+  "ORDERS": {
+    "TITLE": "Orders",
+    "SUBTITLE": "Manage customer orders and product sales.",
+    "SUMMARY": {
+      "TOTAL_ORDERS": "Total Orders",
+      "COMPLETED_ORDERS": "Completed Orders",
+      "REFUNDED_ORDERS": "Refunded Orders",
+      "TOTAL_REVENUE": "Total Revenue"
+    },
+    "ACTIONS": {
+      "NEW_ORDER": "New Order",
+      "EXPORT": "Export PDF",
+      "EXPORTING": "Exporting…",
+      "EXPORT_ENGLISH_PDF": "Export PDF (English)",
+      "EXPORT_ARABIC_PDF": "Export PDF (Arabic)",
+      "EXPORT_REPORT": "Export Report",
+      "EXPORT_ENGLISH_REPORT": "Export English PDF",
+      "EXPORT_ARABIC_REPORT": "Export Arabic PDF",
+      "VIEW": "View",
+      "REFUND": "Refund"
+    },
+    "FILTERS": {
+      "SEARCH_PLACEHOLDER": "Search order number or client",
+      "ALL": "All",
+      "FROM": "From",
+      "TO": "To",
+      "RESET": "Reset Filters"
+    },
+    "TABLE": {
+      "ORDER_NUMBER": "Order Number",
+      "CLIENT": "Client",
+      "DATE": "Date",
+      "TOTAL_AMOUNT": "Total Amount",
+      "STATUS": "Status",
+      "ACTIONS": "Actions"
+    },
+    "STATUS": {
+      "COMPLETED": "Completed",
+      "REFUNDED": "Refunded"
+    },
+    "EMPTY": {
+      "TITLE": "No orders yet.",
+      "FILTERED": "No orders match the current filters."
+    },
+    "LOAD_ERROR": "Unable to load orders. Please try again.",
+    "SUCCESS": {
+      "CREATED": "Order created successfully.",
+      "UPDATED": "Order updated successfully.",
+      "DELETED": "Order deleted successfully.",
+      "CLOSE": "Close"
+    },
+    "ERRORS": {
+      "DELETE_FAILED": "Failed to delete order. Please try again.",
+      "CANNOT_EDIT_REFUNDED": "Refunded orders cannot be edited.",
+      "EXPORT_FAILED": "Failed to export orders. Please try again."
+    },
+    "DELETE": {
+      "TITLE": "Delete Order",
+      "MESSAGE": "Are you sure you want to delete this order?",
+      "CONFIRM": "Delete",
+      "CANCEL": "Cancel"
+    },
+    "VIEW": {
+      "TITLE": "Order Details"
+    },
+    "MODAL": {
+      "TITLE_ADD": "New Order",
+      "TITLE_EDIT": "Edit Order",
+      "SUBTITLE_ADD": "Create a customer order and deduct stock from selected batches.",
+      "SUBTITLE_EDIT": "Update order details and reconcile inventory.",
+      "SECTIONS": {
+        "CUSTOMER_INFORMATION": "Customer Information",
+        "ORDER_INFORMATION": "Order Information",
+        "PRODUCTS": "Products",
+        "PAYMENT": "Payment"
+      },
+      "CLIENT": "Client",
+      "CLIENT_SEARCH": "Search client by name or phone",
+      "ADD_NEW_CLIENT": "Add New Client",
+      "NO_CLIENTS_FOUND": "No clients match your search.",
+      "ORDER_DATE": "Order Date",
+      "CREATED_BY": "Created By",
+      "CREATED_AT": "Created At",
+      "NOTES": "Notes",
+      "PRODUCT": "Product",
+      "PRODUCT_SEARCH": "Search product",
+      "BATCH": "Batch",
+      "NO_STOCK_WARNING": "No available stock for this product.",
+      "QUANTITY": "Quantity",
+      "UNIT_PRICE": "Unit Price",
+      "LINE_TOTAL": "Line Total",
+      "LINE": "Line",
+      "AVAILABLE": "Available",
+      "ADD_PRODUCT": "Add Product",
+      "REMOVE_ROW": "Remove row",
+      "ORDER_SUMMARY": "Order Summary",
+      "SUBTOTAL": "Subtotal",
+      "TOTAL_QUANTITY": "Total Quantity",
+      "GRAND_TOTAL": "Grand Total",
+      "SAVE": "Save Order",
+      "CANCEL": "Cancel",
+      "ERRORS": {
+        "CLIENT_REQUIRED": "Client is required.",
+        "ORDER_DATE_REQUIRED": "Order date is required.",
+        "PRODUCT_REQUIRED": "Product is required.",
+        "BATCH_REQUIRED": "Batch is required.",
+        "QUANTITY_REQUIRED": "Quantity is required.",
+        "UNIT_PRICE_REQUIRED": "Unit price is required.",
+        "QUANTITY_EXCEEDS_STOCK": "Quantity cannot exceed available stock ({{max}}).",
+        "REQUEST_FAILED": "Request failed. Please try again."
+      }
+    },
+    "CLIENT_MODAL": {
+      "TITLE": "Add New Client",
+      "SUBTITLE": "Create a client without leaving the order.",
+      "SECTION": "Client Details",
+      "NAME_EN": "Client Name English",
+      "NAME_AR": "Client Name Arabic",
+      "PHONE": "Phone Number",
+      "ADDRESS": "Address",
+      "SAVE": "Save Client",
+      "CANCEL": "Cancel",
+      "ERRORS": {
+        "NAME_EN_REQUIRED": "English name is required.",
+        "NAME_AR_REQUIRED": "Arabic name is required.",
+        "PHONE_REQUIRED": "Phone number is required.",
+        "REQUEST_FAILED": "Failed to create client. Please try again."
+      }
+    },
+    "INVOICE": {
+      "TITLE": "Invoice",
+      "VIEW": "View Invoice",
+      "PRINT": "Print Invoice",
+      "PRINT_EN": "English Invoice",
+      "PRINT_AR": "Arabic Invoice",
+      "INVOICE_NUMBER": "Invoice Number",
+      "ORDER_DATE": "Order Date",
+      "INVOICE_STATUS": "Invoice Status",
+      "CUSTOMER_INFORMATION": "Customer Information",
+      "CUSTOMER_NAME_EN": "Customer Name (English)",
+      "CUSTOMER_NAME_AR": "Customer Name (Arabic)",
+      "PHONE": "Phone",
+      "ADDRESS": "Address",
+      "PAYMENT_INFORMATION": "Payment Information",
+      "PAYMENT_STATUS": "Payment Status",
+      "PAYMENT_METHOD": "Payment Method",
+      "AMOUNT_PAID": "Amount Paid",
+      "REMAINING_BALANCE": "Remaining Balance",
+      "PRODUCTS": "Products",
+      "COL_PRODUCT": "Product",
+      "COL_QUANTITY": "Quantity",
+      "COL_UNIT_PRICE": "Unit Price",
+      "COL_LINE_TOTAL": "Line Total",
+      "TOTAL_QUANTITY": "Total Quantity",
+      "SUBTOTAL": "Subtotal",
+      "PAID_AMOUNT": "Paid Amount",
+      "GRAND_TOTAL": "Grand Total",
+      "FOOTER": "Generated by Provall Inventory Management System"
+    },
+    "PAYMENT": {
+      "PAYMENT_TYPE": "Payment Type",
+      "PAYMENT_STATUS": "Payment Status",
+      "PAYMENT_METHOD": "Payment Method",
+      "AMOUNT_PAID": "Amount Paid",
+      "REMAINING_BALANCE": "Remaining Balance",
+      "ERRORS": {
+        "TYPE_REQUIRED": "Payment type is required.",
+        "METHOD_REQUIRED": "Payment method is required.",
+        "AMOUNT_INVALID": "Enter a valid partial payment amount."
+      }
+    },
+    "PAYMENT_TYPE": {
+      "PAY_NOW": "Pay Now",
+      "PARTIAL": "Partial Payment",
+      "PAY_LATER": "Pay Later"
+    },
+    "PAYMENT_STATUS": {
+      "PAID": "Paid",
+      "PARTIALLY_PAID": "Partially Paid",
+      "UNPAID": "Unpaid"
+    },
+    "PAYMENT_METHOD": {
+      "CASH": "Cash",
+      "BANK_TRANSFER": "Bank Transfer",
+      "NONE": "—"
+    },
+    "REFUND": {
+      "TITLE": "Process Refund",
+      "REFUND_DETAILS": "Refund Details",
+      "REASON": "Refund Reason",
+      "REASON_PLACEHOLDER": "Enter the reason for this refund",
+      "TYPE": "Refund Type",
+      "TYPE_FULL": "Full Refund",
+      "TYPE_PARTIAL": "Partial Refund",
+      "METHOD": "Refund Method",
+      "METHOD_ACCOUNT_ADJUSTMENT": "Account Adjustment",
+      "METHOD_CASH": "Cash Refund",
+      "METHOD_UNKNOWN": "Unknown",
+      "ORDERED_QTY": "Ordered Qty",
+      "REFUND_QTY": "Refund Qty",
+      "ALREADY_REFUNDED": "{{qty}} already refunded",
+      "SUBMIT": "Process Refund",
+      "SUCCESS": "Refund processed successfully.",
+      "SUCCESS_ACCOUNT_ADJUSTMENT": "Refund processed. Current debt: {{debt}} | Current credit: {{credit}}",
+      "HISTORY_TITLE": "Refund History",
+      "NO_REFUNDS": "No refunds recorded.",
+      "HISTORY_DATE": "Refund Date",
+      "HISTORY_PRODUCTS": "Products Refunded",
+      "HISTORY_AMOUNT": "Refund Amount",
+      "HISTORY_USER": "Processed By",
+      "ERRORS": {
+        "REASON_REQUIRED": "Refund reason is required.",
+        "REQUEST_FAILED": "Failed to process refund. Please try again."
+      }
+    }
+  },
+  "SUPPLIERS": {
+    "TITLE": "Suppliers",
+    "SUBTITLE": "Manage supplier accounts, purchases, payments, and balances.",
+    "LOAD_ERROR": "Unable to load suppliers. Please try again.",
+    "FILTERS": {
+      "SEARCH_PLACEHOLDER": "Search by ID, name, or phone"
+    },
+    "TABLE": {
+      "ID": "ID",
+      "SUPPLIER_NAME": "Supplier Name",
+      "NAME_EN": "English Name",
+      "NAME_AR": "Arabic Name",
+      "PHONE": "Phone",
+      "ADDRESS": "Address",
+      "TOTAL_PURCHASES": "Total Purchases",
+      "TOTAL_PAID": "Total Paid",
+      "CURRENT_DEBT": "Current Debt",
+      "CURRENT_CREDIT": "Current Credit",
+      "ACTIONS": "Actions"
+    },
+    "PROFILE": {
+      "TITLE": "Supplier Details",
+      "PHONE_LABEL": "Phone",
+      "SUPPLIER_ID_LABEL": "Supplier ID",
+      "TAB_OVERVIEW": "Overview",
+      "TAB_PURCHASES": "Purchase History",
+      "TAB_PAYMENTS": "Payments",
+      "TAB_LEDGER": "Account Statement",
+      "BASIC_INFO": "Basic Information",
+      "FINANCIAL_SUMMARY": "Financial Summary",
+      "CREATED": "Created Date",
+      "LAST_PURCHASE": "Last Purchase",
+      "LAST_PAYMENT": "Last Payment",
+      "NO_PURCHASES": "No purchase batches found.",
+      "NO_PAYMENTS": "No payments recorded.",
+      "NO_LEDGER": "No ledger entries found."
+    },
+    "PURCHASES": {
+      "BATCH": "Batch",
+      "PRODUCT": "Product",
+      "QUANTITY": "Quantity",
+      "PRICE": "Purchase Price",
+      "COST": "Batch Cost",
+      "PAID": "Amount Paid",
+      "REMAINING": "Remaining",
+      "DATE": "Purchase Date",
+      "STATUS": "Status"
+    },
+    "PAYMENTS": {
+      "ID": "Payment ID",
+      "DATE": "Date",
+      "AMOUNT": "Amount",
+      "METHOD": "Method",
+      "NOTES": "Notes",
+      "REFERENCE": "Reference Number",
+      "RECORDED_BY": "Recorded By",
+      "RECORDED_AT": "Recorded At",
+      "RECORD": "Record Supplier Payment",
+      "TITLE": "Record Supplier Payment",
+      "SUBTITLE": "Record a payment to this supplier and update balances automatically.",
+      "SUMMARY": "Supplier Summary",
+      "SUPPLIER_NAME": "Supplier Name",
+      "CURRENT_DEBT": "Current Debt",
+      "CURRENT_CREDIT": "Current Credit",
+      "DETAILS": "Payment Details",
+      "PAYMENT_DATE": "Payment Date",
+      "SUBMIT": "Save Payment",
+      "SUCCESS": "Supplier payment recorded successfully.",
+      "ERROR": "Failed to record supplier payment.",
+      "PREVIEW": "Payment Preview",
+      "PREVIEW_DEBT": "Current Debt",
+      "PREVIEW_CREDIT": "Current Credit",
+      "PREVIEW_PAYMENT": "Payment Amount",
+      "PREVIEW_REMAINING_DEBT": "Remaining Debt",
+      "PREVIEW_REMAINING_CREDIT": "Remaining Credit",
+      "PREVIEW_EXTRA_CREDIT": "Extra Credit",
+      "ERRORS": {
+        "AMOUNT_REQUIRED": "Enter an amount greater than zero."
+      }
+    },
+    "LEDGER": {
+      "DATE": "Date",
+      "TYPE": "Transaction Type",
+      "REFERENCE": "Reference",
+      "DEBIT": "Debit",
+      "CREDIT": "Credit",
+      "BALANCE": "Running Balance",
+      "NOTES": "Notes"
+    },
+    "LEDGER_TYPES": {
+      "PURCHASE": "Purchase",
+      "PAYMENT": "Payment",
+      "CREDITUSED": "Credit Used",
+      "OPENINGBALANCE": "Opening Balance",
+      "ADJUSTMENT": "Adjustment"
+    },
+    "BATCH_STATUS": {
+      "PAID": "Paid",
+      "PARTIALLY_PAID": "Partially Paid",
+      "UNPAID": "Unpaid",
+      "UNKNOWN": "Unknown"
+    },
+    "METHODS": {
+      "CASH": "Cash",
+      "BANK_TRANSFER": "Bank Transfer",
+      "UNKNOWN": "Unknown"
+    },
+    "ACTIONS": {
+      "VIEW": "View",
+      "CLOSE": "Close",
+      "CANCEL": "Cancel",
+      "EXPORT": "Export PDF",
+      "EXPORTING": "Exporting…",
+      "EXPORT_ERROR": "Unable to export suppliers report.",
+      "EXPORT_ENGLISH_PDF": "Export PDF (English)",
+      "EXPORT_ARABIC_PDF": "Export PDF (Arabic)",
+      "EXPORT_REPORT": "Export Report",
+      "EXPORT_ENGLISH_REPORT": "Export English Report",
+      "EXPORT_ARABIC_REPORT": "Export Arabic Report"
+    },
+    "EMPTY": {
+      "NO_SUPPLIERS": "No suppliers found.",
+      "FILTERED": "No suppliers match the current search."
+    }
+  },
+  "CLIENTS": {
+    "TITLE": "Clients",
+    "SUBTITLE": "Manage customer accounts, debt, credit, and transaction history.",
+    "LOAD_ERROR": "Unable to load clients. Please try again.",
+    "FILTERS": {
+      "SEARCH_PLACEHOLDER": "Search by ID, name, or phone"
+    },
+    "TABLE": {
+      "ID": "ID",
+      "CLIENT": "Client",
+      "CLIENT_NAME": "Client Name",
+      "NAME_EN": "English Name",
+      "NAME_AR": "Arabic Name",
+      "PHONE": "Phone",
+      "ADDRESS": "Address",
+      "CREATED": "Created Date",
+      "OPENING_BALANCE": "Opening Balance",
+      "YEARLY_SALES": "Yearly Sales",
+      "YEARLY_REFUNDS": "Yearly Refunds",
+      "NET_PROFIT": "Net Profit",
+      "TOTAL_PAID": "Total Paid",
+      "CURRENT_DEBT": "Current Debt",
+      "CURRENT_CREDIT": "Current Credit",
+      "DEBT": "Debt",
+      "CREDIT": "Credit",
+      "TOTAL_SALES": "Total Sales",
+      "ACTIONS": "Actions"
+    },
+    "ACCOUNTING": {
+      "DEBTOR": "Debit",
+      "CREDITOR": "Credit"
+    },
+    "PROFILE": {
+      "TITLE": "Customer Profile",
+      "CLIENT_DETAILS": "Client Details",
+      "BASIC_INFO": "Basic Information",
+      "FINANCIAL_SUMMARY": "Financial Summary",
+      "ORDERS_HISTORY": "Orders History",
+      "REFUNDS_HISTORY": "Refund History",
+      "PAYMENTS_HISTORY": "Payment History",
+      "CONTACT": "Contact Information",
+      "ACCOUNT": "Account Summary",
+      "CURRENT_DEBT": "Current Debt",
+      "CURRENT_CREDIT": "Current Credit",
+      "OPENING_BALANCE": "Opening Balance",
+      "TOTAL_PAID": "Total Paid",
+      "YEARLY_SALES": "Yearly Sales",
+      "YEARLY_REFUNDS": "Yearly Refunds",
+      "NET_PROFIT": "Net Profit",
+      "NO_ORDERS": "No orders found",
+      "NO_REFUNDS": "No refunds found",
+      "NO_PAYMENTS": "No payments found",
+      "PHONE_LABEL": "Phone",
+      "CLIENT_ID_LABEL": "Client ID"
+    },
+    "ORDERS": {
+      "ORDER_NUMBER": "Order Number",
+      "DATE": "Date",
+      "TOTAL": "Total",
+      "PAYMENT_METHOD": "Payment Method",
+      "STATUS": "Status"
+    },
+    "REFUNDS": {
+      "DATE": "Refund Date",
+      "AMOUNT": "Refund Amount",
+      "METHOD": "Refund Method",
+      "TYPE": "Refund Type",
+      "REASON": "Reason",
+      "USER": "User",
+      "STATUS": "Status"
+    },
+    "PAYMENTS": {
+      "DATE": "Date",
+      "AMOUNT": "Amount",
+      "METHOD": "Method",
+      "REFERENCE": "Reference"
+    },
+    "ACTIONS": {
+      "VIEW": "View",
+      "VIEW_PROFILE": "View Profile",
+      "EXPORT": "Export",
+      "EXPORT_REPORT": "Export Report",
+      "EXPORT_ENGLISH_PDF": "Export English PDF",
+      "EXPORT_ARABIC_PDF": "Export Arabic PDF",
+      "EXPORT_ENGLISH_REPORT": "English Report",
+      "EXPORT_ARABIC_REPORT": "Arabic Report",
+      "EXPORTING": "Exporting...",
+      "EXPORT_ERROR": "Unable to generate PDF report.",
+      "CLOSE": "Close",
+      "EDIT_SOON": "Edit (coming soon)"
+    },
+    "EMPTY": {
+      "NO_CLIENTS": "No clients found.",
+      "FILTERED": "No clients match your search.",
+      "TITLE": "No clients found."
+    }
+  },
+  "PAYMENTS": {
+    "TITLE": "Payments",
+    "SUBTITLE": "Manage client payments and outstanding balances.",
+    "SUMMARY": {
+      "TOTAL_PAYMENTS": "Total Payments",
+      "TODAY_PAYMENTS": "Today's Payments",
+      "OUTSTANDING_DEBT": "Outstanding Client Debt",
+      "PAYMENTS_COUNT": "Number of Payments"
+    },
+    "ACTIONS": {
+      "EXPORT": "Export PDF",
+      "EXPORTING": "Exporting…",
+      "EXPORT_ENGLISH_PDF": "Export PDF (English)",
+      "EXPORT_ARABIC_PDF": "Export PDF (Arabic)",
+      "EXPORT_ENGLISH_REPORT": "Export English Report",
+      "EXPORT_ARABIC_REPORT": "Export Arabic Report",
+      "RECORD_PAYMENT": "Record Payment",
+      "VIEW": "View",
+      "VIEW_ORDER": "View Order",
+      "SAVE": "Save Payment",
+      "CANCEL": "Cancel",
+      "CLOSE": "Close"
+    },
+    "FILTERS": {
+      "SEARCH": "Search client name, phone, or reference",
+      "METHOD": "Payment Method",
+      "FROM_DATE": "From Date",
+      "TO_DATE": "To Date",
+      "ALL_METHODS": "All Methods",
+      "RESET_FILTERS": "Reset Filters"
+    },
+    "TABLE": {
+      "ID": "Payment ID",
+      "DATE": "Date",
+      "CLIENT": "Client",
+      "PHONE": "Phone",
+      "AMOUNT": "Amount",
+      "METHOD": "Payment Method",
+      "REFERENCE": "Reference",
+      "NOTES": "Notes",
+      "ACTIONS": "Actions",
+      "EMPTY": "No payments found."
+    },
+    "METHODS": {
+      "CASH": "Cash",
+      "BANK_TRANSFER": "Bank Transfer",
+      "UNKNOWN": "Unknown"
+    },
+    "TYPE": {
+      "ORDER_PAYMENT": "Order Payment",
+      "BALANCE_PAYMENT": "Balance Payment"
+    },
+    "DETAILS": {
+      "TITLE": "Payment Details",
+      "LOADING": "Loading payment details…",
+      "PAYMENT_INFO": "Payment Information",
+      "CLIENT_INFO": "Client Information",
+      "ORDER_INFO": "Order Information",
+      "PAYMENT_REFERENCE": "Payment Reference",
+      "PAYMENT_TYPE": "Payment Type",
+      "CLIENT_ID": "Client ID",
+      "ENGLISH_NAME": "English Name",
+      "ARABIC_NAME": "Arabic Name",
+      "RELATED_ORDER": "Related Order Number",
+      "ORDER_TOTAL": "Order Total",
+      "PAID_AMOUNT": "Paid Amount",
+      "REMAINING_AMOUNT": "Remaining Amount",
+      "RECORDED_BY": "Recorded By",
+      "RECORDED_AT": "Recorded At"
+    },
+    "FORM": {
+      "TITLE": "Record Payment",
+      "SUBTITLE": "Record a client payment and update balances automatically.",
+      "CLIENT": "Client",
+      "CLIENT_SEARCH": "Search by name or phone",
+      "NO_CLIENTS": "No clients found.",
+      "CURRENT_DEBT": "Current Debt",
+      "CURRENT_CREDIT": "Current Credit",
+      "AMOUNT": "Payment Amount",
+      "METHOD": "Payment Method",
+      "SELECT_METHOD": "Select method",
+      "REFERENCE": "Reference",
+      "REFERENCE_PLACEHOLDER": "Transfer number, receipt number, etc.",
+      "NOTES": "Notes",
+      "SECTIONS": {
+        "CLIENT": "Client",
+        "DETAILS": "Payment Details",
+        "PREVIEW": "Payment Preview"
+      },
+      "PREVIEW": {
+        "CURRENT_DEBT": "Current Debt",
+        "PAYMENT": "Payment",
+        "REMAINING": "Remaining Debt",
+        "EXTRA_CREDIT": "Extra Credit"
+      },
+      "ERRORS": {
+        "CLIENT_REQUIRED": "Please select a client.",
+        "AMOUNT_REQUIRED": "Enter an amount greater than zero.",
+        "METHOD_REQUIRED": "Please select a payment method."
+      }
+    },
+    "VIEW": {
+      "TITLE": "Payment Details",
+      "LINKED_ORDER": "Linked Order"
+    },
+    "SUCCESS": {
+      "SAVED": "Payment recorded successfully."
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Unable to load payments.",
+      "EXPORT_FAILED": "Unable to export payments report."
+    }
+  },
+  "TREASURY": {
+    "TITLE": "Treasury",
+    "SUBTITLE": "Central financial ledger for cash payments, refunds, and manual movements.",
+    "SUMMARY": {
+      "CURRENT_BALANCE": "Current Treasury Balance",
+      "TODAY_INCOME": "Today's Income",
+      "TODAY_EXPENSES": "Today's Expenses",
+      "TOTAL_INCOME": "Total Income",
+      "TOTAL_EXPENSES": "Total Expenses",
+      "TRANSACTIONS": "Transactions"
+    },
+    "ACTIONS": {
+      "REFRESH": "Refresh",
+      "EXPORT_EXCEL": "Export Excel",
+      "EXPORT_PDF": "Export PDF",
+      "ADD_DEPOSIT": "Add Deposit",
+      "ADD_WITHDRAWAL": "Add Withdrawal",
+      "SET_OPENING_BALANCE": "Set Opening Balance",
+      "CANCEL": "Cancel"
+    },
+    "FILTERS": {
+      "SEARCH": "Search reference, description, or user",
+      "TRANSACTION_TYPE": "Transaction Type",
+      "FROM_DATE": "From Date",
+      "TO_DATE": "To Date",
+      "ALL_TYPES": "All Types",
+      "RESET": "Reset",
+      "RESET_FILTERS": "Reset Filters"
+    },
+    "TABLE": {
+      "ID": "Transaction ID",
+      "DATE": "Date",
+      "TYPE": "Type",
+      "REFERENCE": "Reference",
+      "DESCRIPTION": "Description",
+      "INCOMING": "Incoming",
+      "OUTGOING": "Outgoing",
+      "BALANCE": "Running Balance",
+      "CREATED_BY": "Created By",
+      "RECORDED_BY": "Recorded By",
+      "RECORDED_AT": "Recorded At",
+      "EMPTY": "No treasury transactions found."
+    },
+    "TYPES": {
+      "PAYMENTRECEIVED": "Payment Received",
+      "REFUNDISSUED": "Refund Issued",
+      "MANUALDEPOSIT": "Manual Deposit",
+      "MANUALWITHDRAWAL": "Manual Withdrawal",
+      "OPENINGBALANCE": "Opening Balance",
+      "ADJUSTMENT": "Adjustment",
+      "SUPPLIERPAYMENT": "Supplier Payment"
+    },
+    "FORM": {
+      "AMOUNT": "Amount",
+      "DATE": "Date",
+      "DESCRIPTION": "Description",
+      "REASON": "Reason",
+      "NOTES": "Notes",
+      "OPENING_BALANCE": "Opening Balance"
+    },
+    "PIN": {
+      "TITLE": "Treasury Access",
+      "SUBTITLE": "Verify your treasury PIN before accessing financial data.",
+      "SETUP_TITLE": "Create Treasury PIN",
+      "SETUP_SUBTITLE": "Create a PIN to protect treasury access.",
+      "SETUP_STEP_ENTER": "Enter a 6-digit PIN to secure treasury access.",
+      "SETUP_STEP_CONFIRM": "Re-enter your PIN to confirm.",
+      "VERIFY": "Verify",
+      "CONTINUE": "Continue",
+      "CREATE": "Create PIN",
+      "INVALID": "Invalid PIN",
+      "MISMATCH": "PINs do not match",
+      "PIN": "PIN",
+      "NEW_PIN": "New PIN",
+      "CONFIRM_PIN": "Confirm PIN",
+      "SUBMIT": "Continue"
+    },
+    "DEPOSIT": {
+      "TITLE": "Add Deposit",
+      "SUBTITLE": "Record a manual cash deposit into the treasury.",
+      "SUBMIT": "Save Deposit"
+    },
+    "WITHDRAWAL": {
+      "TITLE": "Add Withdrawal",
+      "SUBTITLE": "Record a manual cash withdrawal from the treasury.",
+      "SUBMIT": "Save Withdrawal"
+    },
+    "OPENING": {
+      "TITLE": "Opening Balance",
+      "SUBTITLE": "Set the initial treasury balance. This can only be done once.",
+      "SUBMIT": "Save Opening Balance"
+    },
+    "PRINT": {
+      "TITLE": "Treasury Statement",
+      "EXPORTED": "Exported"
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Unable to load treasury data.",
+      "PIN_REQUIRED": "Treasury PIN verification is required.",
+      "EXPORT_FAILED": "Failed to export treasury PDF. Please try again."
+    }
+  },
+  "ACTIVITY_LOG": {
+    "TITLE": "Activity Log",
+    "SUBTITLE": "Review system audit trail and track changes across entities.",
+    "FILTERS": {
+      "SEARCH": "Search description, user, or entity ID",
+      "ENTITY_TYPE": "Entity Type",
+      "ACTION_TYPE": "Action Type",
+      "FROM_DATE": "From Date",
+      "TO_DATE": "To Date",
+      "ALL_ENTITY_TYPES": "All Entity Types",
+      "ALL_ACTION_TYPES": "All Action Types",
+      "RESET_FILTERS": "Reset Filters"
+    },
+    "TABLE": {
+      "DATE": "Date",
+      "USER": "User",
+      "ACTION": "Action",
+      "ENTITY": "Entity",
+      "ENTITY_ID": "Entity ID",
+      "DESCRIPTION": "Description"
+    },
+    "DETAIL": {
+      "TITLE": "Activity Details",
+      "LOADING": "Loading activity details…",
+      "CLOSE": "Close",
+      "CHANGES": "Field Changes",
+      "FIELD": "Field",
+      "OLD_VALUE": "Old Value",
+      "NEW_VALUE": "New Value",
+      "NO_CHANGES": "No field-level changes recorded for this activity.",
+      "IP_ADDRESS": "IP Address"
+    },
+    "EMPTY": {
+      "NO_LOGS": "No activity logs found.",
+      "FILTERED": "No activity logs match the current filters."
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Unable to load activity logs. Please try again."
+    },
+    "ACTION_TYPES": {
+      "CREATE": "Create",
+      "UPDATE": "Update",
+      "DELETE": "Delete",
+      "PAYMENT": "Payment",
+      "REFUND": "Refund",
+      "PURCHASE": "Purchase",
+      "ORDER": "Order",
+      "LOGIN": "Login",
+      "LOGOUT": "Logout"
+    },
+    "ENTITY_TYPES": {
+      "Product": "Product",
+      "Batch": "Batch",
+      "Order": "Order",
+      "OrderItem": "Order Item",
+      "Payment": "Payment",
+      "Refund": "Refund",
+      "Client": "Client",
+      "Supplier": "Supplier",
+      "SupplierPayment": "Supplier Payment",
+      "TreasuryTransaction": "Treasury Transaction",
+      "InventoryTransaction": "Inventory Transaction",
+      "User": "User",
+      "Settings": "Settings"
+    }
+  },
+  "USERS": {
+    "TITLE": "Users & Roles",
+    "SUBTITLE": "Manage employee accounts and access roles.",
+    "SUMMARY": {
+      "TOTAL_USERS": "Total Users",
+      "ACTIVE_USERS": "Active Users",
+      "DISABLED_USERS": "Disabled Users",
+      "ADMINS": "Admins"
+    },
+    "FILTERS": {
+      "SEARCH": "Search username or email",
+      "ROLE": "Role",
+      "STATUS": "Status",
+      "ALL_ROLES": "All Roles",
+      "ALL_STATUSES": "All Statuses",
+      "RESET_FILTERS": "Reset Filters"
+    },
+    "TABLE": {
+      "USERNAME": "Username",
+      "EMAIL": "Email",
+      "ROLE": "Role",
+      "STATUS": "Status",
+      "CREATED_BY": "Created By",
+      "CREATED_DATE": "Created Date",
+      "LAST_LOGIN": "Last Login",
+      "ACTIONS": "Actions",
+      "NEVER": "Never"
+    },
+    "STATUS": {
+      "ACTIVE": "Active",
+      "DISABLED": "Disabled"
+    },
+    "ROLES": {
+      "ADMIN": "Admin",
+      "WAREHOUSEMANAGER": "Warehouse Manager"
+    },
+    "ACTIONS": {
+      "ADD_USER": "Add User",
+      "VIEW": "View details",
+      "EDIT": "Edit user",
+      "DISABLE": "Disable user",
+      "ENABLE": "Enable user",
+      "RESET_PASSWORD": "Reset password"
+    },
+    "DETAILS": {
+      "TITLE": "User Details"
+    },
+    "MODAL": {
+      "TITLE_CREATE": "Create User",
+      "TITLE_EDIT": "Edit User",
+      "SUBTITLE_CREATE": "Add a new employee account and assign a role.",
+      "SUBTITLE_EDIT": "Update account details and role assignment.",
+      "SECTIONS": {
+        "ACCOUNT": "Account Information"
+      },
+      "USERNAME": "Username",
+      "EMAIL": "Email",
+      "PASSWORD": "Password",
+      "CONFIRM_PASSWORD": "Confirm Password",
+      "ROLE": "Role",
+      "STATUS": "Status",
+      "CANCEL": "Cancel",
+      "CREATE": "Create User",
+      "SAVE": "Save Changes",
+      "ERRORS": {
+        "USERNAME_REQUIRED": "Username is required.",
+        "EMAIL_REQUIRED": "Email is required.",
+        "EMAIL_INVALID": "Enter a valid email address.",
+        "PASSWORD_REQUIRED": "Password is required.",
+        "PASSWORD_MIN_LENGTH": "Password must be at least 8 characters.",
+        "CONFIRM_PASSWORD_REQUIRED": "Confirm password is required.",
+        "PASSWORD_MISMATCH": "Passwords do not match.",
+        "ROLE_REQUIRED": "Role is required."
+      }
+    },
+    "RESET_PASSWORD": {
+      "TITLE": "Reset Password",
+      "SUBTITLE": "Set a new password for {{username}}.",
+      "SECTION": "New Password",
+      "NEW_PASSWORD": "New Password",
+      "CONFIRM_PASSWORD": "Confirm Password",
+      "CANCEL": "Cancel",
+      "SAVE": "Reset Password"
+    },
+    "SUCCESS": {
+      "CREATED": "User created successfully.",
+      "UPDATED": "User updated successfully.",
+      "DISABLED": "User disabled successfully.",
+      "ENABLED": "User enabled successfully.",
+      "PASSWORD_RESET": "Password reset successfully."
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Unable to load users. Please try again.",
+      "SAVE_FAILED": "Unable to save user. Please try again.",
+      "DISABLE_FAILED": "Unable to disable user. Please try again.",
+      "ENABLE_FAILED": "Unable to enable user. Please try again.",
+      "RESET_PASSWORD_FAILED": "Unable to reset password. Please try again."
+    },
+    "EMPTY": {
+      "NO_USERS": "No users found.",
+      "FILTERED": "No users match the current filters."
+    }
+  },
+  "SETTINGS_PAGE": {
+    "TITLE": "Settings",
+    "SUBTITLE": "Configure company, business, and system defaults.",
+    "COMPANY_INFORMATION": {
+      "TITLE": "Company Information",
+      "COMPANY_NAME_EN": "Company Name (English)",
+      "COMPANY_NAME_AR": "Company Name (Arabic)",
+      "COMPANY_EMAIL": "Company Email",
+      "COMPANY_PHONE": "Company Phone",
+      "COMPANY_ADDRESS": "Company Address",
+      "COMPANY_LOGO": "Company Logo",
+      "WEBSITE": "Website",
+      "TAX_NUMBER": "Tax Number (Optional)"
+    },
+    "BUSINESS_SETTINGS": {
+      "TITLE": "Business Settings",
+      "DEFAULT_CURRENCY": "Default Currency",
+      "DEFAULT_LANGUAGE": "Default Language",
+      "DATE_FORMAT": "Date Format",
+      "TIME_ZONE": "Time Zone"
+    },
+    "SECURITY_SETTINGS": {
+      "TITLE": "Security Settings",
+      "CHANGE_TREASURY_PIN": "Change Treasury PIN",
+      "REQUIRE_TREASURY_PIN_EVERY_VISIT": "Require Treasury PIN Every Visit",
+      "AUTO_LOGOUT_MINUTES": "Auto Logout Minutes"
+    },
+    "USER_MANAGEMENT_SETTINGS": {
+      "TITLE": "User Management Settings",
+      "TOTAL_USERS": "Total Users",
+      "TOTAL_ACTIVE_USERS": "Total Active Users",
+      "ADMIN_ACCOUNTS": "Admin Accounts",
+      "MANAGE_USERS": "Manage Users"
+    },
+    "SYSTEM_INFORMATION": {
+      "TITLE": "System Information",
+      "APPLICATION_VERSION": "Application Version",
+      "DATABASE_VERSION": "Database Version",
+      "ENVIRONMENT": "Environment",
+      "BUILD_DATE": "Build Date"
+    },
+    "BACKUP_RESTORE": {
+      "TITLE": "Backup & Restore",
+      "EXPORT_DATABASE_BACKUP": "Export Database Backup",
+      "IMPORT_DATABASE_BACKUP": "Import Database Backup",
+      "ADMIN_ONLY": "Admin only"
+    },
+    "EXPORT_SETTINGS": {
+      "TITLE": "Export Settings",
+      "PDF_LANGUAGE_DEFAULT": "PDF Language Default"
+    },
+    "LOOK_FEEL": {
+      "TITLE": "Look & Feel",
+      "THEME": "Theme",
+      "LANGUAGE": "Language"
+    },
+    "OPTIONS": {
+      "ENGLISH": "English",
+      "ARABIC": "Arabic",
+      "BOTH": "Both",
+      "LIGHT": "Light",
+      "DARK": "Dark"
+    }
+  }
+}

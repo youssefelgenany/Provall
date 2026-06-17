@@ -1,0 +1,36 @@
+<article class="printable-report" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'" id="inventory-list-print">
+  <header class="printable-report__header">
+    <h1 class="printable-report__brand">{{ labels.brand }}</h1>
+    <p class="printable-report__title">{{ labels.title }}</p>
+    <p class="printable-report__meta">{{ labels.exported }}: {{ formatExportedAt() }}</p>
+  </header>
+
+  <section class="printable-report__section">
+    <table class="printable-report__table printable-report__table--wide">
+      <thead>
+        <tr>
+          @for (column of labels.columns; track column) {
+            <th>{{ column }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.product.productInventoryId) {
+          <tr>
+            <td>{{ row.product.productCode }}</td>
+            <td>{{ row.product.productNameEn || labels.empty }}</td>
+            <td>{{ row.product.productNameAr || labels.empty }}</td>
+            <td>{{ productTypeNameFn()(row) }}</td>
+            <td>{{ row.product.unit || labels.empty }}</td>
+            <td>{{ row.product.totalStock }}</td>
+            <td>{{ row.batchCount }}</td>
+            <td>{{ formatExpiry(row) }}</td>
+            <td>{{ statusLabel(row.status) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="printable-report__footer">{{ labels.footer }}</footer>
+</article>

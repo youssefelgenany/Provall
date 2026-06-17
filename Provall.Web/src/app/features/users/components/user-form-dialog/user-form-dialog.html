@@ -1,0 +1,137 @@
+<provall-form-dialog-shell
+  [title]="(isEditMode ? 'USERS.MODAL.TITLE_EDIT' : 'USERS.MODAL.TITLE_CREATE') | translate"
+  [subtitle]="(isEditMode ? 'USERS.MODAL.SUBTITLE_EDIT' : 'USERS.MODAL.SUBTITLE_CREATE') | translate"
+  [closeAriaLabel]="'USERS.MODAL.CANCEL' | translate"
+  (closed)="cancel()"
+>
+  <form class="provall-dialog__form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="provall-dialog__body">
+      @if (apiError()) {
+        <div class="provall-dialog__error" role="alert">{{ apiError() }}</div>
+      }
+
+      <provall-form-dialog-section [title]="'USERS.MODAL.SECTIONS.ACCOUNT' | translate">
+        <provall-form-dialog-grid>
+          <provall-form-field
+            [label]="'USERS.MODAL.USERNAME' | translate"
+            controlId="user-username"
+            [error]="hasError('username') ? ('USERS.MODAL.ERRORS.USERNAME_REQUIRED' | translate) : null"
+          >
+            <input
+              id="user-username"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('username')"
+              type="text"
+              formControlName="username"
+              autocomplete="username"
+            />
+          </provall-form-field>
+
+          <provall-form-field
+            [label]="'USERS.MODAL.EMAIL' | translate"
+            controlId="user-email"
+            [error]="
+              hasError('email')
+                ? form.controls.email.hasError('email')
+                  ? ('USERS.MODAL.ERRORS.EMAIL_INVALID' | translate)
+                  : ('USERS.MODAL.ERRORS.EMAIL_REQUIRED' | translate)
+                : null
+            "
+          >
+            <input
+              id="user-email"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('email')"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+            />
+          </provall-form-field>
+
+          @if (!isEditMode) {
+            <provall-form-field
+              [label]="'USERS.MODAL.PASSWORD' | translate"
+              controlId="user-password"
+              [error]="
+                hasError('password')
+                  ? form.controls.password.hasError('minlength')
+                    ? ('USERS.MODAL.ERRORS.PASSWORD_MIN_LENGTH' | translate)
+                    : ('USERS.MODAL.ERRORS.PASSWORD_REQUIRED' | translate)
+                  : null
+              "
+            >
+              <input
+                id="user-password"
+                class="provall-field__control"
+                [class.provall-field__control--error]="hasError('password')"
+                type="password"
+                formControlName="password"
+                autocomplete="new-password"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'USERS.MODAL.CONFIRM_PASSWORD' | translate"
+              controlId="user-confirm-password"
+              [error]="
+                hasPasswordMismatch()
+                  ? ('USERS.MODAL.ERRORS.PASSWORD_MISMATCH' | translate)
+                  : hasError('confirmPassword')
+                    ? ('USERS.MODAL.ERRORS.CONFIRM_PASSWORD_REQUIRED' | translate)
+                    : null
+              "
+            >
+              <input
+                id="user-confirm-password"
+                class="provall-field__control"
+                [class.provall-field__control--error]="hasError('confirmPassword') || hasPasswordMismatch()"
+                type="password"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+              />
+            </provall-form-field>
+          }
+
+          <provall-form-field
+            [label]="'USERS.MODAL.ROLE' | translate"
+            controlId="user-role"
+            [error]="hasError('role') ? ('USERS.MODAL.ERRORS.ROLE_REQUIRED' | translate) : null"
+          >
+            <select
+              id="user-role"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('role')"
+              formControlName="role"
+            >
+              @for (role of roles; track role) {
+                <option [value]="role">{{ roleLabel(role) | translate }}</option>
+              }
+            </select>
+          </provall-form-field>
+
+          <provall-form-field
+            [label]="'USERS.MODAL.STATUS' | translate"
+            controlId="user-status"
+          >
+            <select id="user-status" class="provall-field__control" formControlName="isActive">
+              <option [ngValue]="true">{{ 'USERS.STATUS.ACTIVE' | translate }}</option>
+              <option [ngValue]="false">{{ 'USERS.STATUS.DISABLED' | translate }}</option>
+            </select>
+          </provall-form-field>
+        </provall-form-dialog-grid>
+      </provall-form-dialog-section>
+    </div>
+
+    <footer class="provall-dialog__footer">
+      <button type="button" class="provall-dialog__btn provall-dialog__btn--ghost" (click)="cancel()">
+        {{ 'USERS.MODAL.CANCEL' | translate }}
+      </button>
+      <button type="submit" class="provall-dialog__btn provall-dialog__btn--primary" [disabled]="saving()">
+        @if (saving()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        }
+        {{ (isEditMode ? 'USERS.MODAL.SAVE' : 'USERS.MODAL.CREATE') | translate }}
+      </button>
+    </footer>
+  </form>
+</provall-form-dialog-shell>

@@ -45,4 +45,13 @@ public interface IProductCatalogService : IService
     Task<ApiResponse<object?>> DeleteImageAsync(
         int imageId,
         CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<IReadOnlyList<ProductImageDto>>> ReorderImagesAsync(
+        int productCatalogId,
+        ReorderProductImagesDto request,
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<IReadOnlyList<ProductImageDto>>> SetPrimaryImageAsync(
+        int imageId,
+        CancellationToken cancellationToken = default);
 }

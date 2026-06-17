@@ -1,0 +1,460 @@
+<div class="modal">
+  <header class="modal-header">
+    <div class="modal-header__text">
+      <h2 class="modal-header__title">{{ modalTitleKey() | translate }}</h2>
+      <p class="modal-header__subtitle">{{ modalSubtitleKey() | translate }}</p>
+    </div>
+    <button
+      type="button"
+      mat-icon-button
+      class="modal-header__close"
+      [attr.aria-label]="'INVENTORY.MODAL.CANCEL' | translate"
+      (click)="cancel()"
+    >
+      <mat-icon fontSet="material-symbols-outlined">close</mat-icon>
+    </button>
+  </header>
+
+  @if (!isEditMode) {
+    <nav class="modal-tabs" aria-label="Inventory form tabs">
+      <button
+        type="button"
+        class="modal-tabs__tab"
+        [class.modal-tabs__tab--active]="selectedTab() === 0"
+        (click)="selectedTab.set(0)"
+      >
+        {{ 'INVENTORY.MODAL.TABS.NEW_PRODUCT' | translate }}
+      </button>
+      <button
+        type="button"
+        class="modal-tabs__tab"
+        [class.modal-tabs__tab--active]="selectedTab() === 1"
+        (click)="selectedTab.set(1)"
+      >
+        {{ 'INVENTORY.MODAL.TABS.NEW_BATCH' | translate }}
+      </button>
+    </nav>
+  }
+
+  <div class="modal-body">
+    @if (apiError()) {
+      <div class="modal-body__error" role="alert">{{ apiError() }}</div>
+    }
+
+    @if (isEditMode) {
+      <form id="inventory-product-edit-form" [formGroup]="productForm" (ngSubmit)="saveProductEdit()">
+        <app-inventory-product-fields
+          [form]="productForm"
+          [productTypes]="data.productTypes"
+          [isOtherTypeSelected]="isOtherTypeSelected()"
+          [codePrefixAvailability]="codePrefixAvailability()"
+          [productTypeLabel]="productTypeLabelFn"
+          (codePrefixEdited)="markCodePrefixManual()"
+        />
+      </form>
+    } @else if (selectedTab() === 0) {
+      <form id="inventory-create-form" [formGroup]="productForm" (ngSubmit)="saveCreate()">
+        <app-inventory-product-fields
+          [form]="productForm"
+          [productTypes]="data.productTypes"
+          [isOtherTypeSelected]="isOtherTypeSelected()"
+          [codePrefixAvailability]="codePrefixAvailability()"
+          [productTypeLabel]="productTypeLabelFn"
+          (codePrefixEdited)="markCodePrefixManual()"
+        />
+
+        <provall-form-dialog-section [title]="'INVENTORY.MODAL.SECTIONS.INITIAL_BATCH' | translate">
+          <provall-form-dialog-grid>
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.BATCH_NUMBER' | translate"
+              controlId="inv-batch-number-preview"
+              [fullWidth]="true"
+              [hint]="'INVENTORY.MODAL.BATCH.BATCH_NUMBER_AUTO' | translate"
+            >
+              <input
+                id="inv-batch-number-preview"
+                class="provall-field__control"
+                type="text"
+                [value]="previewBatchNumber()"
+                readonly
+                tabindex="-1"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.QUANTITY' | translate"
+              controlId="inv-initial-qty"
+              [error]="hasProductError('quantity') ? ('INVENTORY.MODAL.ERRORS.QUANTITY_REQUIRED' | translate) : null"
+            >
+              <input
+                id="inv-initial-qty"
+                class="provall-field__control"
+                [class.provall-field__control--error]="hasProductError('quantity')"
+                type="number"
+                min="0.01"
+                step="0.01"
+                formControlName="quantity"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.PURCHASE_PRICE' | translate"
+              controlId="inv-initial-purchase"
+              [error]="hasProductError('purchasePrice') ? ('INVENTORY.MODAL.ERRORS.PURCHASE_PRICE_REQUIRED' | translate) : null"
+            >
+              <input
+                id="inv-initial-purchase"
+                class="provall-field__control"
+                [class.provall-field__control--error]="hasProductError('purchasePrice')"
+                type="number"
+                min="0"
+                step="0.01"
+                formControlName="purchasePrice"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.SELLING_PRICE' | translate"
+              controlId="inv-initial-selling"
+              [error]="hasProductError('sellingPrice') ? ('INVENTORY.MODAL.ERRORS.SELLING_PRICE_REQUIRED' | translate) : null"
+            >
+              <input
+                id="inv-initial-selling"
+                class="provall-field__control"
+                [class.provall-field__control--error]="hasProductError('sellingPrice')"
+                type="number"
+                min="0"
+                step="0.01"
+                formControlName="sellingPrice"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.PRODUCTION_MONTH' | translate"
+              controlId="inv-initial-production"
+              [error]="hasProductError('productionMonth') ? ('INVENTORY.MODAL.ERRORS.PRODUCTION_MONTH_REQUIRED' | translate) : null"
+              [hint]="productForm.controls.productionMonth.value ? formatMonthYearHint(productForm.controls.productionMonth.value) : null"
+            >
+              <provall-month-picker
+                formControlName="productionMonth"
+                [hasError]="hasProductError('productionMonth')"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.EXPIRY_MONTH' | translate"
+              controlId="inv-initial-expiry"
+              [error]="hasProductError('expiryMonth') ? ('INVENTORY.MODAL.ERRORS.EXPIRY_MONTH_REQUIRED' | translate) : null"
+              [hint]="productForm.controls.expiryMonth.value ? formatMonthYearHint(productForm.controls.expiryMonth.value) : null"
+            >
+              <provall-month-picker
+                formControlName="expiryMonth"
+                [hasError]="hasProductError('expiryMonth')"
+              />
+            </provall-form-field>
+          </provall-form-dialog-grid>
+        </provall-form-dialog-section>
+
+        <provall-form-dialog-section [title]="'INVENTORY.MODAL.SECTIONS.SUPPLIER' | translate">
+          <provall-form-dialog-grid>
+            <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.MODE_EXISTING' | translate" controlId="inv-supplier-mode" [fullWidth]="true">
+              <mat-select
+                id="inv-supplier-mode"
+                class="provall-mat-select"
+                panelClass="provall-mat-select-panel"
+                formControlName="supplierMode"
+              >
+                <mat-option value="existing">{{ 'INVENTORY.MODAL.SUPPLIER.MODE_EXISTING' | translate }}</mat-option>
+                <mat-option value="new">{{ 'INVENTORY.MODAL.SUPPLIER.MODE_NEW' | translate }}</mat-option>
+              </mat-select>
+            </provall-form-field>
+
+            @if (productForm.controls.supplierMode.value === 'existing') {
+              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.SELECT_SUPPLIER' | translate" controlId="inv-supplier-id" [fullWidth]="true">
+                <mat-select
+                  id="inv-supplier-id"
+                  class="provall-mat-select"
+                  panelClass="provall-mat-select-panel"
+                  formControlName="supplierId"
+                >
+                  <mat-option [value]="0" disabled>{{ 'INVENTORY.MODAL.SUPPLIER.SELECT_SUPPLIER' | translate }}</mat-option>
+                  @for (supplier of data.suppliers; track supplier.supplierId) {
+                    <mat-option [value]="supplier.supplierId">{{ supplierLabel(supplier) }}</mat-option>
+                  }
+                </mat-select>
+              </provall-form-field>
+            } @else {
+              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.NAME_EN' | translate" controlId="inv-new-supplier-en">
+                <input id="inv-new-supplier-en" class="provall-field__control" type="text" formControlName="newSupplierNameEn" />
+              </provall-form-field>
+              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.NAME_AR' | translate" controlId="inv-new-supplier-ar">
+                <input id="inv-new-supplier-ar" class="provall-field__control" type="text" formControlName="newSupplierNameAr" />
+              </provall-form-field>
+              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.PHONE' | translate" controlId="inv-new-supplier-phone">
+                <input id="inv-new-supplier-phone" class="provall-field__control" type="text" formControlName="newSupplierPhone" />
+              </provall-form-field>
+              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.ADDRESS' | translate" controlId="inv-new-supplier-address" [fullWidth]="true">
+                <input id="inv-new-supplier-address" class="provall-field__control" type="text" formControlName="newSupplierAddress" />
+              </provall-form-field>
+            }
+          </provall-form-dialog-grid>
+        </provall-form-dialog-section>
+
+        <provall-form-dialog-section [title]="'INVENTORY.MODAL.SECTIONS.PAYMENT' | translate">
+          <provall-form-dialog-grid>
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.SUPPLIER.BATCH_COST' | translate"
+              controlId="inv-initial-batch-cost"
+            >
+              <input
+                id="inv-initial-batch-cost"
+                class="provall-field__control"
+                type="text"
+                readonly
+                tabindex="-1"
+                [value]="batchCostPreview(productForm.controls.quantity.value, productForm.controls.purchasePrice.value)"
+              />
+            </provall-form-field>
+            <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.AMOUNT_PAID' | translate" controlId="inv-initial-amount-paid">
+              <input id="inv-initial-amount-paid" class="provall-field__control" type="number" min="0" step="0.01" formControlName="amountPaidAtCreation" />
+            </provall-form-field>
+            <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.PAYMENT_METHOD' | translate" controlId="inv-initial-payment-method">
+              <mat-select
+                id="inv-initial-payment-method"
+                class="provall-mat-select"
+                panelClass="provall-mat-select-panel"
+                formControlName="paymentMethod"
+              >
+                <mat-option value="Cash">{{ 'SUPPLIERS.METHODS.CASH' | translate }}</mat-option>
+                <mat-option value="BankTransfer">{{ 'SUPPLIERS.METHODS.BANK_TRANSFER' | translate }}</mat-option>
+              </mat-select>
+            </provall-form-field>
+          </provall-form-dialog-grid>
+        </provall-form-dialog-section>
+      </form>
+    } @else {
+      <form id="inventory-batch-form" [formGroup]="batchForm" (ngSubmit)="saveBatch()">
+        <provall-form-dialog-section [title]="'INVENTORY.MODAL.SECTIONS.BATCH_INFORMATION' | translate">
+          <provall-form-field
+            [label]="'INVENTORY.MODAL.BATCH.PRODUCT' | translate"
+            controlId="batch-product"
+            [fullWidth]="true"
+            [error]="hasBatchError('productInventoryId') ? ('INVENTORY.MODAL.ERRORS.PRODUCT_REQUIRED' | translate) : null"
+          >
+            <mat-select
+              id="batch-product"
+              class="provall-mat-select"
+              panelClass="provall-mat-select-panel"
+              [class.provall-field__control--error]="hasBatchError('productInventoryId')"
+              formControlName="productInventoryId"
+            >
+              <mat-option [value]="0" disabled>{{ 'INVENTORY.MODAL.BATCH.SELECT_PRODUCT' | translate }}</mat-option>
+              @for (product of data.products; track product.productInventoryId) {
+                <mat-option [value]="product.productInventoryId">{{ productLabel(product) }}</mat-option>
+              }
+            </mat-select>
+          </provall-form-field>
+
+          <provall-form-dialog-grid>
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.QUANTITY' | translate"
+              controlId="batch-qty"
+              [error]="hasBatchError('quantity') ? ('INVENTORY.MODAL.ERRORS.QUANTITY_REQUIRED' | translate) : null"
+            >
+              <input
+                id="batch-qty"
+                class="provall-field__control"
+                [class.provall-field__control--error]="hasBatchError('quantity')"
+                type="number"
+                min="0.01"
+                step="0.01"
+                formControlName="quantity"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.PURCHASE_PRICE' | translate"
+              controlId="batch-price"
+              [error]="hasBatchError('purchasePrice') ? ('INVENTORY.MODAL.ERRORS.PURCHASE_PRICE_REQUIRED' | translate) : null"
+            >
+              <input
+                id="batch-price"
+                class="provall-field__control"
+                [class.provall-field__control--error]="hasBatchError('purchasePrice')"
+                type="number"
+                min="0"
+                step="0.01"
+                formControlName="purchasePrice"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.SELLING_PRICE' | translate"
+              controlId="batch-selling"
+              [error]="hasBatchError('sellingPrice') ? ('INVENTORY.MODAL.ERRORS.SELLING_PRICE_REQUIRED' | translate) : null"
+            >
+              <input
+                id="batch-selling"
+                class="provall-field__control"
+                [class.provall-field__control--error]="hasBatchError('sellingPrice')"
+                type="number"
+                min="0"
+                step="0.01"
+                formControlName="sellingPrice"
+              />
+            </provall-form-field>
+          </provall-form-dialog-grid>
+        </provall-form-dialog-section>
+
+        <provall-form-dialog-section [title]="'INVENTORY.MODAL.SECTIONS.SUPPLIER' | translate">
+          <provall-form-dialog-grid>
+            <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.MODE_EXISTING' | translate" controlId="batch-supplier-mode" [fullWidth]="true">
+              <mat-select
+                id="batch-supplier-mode"
+                class="provall-mat-select"
+                panelClass="provall-mat-select-panel"
+                formControlName="supplierMode"
+              >
+                <mat-option value="existing">{{ 'INVENTORY.MODAL.SUPPLIER.MODE_EXISTING' | translate }}</mat-option>
+                <mat-option value="new">{{ 'INVENTORY.MODAL.SUPPLIER.MODE_NEW' | translate }}</mat-option>
+              </mat-select>
+            </provall-form-field>
+
+            @if (batchForm.controls.supplierMode.value === 'existing') {
+              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.SELECT_SUPPLIER' | translate" controlId="batch-supplier-id" [fullWidth]="true">
+                <mat-select
+                  id="batch-supplier-id"
+                  class="provall-mat-select"
+                  panelClass="provall-mat-select-panel"
+                  formControlName="supplierId"
+                >
+                  <mat-option [value]="0" disabled>{{ 'INVENTORY.MODAL.SUPPLIER.SELECT_SUPPLIER' | translate }}</mat-option>
+                  @for (supplier of data.suppliers; track supplier.supplierId) {
+                    <mat-option [value]="supplier.supplierId">{{ supplierLabel(supplier) }}</mat-option>
+                  }
+                </mat-select>
+              </provall-form-field>
+            } @else {
+              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.NAME_EN' | translate" controlId="batch-new-supplier-en">
+                <input id="batch-new-supplier-en" class="provall-field__control" type="text" formControlName="newSupplierNameEn" />
+              </provall-form-field>
+              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.NAME_AR' | translate" controlId="batch-new-supplier-ar">
+                <input id="batch-new-supplier-ar" class="provall-field__control" type="text" formControlName="newSupplierNameAr" />
+              </provall-form-field>
+              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.PHONE' | translate" controlId="batch-new-supplier-phone">
+                <input id="batch-new-supplier-phone" class="provall-field__control" type="text" formControlName="newSupplierPhone" />
+              </provall-form-field>
+              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.ADDRESS' | translate" controlId="batch-new-supplier-address" [fullWidth]="true">
+                <input id="batch-new-supplier-address" class="provall-field__control" type="text" formControlName="newSupplierAddress" />
+              </provall-form-field>
+            }
+          </provall-form-dialog-grid>
+        </provall-form-dialog-section>
+
+        <provall-form-dialog-section [title]="'INVENTORY.MODAL.SECTIONS.PAYMENT' | translate">
+          <provall-form-dialog-grid>
+            <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.BATCH_COST' | translate" controlId="batch-cost-preview">
+              <input
+                id="batch-cost-preview"
+                class="provall-field__control"
+                type="text"
+                readonly
+                tabindex="-1"
+                [value]="batchCostPreview(batchForm.controls.quantity.value, batchForm.controls.purchasePrice.value)"
+              />
+            </provall-form-field>
+            <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.AMOUNT_PAID' | translate" controlId="batch-amount-paid">
+              <input id="batch-amount-paid" class="provall-field__control" type="number" min="0" step="0.01" formControlName="amountPaidAtCreation" />
+            </provall-form-field>
+            <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.PAYMENT_METHOD' | translate" controlId="batch-payment-method">
+              <mat-select
+                id="batch-payment-method"
+                class="provall-mat-select"
+                panelClass="provall-mat-select-panel"
+                formControlName="paymentMethod"
+              >
+                <mat-option value="Cash">{{ 'SUPPLIERS.METHODS.CASH' | translate }}</mat-option>
+                <mat-option value="BankTransfer">{{ 'SUPPLIERS.METHODS.BANK_TRANSFER' | translate }}</mat-option>
+              </mat-select>
+            </provall-form-field>
+          </provall-form-dialog-grid>
+        </provall-form-dialog-section>
+
+        <provall-form-dialog-section [title]="'INVENTORY.MODAL.SECTIONS.DATES' | translate">
+          <provall-form-dialog-grid>
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.PRODUCTION_MONTH' | translate"
+              controlId="batch-production"
+              [error]="hasBatchError('productionMonth') ? ('INVENTORY.MODAL.ERRORS.PRODUCTION_MONTH_REQUIRED' | translate) : null"
+              [hint]="batchForm.controls.productionMonth.value ? formatMonthYearHint(batchForm.controls.productionMonth.value) : null"
+            >
+              <provall-month-picker
+                formControlName="productionMonth"
+                [hasError]="hasBatchError('productionMonth')"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.EXPIRY_MONTH' | translate"
+              controlId="batch-expiry"
+              [error]="hasBatchError('expiryMonth') ? ('INVENTORY.MODAL.ERRORS.EXPIRY_MONTH_REQUIRED' | translate) : null"
+              [hint]="batchForm.controls.expiryMonth.value ? formatMonthYearHint(batchForm.controls.expiryMonth.value) : null"
+            >
+              <provall-month-picker
+                formControlName="expiryMonth"
+                [hasError]="hasBatchError('expiryMonth')"
+              />
+            </provall-form-field>
+          </provall-form-dialog-grid>
+        </provall-form-dialog-section>
+      </form>
+    }
+  </div>
+
+  <footer class="modal-footer">
+    <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="cancel()">
+      {{ 'INVENTORY.MODAL.CANCEL' | translate }}
+    </button>
+
+    @if (isEditMode) {
+      <button
+        type="submit"
+        form="inventory-product-edit-form"
+        class="provall-dialog__btn provall-dialog__btn--primary"
+        [disabled]="productForm.invalid || saving()"
+      >
+        @if (saving()) {
+          <mat-spinner diameter="18" />
+        } @else {
+          {{ 'INVENTORY.MODAL.SAVE_UPDATE_PRODUCT' | translate }}
+        }
+      </button>
+    } @else if (selectedTab() === 0) {
+      <button
+        type="submit"
+        form="inventory-create-form"
+        class="provall-dialog__btn provall-dialog__btn--primary"
+        [disabled]="productForm.invalid || saving()"
+      >
+        @if (saving()) {
+          <mat-spinner diameter="18" />
+        } @else {
+          {{ 'INVENTORY.MODAL.SAVE_CREATE_PRODUCT_AND_BATCH' | translate }}
+        }
+      </button>
+    } @else {
+      <button
+        type="submit"
+        form="inventory-batch-form"
+        class="provall-dialog__btn provall-dialog__btn--primary"
+        [disabled]="batchForm.invalid || saving()"
+      >
+        @if (saving()) {
+          <mat-spinner diameter="18" />
+        } @else {
+          {{ 'INVENTORY.MODAL.SAVE_BATCH' | translate }}
+        }
+      </button>
+    }
+  </footer>
+</div>

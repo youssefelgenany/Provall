@@ -1,0 +1,44 @@
+.inv-other-type-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  grid-column: 1 / -1;
+  animation: inv-other-type-enter 0.2s ease-out;
+}
+
+.inv-code-prefix-field {
+  grid-column: 1 / -1;
+}
+
+.inv-code-prefix-status {
+  margin: -0.25rem 0 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.inv-code-prefix-status--available {
+  color: #15803d;
+}
+
+.inv-code-prefix-status--taken {
+  color: #b91c1c;
+}
+
+@keyframes inv-other-type-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .inv-other-type-fields {
+    grid-template-columns: 1fr;
+  }
+}

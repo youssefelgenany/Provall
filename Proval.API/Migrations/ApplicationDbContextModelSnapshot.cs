@@ -45,6 +45,68 @@ namespace Proval.API.Migrations
                     b.ToTable("Animals", (string)null);
                 });
 
+            modelBuilder.Entity("Proval.API.Models.AuditLog", b =>
+                {
+                    b.Property<int>("AuditLogId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AuditLogId"));
+
+                    b.Property<string>("ActionType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("IPAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("NewValues")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OldValues")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("AuditLogId");
+
+                    b.HasIndex("ActionType");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("EntityType");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AuditLogs", (string)null);
+                });
+
             modelBuilder.Entity("Proval.API.Models.Client", b =>
                 {
                     b.Property<int>("ClientId")
@@ -53,7 +115,21 @@ namespace Proval.API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ClientId"));
 
+                    b.Property<string>("Address")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("ClientName")
+                        .IsRequired()
+                        .HasMaxLength(401)
+                        .HasColumnType("nvarchar(401)");
+
+                    b.Property<string>("ClientNameAr")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ClientNameEn")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -110,6 +186,14 @@ namespace Proval.API.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("BalanceApplied")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("BalanceCredited")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("ClientId")
                         .HasColumnType("int");
 
@@ -119,6 +203,14 @@ namespace Proval.API.Migrations
                     b.Property<int>("CreatedByUserId")
                         .HasColumnType("int");
 
+                    b.Property<string>("CreatedByUserName")
+                        .HasMaxLength(201)
+                        .HasColumnType("nvarchar(201)");
+
+                    b.Property<decimal>("DebtCreated")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
@@ -127,6 +219,22 @@ namespace Proval.API.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("PaymentMethod")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("PaymentStatus")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("RemainingBalance")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("TotalAmount")
                         .HasPrecision(18, 2)
@@ -161,6 +269,9 @@ namespace Proval.API.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ProductBatchId")
+                        .HasColumnType("int");
+
                     b.Property<int>("ProductInventoryId")
                         .HasColumnType("int");
 
@@ -175,6 +286,8 @@ namespace Proval.API.Migrations
                     b.HasKey("OrderDetailId");
 
                     b.HasIndex("OrderId");
+
+                    b.HasIndex("ProductBatchId");
 
                     b.HasIndex("ProductInventoryId");
 
@@ -202,20 +315,41 @@ namespace Proval.API.Migrations
                     b.Property<int>("CreatedByUserId")
                         .HasColumnType("int");
 
+                    b.Property<string>("CreatedByUserName")
+                        .HasMaxLength(201)
+                        .HasColumnType("nvarchar(201)");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<int?>("OrderId")
+                        .HasColumnType("int");
+
                     b.Property<string>("PaymentMethod")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("PaymentStatus")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("RemainingBalance")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("PaymentId");
 
                     b.HasIndex("ClientId");
 
                     b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("OrderId");
 
                     b.ToTable("Payments", (string)null);
                 });
@@ -243,6 +377,10 @@ namespace Proval.API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductBatchId"));
 
+                    b.Property<decimal>("AmountPaidAtCreation")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("BatchNumber")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -250,6 +388,13 @@ namespace Proval.API.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreatedByUserName")
+                        .HasMaxLength(201)
+                        .HasColumnType("nvarchar(201)");
 
                     b.Property<int>("ExpiryMonthNumber")
                         .HasColumnType("int");
@@ -271,6 +416,9 @@ namespace Proval.API.Migrations
                     b.Property<int>("ProductionYear")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("PurchaseDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<decimal>("PurchasePrice")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -279,13 +427,26 @@ namespace Proval.API.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("RemainingAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("SellingPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("SupplierId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalBatchCost")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("ProductBatchId");
 
                     b.HasIndex("ProductInventoryId");
+
+                    b.HasIndex("SupplierId");
 
                     b.HasIndex("ProductInventoryId", "BatchNumber")
                         .IsUnique();
@@ -389,6 +550,13 @@ namespace Proval.API.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreatedByUserName")
+                        .HasMaxLength(201)
+                        .HasColumnType("nvarchar(201)");
 
                     b.Property<bool>("IsArchived")
                         .ValueGeneratedOnAdd()
@@ -619,6 +787,143 @@ namespace Proval.API.Migrations
                     b.ToTable("StockTransactions", (string)null);
                 });
 
+            modelBuilder.Entity("Proval.API.Models.Supplier", b =>
+                {
+                    b.Property<int>("SupplierId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SupplierId"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("CurrentCredit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CurrentDebt")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("OpeningBalance")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("SupplierNameAr")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("SupplierNameEn")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal>("TotalPaid")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalPurchases")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("SupplierId");
+
+                    b.ToTable("Suppliers", (string)null);
+                });
+
+            modelBuilder.Entity("Proval.API.Models.SupplierLedger", b =>
+                {
+                    b.Property<int>("LedgerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LedgerId"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int?>("ReferenceId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TransactionType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("LedgerId");
+
+                    b.HasIndex("SupplierId");
+
+                    b.ToTable("SupplierLedgers", (string)null);
+                });
+
+            modelBuilder.Entity("Proval.API.Models.SupplierPayment", b =>
+                {
+                    b.Property<int>("SupplierPaymentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SupplierPaymentId"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedByUserName")
+                        .HasMaxLength(201)
+                        .HasColumnType("nvarchar(201)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("SupplierPaymentId");
+
+                    b.HasIndex("SupplierId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SupplierPayments", (string)null);
+                });
+
             modelBuilder.Entity("Proval.API.Models.Tag", b =>
                 {
                     b.Property<int>("TagId")
@@ -642,112 +947,6 @@ namespace Proval.API.Migrations
                     b.ToTable("Tags", (string)null);
                 });
 
-            modelBuilder.Entity("Proval.API.Models.TreasuryCategory", b =>
-                {
-                    b.Property<int>("TreasuryCategoryId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("CategoryName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("TransactionType")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.HasKey("TreasuryCategoryId");
-
-                    b.ToTable("TreasuryCategories", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            TreasuryCategoryId = 1,
-                            CategoryName = "Client Payment",
-                            TransactionType = "Deposit"
-                        },
-                        new
-                        {
-                            TreasuryCategoryId = 2,
-                            CategoryName = "Owner Deposit",
-                            TransactionType = "Deposit"
-                        },
-                        new
-                        {
-                            TreasuryCategoryId = 3,
-                            CategoryName = "Investment",
-                            TransactionType = "Deposit"
-                        },
-                        new
-                        {
-                            TreasuryCategoryId = 4,
-                            CategoryName = "Bank Transfer",
-                            TransactionType = "Deposit"
-                        },
-                        new
-                        {
-                            TreasuryCategoryId = 5,
-                            CategoryName = "Other Income",
-                            TransactionType = "Deposit"
-                        },
-                        new
-                        {
-                            TreasuryCategoryId = 6,
-                            CategoryName = "Product Purchase",
-                            TransactionType = "Withdrawal"
-                        },
-                        new
-                        {
-                            TreasuryCategoryId = 7,
-                            CategoryName = "Salary",
-                            TransactionType = "Withdrawal"
-                        },
-                        new
-                        {
-                            TreasuryCategoryId = 8,
-                            CategoryName = "Rent",
-                            TransactionType = "Withdrawal"
-                        },
-                        new
-                        {
-                            TreasuryCategoryId = 9,
-                            CategoryName = "Electricity",
-                            TransactionType = "Withdrawal"
-                        },
-                        new
-                        {
-                            TreasuryCategoryId = 10,
-                            CategoryName = "Internet",
-                            TransactionType = "Withdrawal"
-                        },
-                        new
-                        {
-                            TreasuryCategoryId = 11,
-                            CategoryName = "Transportation",
-                            TransactionType = "Withdrawal"
-                        },
-                        new
-                        {
-                            TreasuryCategoryId = 12,
-                            CategoryName = "Maintenance",
-                            TransactionType = "Withdrawal"
-                        },
-                        new
-                        {
-                            TreasuryCategoryId = 13,
-                            CategoryName = "Marketing",
-                            TransactionType = "Withdrawal"
-                        },
-                        new
-                        {
-                            TreasuryCategoryId = 14,
-                            CategoryName = "Other Expense",
-                            TransactionType = "Withdrawal"
-                        });
-                });
-
             modelBuilder.Entity("Proval.API.Models.TreasuryTransaction", b =>
                 {
                     b.Property<int>("TreasuryTransactionId")
@@ -756,7 +955,7 @@ namespace Proval.API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TreasuryTransactionId"));
 
-                    b.Property<decimal>("Amount")
+                    b.Property<decimal>("BalanceAfterTransaction")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -766,25 +965,39 @@ namespace Proval.API.Migrations
                     b.Property<int>("CreatedByUserId")
                         .HasColumnType("int");
 
+                    b.Property<string>("CreatedByUserName")
+                        .HasMaxLength(201)
+                        .HasColumnType("nvarchar(201)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("IncomingAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<string>("Reason")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                    b.Property<decimal>("OutgoingAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
-                    b.Property<string>("Source")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                    b.Property<string>("ReferenceNumber")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("TransactionDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("TransactionType")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
-
-                    b.Property<int>("TreasuryCategoryId")
-                        .HasColumnType("int");
 
                     b.HasKey("TreasuryTransactionId");
 
@@ -792,7 +1005,11 @@ namespace Proval.API.Migrations
 
                     b.HasIndex("CreatedByUserId");
 
-                    b.HasIndex("TreasuryCategoryId");
+                    b.HasIndex("ReferenceNumber");
+
+                    b.HasIndex("TransactionDate");
+
+                    b.HasIndex("TransactionType");
 
                     b.ToTable("TreasuryTransactions", (string)null);
                 });
@@ -808,6 +1025,10 @@ namespace Proval.API.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("CreatedByUserName")
+                        .HasMaxLength(201)
+                        .HasColumnType("nvarchar(201)");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -822,6 +1043,14 @@ namespace Proval.API.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateTime?>("LastLoginAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("LastNameAr")
                         .IsRequired()
@@ -847,12 +1076,31 @@ namespace Proval.API.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)");
 
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.HasKey("UserId");
 
                     b.HasIndex("Email")
                         .IsUnique();
 
+                    b.HasIndex("Username")
+                        .IsUnique();
+
                     b.ToTable("Users", (string)null);
+                });
+
+            modelBuilder.Entity("Proval.API.Models.AuditLog", b =>
+                {
+                    b.HasOne("Proval.API.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Proval.API.Models.Order", b =>
@@ -882,6 +1130,11 @@ namespace Proval.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Proval.API.Models.ProductBatch", "ProductBatch")
+                        .WithMany()
+                        .HasForeignKey("ProductBatchId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Proval.API.Models.ProductInventory", "ProductInventory")
                         .WithMany("OrderDetails")
                         .HasForeignKey("ProductInventoryId")
@@ -889,6 +1142,8 @@ namespace Proval.API.Migrations
                         .IsRequired();
 
                     b.Navigation("Order");
+
+                    b.Navigation("ProductBatch");
 
                     b.Navigation("ProductInventory");
                 });
@@ -907,9 +1162,16 @@ namespace Proval.API.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Proval.API.Models.Order", "Order")
+                        .WithMany("Payments")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Client");
 
                     b.Navigation("CreatedByUser");
+
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("Proval.API.Models.ProductAnimal", b =>
@@ -939,7 +1201,14 @@ namespace Proval.API.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Proval.API.Models.Supplier", "Supplier")
+                        .WithMany("ProductBatches")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("ProductInventory");
+
+                    b.Navigation("Supplier");
                 });
 
             modelBuilder.Entity("Proval.API.Models.ProductCatalog", b =>
@@ -1075,6 +1344,36 @@ namespace Proval.API.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Proval.API.Models.SupplierLedger", b =>
+                {
+                    b.HasOne("Proval.API.Models.Supplier", "Supplier")
+                        .WithMany("SupplierLedgers")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("Proval.API.Models.SupplierPayment", b =>
+                {
+                    b.HasOne("Proval.API.Models.Supplier", "Supplier")
+                        .WithMany("SupplierPayments")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Proval.API.Models.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Supplier");
+                });
+
             modelBuilder.Entity("Proval.API.Models.TreasuryTransaction", b =>
                 {
                     b.HasOne("Proval.API.Models.User", "CreatedByUser")
@@ -1083,15 +1382,7 @@ namespace Proval.API.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Proval.API.Models.TreasuryCategory", "TreasuryCategory")
-                        .WithMany("TreasuryTransactions")
-                        .HasForeignKey("TreasuryCategoryId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.Navigation("CreatedByUser");
-
-                    b.Navigation("TreasuryCategory");
                 });
 
             modelBuilder.Entity("Proval.API.Models.Animal", b =>
@@ -1111,6 +1402,8 @@ namespace Proval.API.Migrations
             modelBuilder.Entity("Proval.API.Models.Order", b =>
                 {
                     b.Navigation("OrderDetails");
+
+                    b.Navigation("Payments");
 
                     b.Navigation("Refunds");
                 });
@@ -1153,14 +1446,18 @@ namespace Proval.API.Migrations
                     b.Navigation("RefundDetails");
                 });
 
+            modelBuilder.Entity("Proval.API.Models.Supplier", b =>
+                {
+                    b.Navigation("ProductBatches");
+
+                    b.Navigation("SupplierLedgers");
+
+                    b.Navigation("SupplierPayments");
+                });
+
             modelBuilder.Entity("Proval.API.Models.Tag", b =>
                 {
                     b.Navigation("ProductTags");
-                });
-
-            modelBuilder.Entity("Proval.API.Models.TreasuryCategory", b =>
-                {
-                    b.Navigation("TreasuryTransactions");
                 });
 
             modelBuilder.Entity("Proval.API.Models.User", b =>

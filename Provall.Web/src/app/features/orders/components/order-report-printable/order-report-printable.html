@@ -1,0 +1,96 @@
+<article class="printable-report" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'" id="order-report-print">
+  <header class="printable-report__header">
+    <h1 class="printable-report__brand">{{ labels().brand }}</h1>
+    <p class="printable-report__title">{{ labels().title }}</p>
+    <p class="printable-report__subtitle">{{ order().orderNumber }}</p>
+    <p class="printable-report__meta">{{ labels().exported }}: {{ formatExportedAt() }}</p>
+  </header>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels().sectionOrder }}</h2>
+    <dl class="printable-report__grid">
+      <div><dt>{{ labels().orderFields[0] }}</dt><dd>{{ order().orderNumber }}</dd></div>
+      <div><dt>{{ labels().orderFields[1] }}</dt><dd>{{ formatDate(order().createdAt) }}</dd></div>
+      <div><dt>{{ labels().orderFields[2] }}</dt><dd>{{ statusLabel() }}</dd></div>
+      <div><dt>{{ labels().orderFields[3] }}</dt><dd>{{ order().notes?.trim() || labels().empty }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels().sectionClient }}</h2>
+    <dl class="printable-report__grid">
+      <div><dt>{{ labels().clientFields[0] }}</dt><dd>{{ order().clientNameEn || labels().empty }}</dd></div>
+      <div><dt>{{ labels().clientFields[1] }}</dt><dd>{{ order().clientNameAr || labels().empty }}</dd></div>
+      <div><dt>{{ labels().clientFields[2] }}</dt><dd>{{ order().clientPhone || labels().empty }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels().sectionPayment }}</h2>
+    <dl class="printable-report__grid">
+      <div><dt>{{ labels().paymentFields[0] }}</dt><dd>{{ paymentMethodLabel() }}</dd></div>
+      <div><dt>{{ labels().paymentFields[1] }}</dt><dd>{{ paymentTypeLabel() }}</dd></div>
+      <div><dt>{{ labels().paymentFields[2] }}</dt><dd>{{ formatMoney(order().amountPaidAtPurchase) }}</dd></div>
+      <div><dt>{{ labels().paymentFields[3] }}</dt><dd>{{ formatMoney(order().remainingBalance) }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels().sectionProducts }}</h2>
+    <table class="printable-report__table">
+      <thead>
+        <tr>
+          @for (column of labels().productColumns; track column) {
+            <th>{{ column }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of order().details; track line.orderDetailId) {
+          <tr>
+            <td>{{ productLabel(line) }}</td>
+            <td>{{ line.quantity }}</td>
+            <td>{{ formatMoney(line.unitPrice) }}</td>
+            <td>{{ formatMoney(line.lineTotal) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels().sectionTotals }}</h2>
+    <dl class="printable-report__grid">
+      <div><dt>{{ labels().totalFields[0] }}</dt><dd>{{ formatMoney(order().totalAmount) }}</dd></div>
+      <div><dt>{{ labels().totalFields[1] }}</dt><dd>{{ formatMoney(order().amountPaidAtPurchase) }}</dd></div>
+      <div><dt>{{ labels().totalFields[2] }}</dt><dd>{{ formatMoney(order().remainingBalance) }}</dd></div>
+    </dl>
+  </section>
+
+  @if (refunds().length > 0) {
+    <section class="printable-report__section">
+      <h2 class="printable-report__section-title">{{ labels().sectionRefund }}</h2>
+      <table class="printable-report__table">
+        <thead>
+          <tr>
+            @for (column of labels().refundColumns; track column) {
+              <th>{{ column }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (refund of refunds(); track refund.refundId) {
+            <tr>
+              <td>{{ formatDate(refund.createdAt) }}</td>
+              <td>{{ formatMoney(refund.refundAmount) }}</td>
+              <td>{{ refundMethodLabel(refund) }}</td>
+              <td>{{ refund.notes?.trim() || labels().empty }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  <footer class="printable-report__footer">{{ labels().footer }}</footer>
+</article>

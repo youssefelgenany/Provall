@@ -1,0 +1,36 @@
+<article class="printable-report" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'" id="orders-list-print">
+  <header class="printable-report__header">
+    <h1 class="printable-report__brand">{{ labels().brand }}</h1>
+    <p class="printable-report__title">{{ labels().title }}</p>
+    <p class="printable-report__meta">{{ labels().exported }}: {{ formatExportedAt() }}</p>
+  </header>
+
+  <section class="printable-report__section">
+    <table class="printable-report__table printable-report__table--wide">
+      <thead>
+        <tr>
+          @for (column of labels().columns; track column) {
+            <th>{{ column }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (order of orders(); track order.orderId) {
+          <tr>
+            <td>{{ order.orderNumber }}</td>
+            <td>{{ order.clientName || labels().empty }}</td>
+            <td>{{ formatDate(order.createdAt) }}</td>
+            <td>{{ formatMoney(order.totalAmount) }}</td>
+            <td>{{ statusLabel(order) }}</td>
+            <td>{{ paymentMethodLabel(order) }}</td>
+            <td>{{ paymentTypeLabel(order) }}</td>
+            <td>{{ formatMoney(order.amountPaidAtPurchase) }}</td>
+            <td>{{ formatMoney(order.remainingBalance) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="printable-report__footer">{{ labels().footer }}</footer>
+</article>

@@ -1,0 +1,72 @@
+.treasury-pin-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 8rem);
+  width: 100%;
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+
+.treasury-pin-page__card {
+  width: min(100%, 32rem);
+  padding: 2.5rem 2rem;
+  border-radius: 1rem;
+  text-align: center;
+  box-shadow: var(--provall-shadow-card);
+}
+
+.treasury-pin-page__icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 1rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--provall-primary) 10%, white);
+  color: var(--provall-primary);
+
+  mat-icon {
+    width: 2rem;
+    height: 2rem;
+    font-size: 2rem;
+  }
+}
+
+.treasury-pin-page__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--provall-primary);
+}
+
+.treasury-pin-page__subtitle {
+  margin: 0.75rem 0 0;
+  color: var(--provall-text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.treasury-pin-page__divider {
+  width: 3rem;
+  height: 3px;
+  margin: 1.5rem auto;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--provall-primary) 35%, white);
+}
+
+.treasury-pin-page__error {
+  margin: 1rem 0 0;
+  color: var(--provall-danger);
+  font-size: var(--provall-font-label, 0.875rem);
+  font-weight: 600;
+}
+
+.treasury-pin-page__submit {
+  width: 100%;
+  margin-top: 1.5rem;
+  min-height: 2.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}

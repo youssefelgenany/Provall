@@ -14,8 +14,11 @@ public class ClientConfiguration : IEntityTypeConfiguration<Client>
         builder.HasKey(c => c.ClientId);
 
         builder.Property(c => c.ClientId).ValueGeneratedOnAdd();
-        builder.Property(c => c.ClientName).HasMaxLength(200).IsRequired();
+        builder.Property(c => c.ClientNameEn).HasMaxLength(200).IsRequired();
+        builder.Property(c => c.ClientNameAr).HasMaxLength(200).IsRequired();
+        builder.Property(c => c.ClientName).HasMaxLength(401).IsRequired();
         builder.Property(c => c.PhoneNumber).HasMaxLength(30);
+        builder.Property(c => c.Address).HasMaxLength(500);
         builder.Property(c => c.OpeningBalance).HasPrecision(18, 2);
         builder.Property(c => c.YearlySales).HasPrecision(18, 2);
         builder.Property(c => c.YearlyRefunds).HasPrecision(18, 2);

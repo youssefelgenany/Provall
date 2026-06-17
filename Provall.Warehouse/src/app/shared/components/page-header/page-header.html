@@ -1,0 +1,15 @@
+<header class="page-header">
+  @if (showLogo()) {
+    <div class="page-header__logo-wrap">
+      <img
+        class="page-header__logo"
+        src="assets/branding/provall-logo.png"
+        alt="Provall" />
+    </div>
+  }
+
+  <h1 class="page-header__title">{{ title() }}</h1>
+  @if (subtitle()) {
+    <p class="page-header__subtitle">{{ subtitle() }}</p>
+  }
+</header>

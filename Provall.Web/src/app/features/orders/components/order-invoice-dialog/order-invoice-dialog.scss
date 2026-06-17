@@ -1,0 +1,35 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.invoice-dialog__body {
+  background: #f8fafc;
+}
+
+.invoice-print-root {
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+
+@media print {
+  :host,
+  .invoice-dialog-shell,
+  .provall-dialog__body {
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .invoice-print-root {
+    box-shadow: none;
+    border-radius: 0;
+  }
+}

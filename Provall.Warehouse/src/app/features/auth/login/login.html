@@ -1,0 +1,37 @@
+<div class="login-page">
+  <div class="login-page__content">
+    <img class="login-page__logo" src="assets/branding/provall-logo.png" alt="Provall" />
+
+    @if (adminBlocked()) {
+      <div class="login-page__alert">
+        Please use the Admin System.
+      </div>
+    }
+
+    <form class="login-page__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <app-provall-input
+        label="Email"
+        type="email"
+        placeholder="you@company.com"
+        autocomplete="email"
+        formControlName="email"
+        [error]="form.controls.email.touched && form.controls.email.hasError('required') ? 'Email is required' : form.controls.email.touched && form.controls.email.hasError('email') ? 'Enter a valid email' : null" />
+
+      <app-provall-input
+        label="Password"
+        type="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        formControlName="password"
+        [error]="form.controls.password.touched && form.controls.password.hasError('required') ? 'Password is required' : null" />
+
+      <button class="login-page__submit" type="submit" [disabled]="loading()">
+        @if (loading()) {
+          Signing in...
+        } @else {
+          Sign In
+        }
+      </button>
+    </form>
+  </div>
+</div>

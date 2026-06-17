@@ -1,6 +1,8 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.FileProviders;
 using Proval.API.Configurations;
+using Proval.API.Data.Seeders;
 using Proval.API.Filters;
 using Proval.API.Middleware;
 using Proval.API.Repositories.Implementations;
@@ -16,6 +18,8 @@ builder.Services.AddControllers()
         // Prevents infinite serialization loops when EF navigation properties reference each other.
         options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
         options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+        options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
 builder.Services.AddDatabaseConfiguration(builder.Configuration);
@@ -31,6 +35,7 @@ builder.Services.AddAutoMapperConfiguration();
 builder.Services.AddJwtConfiguration(builder.Configuration);
 
 builder.Services.AddMemoryCache();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<TreasuryPinAuthorizationFilter>();
 builder.Services.AddApplicationServices();
 builder.Services.AddSwaggerConfiguration();
@@ -38,6 +43,8 @@ builder.Services.AddValidationConfiguration();
 builder.Services.AddCorsConfiguration(builder.Configuration);
 
 var app = builder.Build();
+
+await DevelopmentUserSeeder.SeedAsync(app.Services);
 
 // --- HTTP pipeline (order matters) ---
 

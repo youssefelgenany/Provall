@@ -1,0 +1,58 @@
+<div class="tag-multi-select" [class.tag-multi-select--disabled]="disabled()">
+  @if (label()) {
+    <span class="tag-multi-select__label">{{ label() }}</span>
+  }
+
+  <div class="tag-multi-select__chips">
+    @for (tag of selectedTags(); track tag.tagId) {
+      <span class="tag-multi-select__chip">
+        {{ tagLabel(tag) }}
+        <button
+          type="button"
+          class="tag-multi-select__chip-remove"
+          [disabled]="disabled()"
+          (click)="removeTag(tag.tagId)"
+        >
+          <mat-icon fontSet="material-symbols-outlined">close</mat-icon>
+        </button>
+      </span>
+    }
+  </div>
+
+  <div class="tag-multi-select__control" [class.tag-multi-select__control--error]="invalid()">
+    <mat-icon class="tag-multi-select__search-icon" fontSet="material-symbols-outlined">search</mat-icon>
+    <input
+      type="search"
+      class="tag-multi-select__search"
+      [placeholder]="'CATALOG.MODAL.TAGS_PLACEHOLDER' | translate"
+      [disabled]="disabled()"
+      [value]="searchQuery()"
+      (input)="onSearchInput($any($event.target).value)"
+      (focus)="dropdownOpen.set(true)"
+    />
+    <button
+      type="button"
+      class="tag-multi-select__toggle"
+      [disabled]="disabled()"
+      (click)="toggleDropdown()"
+    >
+      <mat-icon fontSet="material-symbols-outlined">
+        {{ dropdownOpen() ? 'expand_less' : 'expand_more' }}
+      </mat-icon>
+    </button>
+  </div>
+
+  @if (dropdownOpen() && !disabled()) {
+    <div class="tag-multi-select__dropdown" role="listbox">
+      @if (filteredTags().length === 0) {
+        <p class="tag-multi-select__empty">{{ 'CATALOG.MODAL.NO_TAGS_FOUND' | translate }}</p>
+      } @else {
+        @for (tag of filteredTags(); track tag.tagId) {
+          <button type="button" class="tag-multi-select__option" (click)="addTag(tag)">
+            {{ tagLabel(tag) }}
+          </button>
+        }
+      }
+    </div>
+  }
+</div>

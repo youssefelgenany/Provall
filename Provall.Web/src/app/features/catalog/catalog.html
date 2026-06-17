@@ -1,0 +1,122 @@
+<div class="catalog-page page-content">
+  <header class="catalog-page__header">
+    <div class="catalog-page__header-text">
+      <h1 class="catalog-page__title">{{ 'CATALOG.TITLE' | translate }}</h1>
+      <p class="catalog-page__subtitle">{{ 'CATALOG.SUBTITLE' | translate }}</p>
+    </div>
+
+    <button
+      type="button"
+      mat-flat-button
+      color="primary"
+      class="catalog-page__add-btn"
+      (click)="addProduct()"
+    >
+      <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+      {{ 'CATALOG.ACTIONS.ADD_PRODUCT' | translate }}
+    </button>
+  </header>
+
+  <section class="catalog-page__table-section provall-surface provall-surface--static">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+      <div class="catalog-page__skeleton">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <div class="skeleton skeleton--row"></div>
+        }
+      </div>
+    } @else if (loadError()) {
+      <div class="empty-state">
+        <mat-icon fontSet="material-symbols-outlined">error_outline</mat-icon>
+        <p>{{ 'CATALOG.LOAD_ERROR' | translate }}</p>
+      </div>
+    } @else if (activeCatalogs().length === 0) {
+      <div class="empty-state">
+        <mat-icon fontSet="material-symbols-outlined">category</mat-icon>
+        <p>{{ 'CATALOG.EMPTY.TITLE' | translate }}</p>
+        <button type="button" mat-flat-button color="primary" (click)="addProduct()">
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          {{ 'CATALOG.ACTIONS.ADD_PRODUCT' | translate }}
+        </button>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table catalog-table">
+          <thead>
+            <tr>
+              <th>{{ 'CATALOG.TABLE.PRIMARY_IMAGE' | translate }}</th>
+              <th>{{ 'CATALOG.TABLE.PRODUCT_NAME_EN' | translate }}</th>
+              <th>{{ 'CATALOG.TABLE.PRODUCT_NAME_AR' | translate }}</th>
+              <th>{{ 'CATALOG.TABLE.PRODUCTION_COMPANY' | translate }}</th>
+              <th>{{ 'CATALOG.TABLE.PRODUCT_TYPE' | translate }}</th>
+              <th>{{ 'CATALOG.TABLE.TAGS' | translate }}</th>
+              <th>{{ 'CATALOG.TABLE.STATUS' | translate }}</th>
+              <th>{{ 'CATALOG.TABLE.IMAGES_COUNT' | translate }}</th>
+              <th>{{ 'CATALOG.TABLE.ACTIONS' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (catalog of activeCatalogs(); track catalog.productCatalogId) {
+              <tr>
+                <td>
+                  <div class="catalog-table__thumb">
+                    @if (primaryImage(catalog); as imageUrl) {
+                      <img [src]="imageUrl" [alt]="catalog.productNameEn" />
+                    } @else {
+                      <mat-icon fontSet="material-symbols-outlined">image</mat-icon>
+                    }
+                  </div>
+                </td>
+                <td>{{ catalog.productNameEn }}</td>
+                <td>{{ catalog.productNameAr }}</td>
+                <td>{{ productionCompany(catalog) }}</td>
+                <td>{{ productTypeName(catalog) }}</td>
+                <td>
+                  <div class="catalog-table__tags">
+                    @for (tag of catalog.tags; track tag.tagId) {
+                      <span class="catalog-table__tag">{{ tagLabel(tag) }}</span>
+                    } @empty {
+                      <span class="catalog-table__muted">—</span>
+                    }
+                  </div>
+                </td>
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.status-badge--active]="catalog.isPublished"
+                    [class.status-badge--inactive]="!catalog.isPublished"
+                  >
+                    {{ statusKey(catalog) | translate }}
+                  </span>
+                </td>
+                <td>{{ catalog.images.length }}</td>
+                <td>
+                  <div class="catalog-table__actions">
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="catalog-table__action-btn"
+                      [matTooltip]="'CATALOG.ACTIONS.EDIT' | translate"
+                      (click)="editProduct(catalog)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                    </button>
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="catalog-table__action-btn"
+                      [matTooltip]="'CATALOG.ACTIONS.MANAGE_IMAGES' | translate"
+                      (click)="manageImages(catalog)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">photo_library</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

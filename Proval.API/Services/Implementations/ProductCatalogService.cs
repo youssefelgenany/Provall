@@ -313,6 +313,88 @@ public class ProductCatalogService : IProductCatalogService
         return ApiResponseHelper.SuccessResponse<object?>(null, "Product image deleted successfully.");
     }
 
+    public async Task<ApiResponse<IReadOnlyList<ProductImageDto>>> ReorderImagesAsync(
+        int productCatalogId,
+        ReorderProductImagesDto request,
+        CancellationToken cancellationToken = default)
+    {
+        var catalogRepository = _unitOfWork.Repository<ProductCatalog>();
+        var catalog = await catalogRepository.GetByIdAsync([productCatalogId], cancellationToken);
+
+        if (catalog is null)
+        {
+            return ApiResponseHelper.ErrorResponse<IReadOnlyList<ProductImageDto>>("Product catalog not found.");
+        }
+
+        var imageRepository = _unitOfWork.Repository<ProductImage>();
+        var images = (await imageRepository.FindAsync(
+            pi => pi.ProductCatalogId == productCatalogId,
+            cancellationToken)).ToList();
+
+        if (images.Count == 0)
+        {
+            return ApiResponseHelper.SuccessResponse<IReadOnlyList<ProductImageDto>>(
+                [],
+                "Product images reordered successfully.");
+        }
+
+        if (request?.ImageIds is null || request.ImageIds.Count == 0)
+        {
+            return ApiResponseHelper.ErrorResponse<IReadOnlyList<ProductImageDto>>(
+                "Image IDs are required.");
+        }
+
+        var distinctIds = request.ImageIds.Distinct().ToList();
+        if (distinctIds.Count != images.Count || distinctIds.Any(id => images.All(pi => pi.ProductImageId != id)))
+        {
+            return ApiResponseHelper.ErrorResponse<IReadOnlyList<ProductImageDto>>(
+                "Image order must include all product images exactly once.");
+        }
+
+        for (var index = 0; index < distinctIds.Count; index++)
+        {
+            var image = images.First(pi => pi.ProductImageId == distinctIds[index]);
+            image.DisplayOrder = index + 1;
+            imageRepository.Update(image);
+        }
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return await GetImagesAsync(productCatalogId, cancellationToken);
+    }
+
+    public async Task<ApiResponse<IReadOnlyList<ProductImageDto>>> SetPrimaryImageAsync(
+        int imageId,
+        CancellationToken cancellationToken = default)
+    {
+        var imageRepository = _unitOfWork.Repository<ProductImage>();
+        var primaryImage = await imageRepository.GetByIdAsync([imageId], cancellationToken);
+
+        if (primaryImage is null)
+        {
+            return ApiResponseHelper.ErrorResponse<IReadOnlyList<ProductImageDto>>("Product image not found.");
+        }
+
+        var images = (await imageRepository.FindAsync(
+            pi => pi.ProductCatalogId == primaryImage.ProductCatalogId,
+            cancellationToken))
+            .OrderBy(pi => pi.DisplayOrder)
+            .ThenBy(pi => pi.ProductImageId)
+            .ToList();
+
+        var orderedIds = images
+            .OrderBy(pi => pi.ProductImageId == imageId ? 0 : 1)
+            .ThenBy(pi => pi.DisplayOrder)
+            .ThenBy(pi => pi.ProductImageId)
+            .Select(pi => pi.ProductImageId)
+            .ToList();
+
+        return await ReorderImagesAsync(
+            primaryImage.ProductCatalogId,
+            new ReorderProductImagesDto { ImageIds = orderedIds },
+            cancellationToken);
+    }
+
     private async Task<string?> ValidateReferencesAsync(
         int productTypeId,
         IReadOnlyList<int> tagIds,

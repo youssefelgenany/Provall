@@ -1,0 +1,22 @@
+<section class="provall-page provall-page--no-nav">
+  <app-page-header title="Suppliers" />
+
+  <div class="provall-search-bar">
+    <app-provall-input
+      type="search"
+      placeholder="Search suppliers..."
+      [formControl]="searchControl" />
+  </div>
+
+  <ul class="provall-list">
+    @for (supplier of filteredSuppliers(); track supplier.id) {
+      <li>
+        <app-provall-card>
+          <p class="entity-card__title">{{ supplier.name }}</p>
+          <p class="entity-card__meta">{{ supplier.phone }}</p>
+          <p class="entity-card__meta">{{ supplier.address }}</p>
+        </app-provall-card>
+      </li>
+    }
+  </ul>
+</section>

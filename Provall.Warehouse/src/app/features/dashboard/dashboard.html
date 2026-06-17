@@ -1,0 +1,123 @@
+<section class="provall-page">
+  <app-page-header title="Dashboard" />
+
+  @if (loading()) {
+    <app-page-state kind="loading" />
+  } @else if (failureKind()) {
+    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+  } @else if (summary(); as data) {
+    <div class="dashboard-grid provall-card-grid">
+      <app-provall-card>
+        <p class="metric-card__label">Total Products</p>
+        <p class="metric-card__value">{{ data.totalInventoryProducts }}</p>
+      </app-provall-card>
+
+      <app-provall-card>
+        <p class="metric-card__label">Current Stock</p>
+        <p class="metric-card__value">{{ data.totalStockUnits | number }}</p>
+      </app-provall-card>
+
+      <app-provall-card [accent]="'warning'">
+        <p class="metric-card__label">Low Stock Products</p>
+        <p class="metric-card__value">{{ lowStock().length }}</p>
+      </app-provall-card>
+
+      <app-provall-card [accent]="'danger'">
+        <p class="metric-card__label">Expiring Products</p>
+        <p class="metric-card__value">{{ expiring().length }}</p>
+      </app-provall-card>
+    </div>
+
+    <h2 class="provall-section-title">Low Stock</h2>
+    @if (lowStock().length === 0) {
+      <app-provall-card>
+        <p class="dashboard-empty">No low stock products right now.</p>
+      </app-provall-card>
+    } @else {
+      <div class="provall-list">
+        @for (item of lowStock(); track item.productInventoryId) {
+          <app-provall-card [clickable]="true" (click)="openProduct(item.productInventoryId)">
+            <div class="dashboard-row">
+              <div>
+                <p class="dashboard-row__title">{{ productLabel(item) }}</p>
+                <p class="dashboard-row__meta">
+                  {{ item.totalStock }} {{ item.unit }} · Threshold {{ lowStockThreshold }}
+                </p>
+              </div>
+            </div>
+          </app-provall-card>
+        }
+      </div>
+    }
+
+    <h2 class="provall-section-title">Expiring Products</h2>
+    @if (expiring().length === 0) {
+      <app-provall-card>
+        <p class="dashboard-empty">No expiring products in the current window.</p>
+      </app-provall-card>
+    } @else {
+      <div class="provall-list">
+        @for (item of expiring(); track item.productInventoryId + item.batchNumber) {
+          <app-provall-card [clickable]="true" (click)="openProduct(item.productInventoryId)">
+            <div class="dashboard-row">
+              <div>
+                <p class="dashboard-row__title">{{ productLabel(item) }}</p>
+                <p class="dashboard-row__meta">
+                  Batch {{ item.batchNumber }} · Expires {{ expiryLabel(item) }} ·
+                  {{ daysRemaining(item) }} days left
+                </p>
+              </div>
+            </div>
+          </app-provall-card>
+        }
+      </div>
+    }
+
+    <h2 class="provall-section-title">Recent Orders</h2>
+    @if (recentOrders().length === 0) {
+      <app-provall-card>
+        <p class="dashboard-empty">No recent orders.</p>
+      </app-provall-card>
+    } @else {
+      <div class="provall-list">
+        @for (order of recentOrders(); track order.orderNumber) {
+          <app-provall-card>
+            <div class="recent-order">
+              <div>
+                <p class="recent-order__id">{{ order.orderNumber }}</p>
+                <p class="recent-order__client">{{ order.clientName }}</p>
+              </div>
+              <span class="recent-order__date">{{ orderDate(order) }}</span>
+            </div>
+          </app-provall-card>
+        }
+      </div>
+    }
+
+    <h2 class="provall-section-title">Recent Batches Added</h2>
+    @if (recentBatches().length === 0) {
+      <app-provall-card>
+        <p class="dashboard-empty">No batches recorded yet.</p>
+      </app-provall-card>
+    } @else {
+      <div class="provall-list">
+        @for (batch of recentBatches(); track batch.productBatchId) {
+          <app-provall-card [clickable]="true" (click)="openProduct(batch.productInventoryId)">
+            <div class="recent-order">
+              <div>
+                <p class="recent-order__id">{{ batch.batchNumber }}</p>
+                <p class="recent-order__client">
+                  Qty {{ batch.quantity }}
+                  @if (batch.unit) {
+                    {{ batch.unit }}
+                  }
+                </p>
+              </div>
+              <span class="recent-order__date">{{ batchDate(batch) }}</span>
+            </div>
+          </app-provall-card>
+        }
+      </div>
+    }
+  }
+</section>

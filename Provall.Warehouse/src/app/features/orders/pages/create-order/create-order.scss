@@ -1,0 +1,14 @@
+.create-order {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.create-order__submit {
+  min-height: var(--provall-input-height);
+  border: none;
+  border-radius: var(--provall-radius-button);
+  background: var(--provall-primary);
+  color: #fff;
+  font-weight: 700;
+}

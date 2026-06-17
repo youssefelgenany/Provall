@@ -17,7 +17,15 @@ public class OrderConfiguration : IEntityTypeConfiguration<Models.Order>
         builder.Property(o => o.OrderNumber).HasMaxLength(20).IsRequired();
         builder.Property(o => o.TotalAmount).HasPrecision(18, 2);
         builder.Property(o => o.AmountPaidAtPurchase).HasPrecision(18, 2);
+        builder.Property(o => o.RemainingBalance).HasPrecision(18, 2);
+        builder.Property(o => o.PaymentStatus).HasMaxLength(50).IsRequired();
+        builder.Property(o => o.PaymentMethod).HasMaxLength(50);
+        builder.Property(o => o.BalanceApplied).HasPrecision(18, 2);
+        builder.Property(o => o.DebtCreated).HasPrecision(18, 2);
+        builder.Property(o => o.BalanceCredited).HasPrecision(18, 2);
+        builder.Property(o => o.Status).IsRequired();
         builder.Property(o => o.Notes).HasMaxLength(1000);
+        builder.Property(o => o.CreatedByUserName).HasMaxLength(201);
         builder.Property(o => o.CreatedAt).IsRequired();
 
         builder.HasIndex(o => o.OrderNumber).IsUnique();
@@ -38,6 +46,11 @@ public class OrderConfiguration : IEntityTypeConfiguration<Models.Order>
             .WithOne(od => od.Order)
             .HasForeignKey(od => od.OrderId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(o => o.Payments)
+            .WithOne(p => p.Order)
+            .HasForeignKey(p => p.OrderId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasData(SeedData.OrdersSeed.Data);
     }

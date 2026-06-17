@@ -1,0 +1,10 @@
+.more-menu__item {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--provall-primary);
+
+  &--danger {
+    color: var(--provall-danger);
+  }
+}

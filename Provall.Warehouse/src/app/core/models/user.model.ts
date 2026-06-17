@@ -1,0 +1,8 @@
+import { AppRole } from '../constants/app-roles';
+
+export interface User {
+  userId: number;
+  email: string;
+  role: AppRole | string;
+  displayName?: string;
+}

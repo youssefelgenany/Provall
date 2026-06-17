@@ -20,6 +20,7 @@ public class ProductInventoryConfiguration : IEntityTypeConfiguration<ProductInv
         builder.Property(pi => pi.ProductionCompanyAr).HasMaxLength(200).IsRequired();
         builder.Property(pi => pi.ProductionCompanyEn).HasMaxLength(200);
         builder.Property(pi => pi.Unit).HasMaxLength(50).IsRequired();
+        builder.Property(pi => pi.CreatedByUserName).HasMaxLength(201);
         builder.Property(pi => pi.CreatedAt).IsRequired();
         builder.Property(pi => pi.IsArchived).HasDefaultValue(false);
 

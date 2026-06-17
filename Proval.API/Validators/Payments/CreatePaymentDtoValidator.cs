@@ -1,4 +1,5 @@
 using FluentValidation;
+using Proval.API.Constants;
 using Proval.API.DTOs.Payments;
 
 namespace Proval.API.Validators.Payments;
@@ -15,7 +16,13 @@ public class CreatePaymentDtoValidator : AbstractValidator<CreatePaymentDto>
 
         RuleFor(x => x.PaymentMethod)
             .NotEmpty().WithMessage("PaymentMethod is required.")
-            .MaximumLength(50);
+            .Must(method =>
+                string.Equals(method, PaymentMethod.Cash, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(method, PaymentMethod.BankTransfer, StringComparison.OrdinalIgnoreCase))
+            .WithMessage("PaymentMethod must be Cash or BankTransfer.");
+
+        RuleFor(x => x.Reference)
+            .MaximumLength(100);
 
         RuleFor(x => x.Notes)
             .MaximumLength(1000);

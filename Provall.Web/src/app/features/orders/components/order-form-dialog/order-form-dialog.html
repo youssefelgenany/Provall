@@ -1,0 +1,311 @@
+<provall-form-dialog-shell
+  [title]="(isEditMode ? 'ORDERS.MODAL.TITLE_EDIT' : 'ORDERS.MODAL.TITLE_ADD') | translate"
+  [subtitle]="(isEditMode ? 'ORDERS.MODAL.SUBTITLE_EDIT' : 'ORDERS.MODAL.SUBTITLE_ADD') | translate"
+  [closeAriaLabel]="'ORDERS.MODAL.CANCEL' | translate"
+  (closed)="cancel()"
+>
+  <form class="provall-dialog__form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="provall-dialog__body">
+      @if (apiError()) {
+        <div class="provall-dialog__error" role="alert">{{ apiError() }}</div>
+      }
+
+      <provall-form-dialog-section [title]="'ORDERS.MODAL.SECTIONS.CUSTOMER_INFORMATION' | translate">
+        <div class="order-section-card provall-surface provall-surface--static">
+          <div class="client-picker">
+            <label class="client-picker__search-label" for="order-client-search">
+              {{ 'ORDERS.MODAL.CLIENT' | translate }}
+            </label>
+            <div class="client-picker__search-wrap">
+              <mat-icon fontSet="material-symbols-outlined">search</mat-icon>
+              <input
+                id="order-client-search"
+                type="search"
+                class="client-picker__search"
+                [placeholder]="'ORDERS.MODAL.CLIENT_SEARCH' | translate"
+                [value]="clientSearch()"
+                (input)="clientSearch.set($any($event.target).value)"
+              />
+              <button type="button" mat-stroked-button class="client-picker__add" (click)="openCreateClient()">
+                <mat-icon fontSet="material-symbols-outlined">person_add</mat-icon>
+                {{ 'ORDERS.MODAL.ADD_NEW_CLIENT' | translate }}
+              </button>
+            </div>
+
+            <div class="client-picker__list" role="listbox" [attr.aria-label]="'ORDERS.MODAL.CLIENT' | translate">
+              @for (client of filteredClients(); track client.clientId) {
+                <button
+                  type="button"
+                  class="client-picker__option"
+                  [class.client-picker__option--selected]="form.get('clientId')?.value === client.clientId"
+                  (click)="onClientSelected(client.clientId)"
+                >
+                  <span class="client-picker__option-name">{{ clientLabel(client) }}</span>
+                  @if (client.phoneNumber) {
+                    <span class="client-picker__option-meta">{{ client.phoneNumber }}</span>
+                  }
+                </button>
+              } @empty {
+                <p class="client-picker__empty">{{ 'ORDERS.MODAL.NO_CLIENTS_FOUND' | translate }}</p>
+              }
+            </div>
+
+            @if (hasError('clientId')) {
+              <p class="client-picker__error">{{ 'ORDERS.MODAL.ERRORS.CLIENT_REQUIRED' | translate }}</p>
+            }
+
+            @if (selectedClient(); as client) {
+              <div class="client-picker__selected">
+                <strong>{{ clientLabel(client) }}</strong>
+                <span>{{ client.phoneNumber || '—' }}</span>
+                @if (client.address) {
+                  <span>{{ client.address }}</span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </provall-form-dialog-section>
+
+      <provall-form-dialog-section [title]="'ORDERS.MODAL.SECTIONS.ORDER_INFORMATION' | translate">
+        <div class="order-section-card provall-surface provall-surface--static">
+          <provall-form-dialog-grid>
+            <provall-form-field
+              [label]="'ORDERS.MODAL.ORDER_DATE' | translate"
+              controlId="order-date"
+              [error]="hasError('orderDate') ? ('ORDERS.MODAL.ERRORS.ORDER_DATE_REQUIRED' | translate) : null"
+            >
+              <input
+                id="order-date"
+                class="provall-field__control"
+                [class.provall-field__control--error]="hasError('orderDate')"
+                type="date"
+                formControlName="orderDate"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              class="provall-form-grid__full"
+              [label]="'ORDERS.MODAL.NOTES' | translate"
+              controlId="order-notes"
+            >
+              <textarea
+                id="order-notes"
+                class="provall-field__control provall-field__control--textarea"
+                rows="3"
+                formControlName="notes"
+              ></textarea>
+            </provall-form-field>
+          </provall-form-dialog-grid>
+        </div>
+      </provall-form-dialog-section>
+
+      <provall-form-dialog-section [title]="'ORDERS.MODAL.SECTIONS.PRODUCTS' | translate">
+        <div class="order-lines" formArrayName="items">
+          @for (line of items.controls; track $index; let i = $index) {
+            <div class="order-line provall-surface provall-surface--static" [formGroupName]="i">
+              <div class="order-line__header">
+                <span class="order-line__index">{{ 'ORDERS.MODAL.LINE' | translate }} {{ i + 1 }}</span>
+                <button
+                  type="button"
+                  mat-icon-button
+                  class="order-line__remove"
+                  [disabled]="items.length <= 1"
+                  [attr.aria-label]="'ORDERS.MODAL.REMOVE_ROW' | translate"
+                  (click)="removeLine(i)"
+                >
+                  <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+                </button>
+              </div>
+
+              <div class="order-line__grid">
+                <provall-form-field
+                  class="provall-form-grid__full"
+                  [label]="'ORDERS.MODAL.PRODUCT' | translate"
+                  [controlId]="'order-product-' + i"
+                  [error]="lineHasError(i, 'productInventoryId') ? ('ORDERS.MODAL.ERRORS.PRODUCT_REQUIRED' | translate) : null"
+                >
+                  <input
+                    type="search"
+                    class="provall-field__control order-line__search"
+                    [placeholder]="'ORDERS.MODAL.PRODUCT_SEARCH' | translate"
+                    [value]="productSearchFor(i)"
+                    (input)="setProductSearch(i, $any($event.target).value)"
+                  />
+                  <mat-select
+                    [id]="'order-product-' + i"
+                    class="provall-field__control order-line__mat-select"
+                    [class.provall-field__control--error]="lineHasError(i, 'productInventoryId')"
+                    formControlName="productInventoryId"
+                    (selectionChange)="onProductChange(i)"
+                  >
+                    @for (product of filteredProducts(i); track product.productInventoryId) {
+                      <mat-option [value]="product.productInventoryId">{{ productLabel(product) }}</mat-option>
+                    }
+                  </mat-select>
+                </provall-form-field>
+
+                <provall-form-field
+                  [label]="'ORDERS.MODAL.QUANTITY' | translate"
+                  [controlId]="'order-qty-' + i"
+                  [error]="quantityError(i)"
+                >
+                  <input
+                    [id]="'order-qty-' + i"
+                    class="provall-field__control"
+                    [class.provall-field__control--error]="!!quantityError(i)"
+                    type="number"
+                    min="0.01"
+                    [max]="availableQuantity(i) || null"
+                    step="0.01"
+                    formControlName="quantity"
+                  />
+                  @if (availableQuantity(i) > 0) {
+                    <span class="provall-field__hint">
+                      {{ 'ORDERS.MODAL.AVAILABLE' | translate }}: {{ availableQuantity(i) | number:'1.0-2' }}
+                    </span>
+                  }
+                </provall-form-field>
+
+                <provall-form-field
+                  [label]="'ORDERS.MODAL.UNIT_PRICE' | translate"
+                  [controlId]="'order-price-' + i"
+                  [error]="lineHasError(i, 'unitPrice') ? ('ORDERS.MODAL.ERRORS.UNIT_PRICE_REQUIRED' | translate) : null"
+                >
+                  <input
+                    [id]="'order-price-' + i"
+                    class="provall-field__control"
+                    [class.provall-field__control--error]="lineHasError(i, 'unitPrice')"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    formControlName="unitPrice"
+                  />
+                </provall-form-field>
+
+                <provall-form-field
+                  [label]="'ORDERS.MODAL.LINE_TOTAL' | translate"
+                  [controlId]="'order-line-total-' + i"
+                >
+                  <input
+                    [id]="'order-line-total-' + i"
+                    class="provall-field__control"
+                    type="text"
+                    readonly
+                    [value]="lineTotal(i) | number:'1.2-2'"
+                  />
+                </provall-form-field>
+              </div>
+            </div>
+          }
+        </div>
+
+        <button type="button" mat-stroked-button class="order-lines__add" (click)="addLine()">
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          {{ 'ORDERS.MODAL.ADD_PRODUCT' | translate }}
+        </button>
+      </provall-form-dialog-section>
+
+      <section class="order-summary provall-surface provall-surface--static">
+        <h3 class="order-summary__title">{{ 'ORDERS.MODAL.ORDER_SUMMARY' | translate }}</h3>
+        <div class="order-summary__row">
+          <span>{{ 'ORDERS.MODAL.SUBTOTAL' | translate }}</span>
+          <strong>{{ subtotal() | number:'1.2-2' }}</strong>
+        </div>
+        <div class="order-summary__row">
+          <span>{{ 'ORDERS.MODAL.TOTAL_QUANTITY' | translate }}</span>
+          <strong>{{ totalQuantity() | number:'1.0-2' }}</strong>
+        </div>
+        <div class="order-summary__row order-summary__row--total">
+          <span>{{ 'ORDERS.MODAL.GRAND_TOTAL' | translate }}</span>
+          <strong>{{ grandTotal() | number:'1.2-2' }}</strong>
+        </div>
+      </section>
+
+      @if (!isEditMode) {
+        <provall-form-dialog-section [title]="'ORDERS.MODAL.SECTIONS.PAYMENT' | translate">
+          <div class="order-section-card provall-surface provall-surface--static">
+            <provall-form-dialog-grid>
+              <provall-form-field
+                [label]="'ORDERS.PAYMENT.PAYMENT_TYPE' | translate"
+                controlId="order-payment-type"
+                [error]="hasError('paymentType') ? ('ORDERS.PAYMENT.ERRORS.TYPE_REQUIRED' | translate) : null"
+              >
+                <mat-select
+                  id="order-payment-type"
+                  class="provall-field__control order-line__mat-select"
+                  formControlName="paymentType"
+                >
+                  @for (type of paymentTypes; track type) {
+                    <mat-option [value]="type">{{ paymentTypeLabel(type) | translate }}</mat-option>
+                  }
+                </mat-select>
+              </provall-form-field>
+
+              @if (showPaymentMethod()) {
+                <provall-form-field
+                  [label]="'ORDERS.PAYMENT.PAYMENT_METHOD' | translate"
+                  controlId="order-payment-method"
+                  [error]="hasError('paymentMethod') ? ('ORDERS.PAYMENT.ERRORS.METHOD_REQUIRED' | translate) : null"
+                >
+                  <mat-select
+                    id="order-payment-method"
+                    class="provall-field__control order-line__mat-select"
+                    formControlName="paymentMethod"
+                  >
+                    @for (method of paymentMethods; track method) {
+                      <mat-option [value]="method">{{ paymentMethodLabel(method) | translate }}</mat-option>
+                    }
+                  </mat-select>
+                </provall-form-field>
+              }
+
+              @if (showAmountPaid()) {
+                <provall-form-field
+                  [label]="'ORDERS.PAYMENT.AMOUNT_PAID' | translate"
+                  controlId="order-amount-paid"
+                  [error]="hasError('amountPaid') ? ('ORDERS.PAYMENT.ERRORS.AMOUNT_INVALID' | translate) : null"
+                >
+                  <input
+                    id="order-amount-paid"
+                    class="provall-field__control"
+                    type="number"
+                    min="0.01"
+                    [max]="grandTotal() - 0.01"
+                    step="0.01"
+                    formControlName="amountPaid"
+                  />
+                </provall-form-field>
+              }
+
+              <provall-form-field
+                [label]="'ORDERS.PAYMENT.REMAINING_BALANCE' | translate"
+                controlId="order-remaining-balance"
+              >
+                <input
+                  id="order-remaining-balance"
+                  class="provall-field__control"
+                  type="text"
+                  readonly
+                  [value]="remainingBalance() | number:'1.2-2'"
+                />
+              </provall-form-field>
+            </provall-form-dialog-grid>
+          </div>
+        </provall-form-dialog-section>
+      }
+    </div>
+
+    <footer class="provall-dialog__footer">
+      <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="cancel()">
+        {{ 'ORDERS.MODAL.CANCEL' | translate }}
+      </button>
+      <button type="submit" class="provall-dialog__btn provall-dialog__btn--primary" [disabled]="saving()">
+        @if (saving()) {
+          <mat-progress-spinner diameter="18" mode="indeterminate" />
+        }
+        {{ 'ORDERS.MODAL.SAVE' | translate }}
+      </button>
+    </footer>
+  </form>
+</provall-form-dialog-shell>

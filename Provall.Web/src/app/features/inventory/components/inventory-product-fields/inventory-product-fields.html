@@ -1,0 +1,169 @@
+<div [formGroup]="form()">
+  <provall-form-dialog-section [title]="'INVENTORY.MODAL.SECTIONS.PRODUCT_INFORMATION' | translate">
+    <provall-form-dialog-grid>
+      <provall-form-field
+        [label]="'INVENTORY.MODAL.PRODUCT.PRODUCT_NAME_EN' | translate"
+        controlId="inv-product-name-en"
+        [error]="hasError('productNameEn') ? ('INVENTORY.MODAL.ERRORS.PRODUCT_NAME_EN_REQUIRED' | translate) : null"
+      >
+        <input
+          id="inv-product-name-en"
+          class="provall-field__control"
+          [class.provall-field__control--error]="hasError('productNameEn')"
+          type="text"
+          formControlName="productNameEn"
+        />
+      </provall-form-field>
+
+      <provall-form-field
+        [label]="'INVENTORY.MODAL.PRODUCT.PRODUCT_NAME_AR' | translate"
+        controlId="inv-product-name-ar"
+        [error]="hasError('productNameAr') ? ('INVENTORY.MODAL.ERRORS.PRODUCT_NAME_AR_REQUIRED' | translate) : null"
+      >
+        <input
+          id="inv-product-name-ar"
+          class="provall-field__control"
+          [class.provall-field__control--error]="hasError('productNameAr')"
+          type="text"
+          formControlName="productNameAr"
+          dir="rtl"
+        />
+      </provall-form-field>
+
+      <provall-form-field
+        [label]="'INVENTORY.MODAL.PRODUCT.PRODUCTION_COMPANY_EN' | translate"
+        controlId="inv-company-en"
+        [error]="hasError('productionCompanyEn') ? ('INVENTORY.MODAL.ERRORS.PRODUCTION_COMPANY_EN_REQUIRED' | translate) : null"
+      >
+        <input
+          id="inv-company-en"
+          class="provall-field__control"
+          [class.provall-field__control--error]="hasError('productionCompanyEn')"
+          type="text"
+          formControlName="productionCompanyEn"
+        />
+      </provall-form-field>
+
+      <provall-form-field
+        [label]="'INVENTORY.MODAL.PRODUCT.PRODUCTION_COMPANY_AR' | translate"
+        controlId="inv-company-ar"
+        [error]="hasError('productionCompanyAr') ? ('INVENTORY.MODAL.ERRORS.PRODUCTION_COMPANY_AR_REQUIRED' | translate) : null"
+      >
+        <input
+          id="inv-company-ar"
+          class="provall-field__control"
+          [class.provall-field__control--error]="hasError('productionCompanyAr')"
+          type="text"
+          formControlName="productionCompanyAr"
+          dir="rtl"
+        />
+      </provall-form-field>
+
+      <provall-form-field
+        [label]="'INVENTORY.MODAL.PRODUCT.PRODUCT_TYPE' | translate"
+        controlId="inv-product-type"
+        [error]="hasError('productTypeId') ? ('INVENTORY.MODAL.ERRORS.PRODUCT_TYPE_REQUIRED' | translate) : null"
+      >
+        <mat-select
+          id="inv-product-type"
+          class="provall-mat-select"
+          panelClass="provall-mat-select-panel"
+          [class.provall-field__control--error]="hasError('productTypeId')"
+          formControlName="productTypeId"
+        >
+          <mat-option [value]="0" disabled>{{ 'INVENTORY.MODAL.PRODUCT.SELECT_TYPE' | translate }}</mat-option>
+          @for (type of productTypes(); track type.productTypeId) {
+            <mat-option [value]="type.productTypeId">{{ productTypeLabel()(type) }}</mat-option>
+          }
+          <mat-option [value]="productTypeOtherValue">{{ 'INVENTORY.MODAL.PRODUCT.OTHER_TYPE' | translate }}</mat-option>
+        </mat-select>
+      </provall-form-field>
+
+      <provall-form-field
+        [label]="'INVENTORY.MODAL.PRODUCT.UNIT' | translate"
+        controlId="inv-product-unit"
+        [error]="hasError('unit') ? ('INVENTORY.MODAL.ERRORS.UNIT_REQUIRED' | translate) : null"
+      >
+        <input
+          id="inv-product-unit"
+          class="provall-field__control"
+          [class.provall-field__control--error]="hasError('unit')"
+          type="text"
+          formControlName="unit"
+        />
+      </provall-form-field>
+
+      @if (isOtherTypeSelected()) {
+        <div class="inv-other-type-fields">
+          <provall-form-field
+            [label]="'INVENTORY.MODAL.PRODUCT.NEW_TYPE_NAME_EN' | translate"
+            controlId="inv-new-type-en"
+            [error]="hasError('newTypeNameEn') ? ('INVENTORY.MODAL.ERRORS.NEW_TYPE_NAME_EN_REQUIRED' | translate) : null"
+          >
+            <input
+              id="inv-new-type-en"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('newTypeNameEn')"
+              type="text"
+              formControlName="newTypeNameEn"
+            />
+          </provall-form-field>
+
+          <provall-form-field
+            [label]="'INVENTORY.MODAL.PRODUCT.NEW_TYPE_NAME_AR' | translate"
+            controlId="inv-new-type-ar"
+            [error]="hasError('newTypeNameAr') ? ('INVENTORY.MODAL.ERRORS.NEW_TYPE_NAME_AR_REQUIRED' | translate) : null"
+          >
+            <input
+              id="inv-new-type-ar"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('newTypeNameAr')"
+              type="text"
+              formControlName="newTypeNameAr"
+              dir="rtl"
+            />
+          </provall-form-field>
+
+          <div class="inv-code-prefix-field">
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.PRODUCT.CODE_PREFIX' | translate"
+              controlId="inv-code-prefix"
+              [fullWidth]="true"
+              [error]="
+                hasError('codePrefix') && codePrefixAvailability() === 'invalid'
+                  ? ('INVENTORY.MODAL.ERRORS.CODE_PREFIX_INVALID' | translate)
+                  : null
+              "
+            >
+              <input
+                id="inv-code-prefix"
+                class="provall-field__control"
+                [class.provall-field__control--error]="
+                  hasError('codePrefix') ||
+                  codePrefixAvailability() === 'taken' ||
+                  codePrefixAvailability() === 'invalid'
+                "
+                type="text"
+                maxlength="3"
+                formControlName="codePrefix"
+                autocomplete="off"
+                spellcheck="false"
+                (input)="onCodePrefixInput($event)"
+              />
+            </provall-form-field>
+
+            @if (codePrefixAvailability() === 'available') {
+              <p class="inv-code-prefix-status inv-code-prefix-status--available">
+                {{ 'INVENTORY.MODAL.PRODUCT.CODE_PREFIX_AVAILABLE' | translate }}
+              </p>
+            } @else if (codePrefixAvailability() === 'taken') {
+              <p class="inv-code-prefix-status inv-code-prefix-status--taken">
+                {{ 'INVENTORY.MODAL.PRODUCT.CODE_PREFIX_TAKEN' | translate }}
+              </p>
+            }
+          </div>
+        </div>
+      }
+    </provall-form-dialog-grid>
+  </provall-form-dialog-section>
+</div>

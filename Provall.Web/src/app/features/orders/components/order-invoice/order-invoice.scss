@@ -1,0 +1,155 @@
+.invoice {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  color: #1f2937;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  background: #ffffff;
+}
+
+.invoice__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #0f1644;
+  margin-bottom: 1.25rem;
+}
+
+.invoice__brand {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #0f1644;
+  letter-spacing: -0.03em;
+}
+
+.invoice__meta {
+  margin: 0.25rem 0 0;
+  color: #5f6473;
+}
+
+.invoice__section {
+  margin-bottom: 1.25rem;
+}
+
+.invoice__section-title {
+  margin: 0 0 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b90a0;
+}
+
+.invoice__customer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem 1rem;
+  margin: 0;
+
+  dt {
+    margin: 0 0 0.125rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #8b90a0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  dd {
+    margin: 0;
+    color: #374151;
+    font-weight: 500;
+  }
+}
+
+.invoice__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.5rem 0.625rem;
+    border: 1px solid #e5e7eb;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  th {
+    background: #f8fafc;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #5f6473;
+  }
+}
+
+.invoice__batch-exp {
+  color: #8b90a0;
+  font-size: 0.75rem;
+}
+
+.invoice__totals {
+  margin-top: 1rem;
+  margin-left: auto;
+  width: min(320px, 100%);
+}
+
+.invoice__totals-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.375rem 0;
+  color: #5f6473;
+
+  strong {
+    color: #0f1644;
+    font-weight: 700;
+  }
+}
+
+.invoice__totals-row--grand {
+  margin-top: 0.375rem;
+  padding-top: 0.5rem;
+  border-top: 2px solid #0f1644;
+  font-size: 1rem;
+}
+
+.invoice__notes {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #5f6473;
+}
+
+.invoice__footer {
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e5e7eb;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #8b90a0;
+}
+
+@media print {
+  :host {
+    display: block !important;
+  }
+
+  .invoice {
+    max-width: none;
+    padding: 0;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .invoice__customer {
+    grid-template-columns: 1fr;
+  }
+}

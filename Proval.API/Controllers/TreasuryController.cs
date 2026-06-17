@@ -125,30 +125,29 @@ public class TreasuryController : BaseApiController
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+    [HttpPost("opening-balance")]
+    [ProducesResponseType(typeof(ApiResponse<TreasuryTransactionDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<TreasuryTransactionDto>), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ApiResponse<TreasuryTransactionDto>>> SetOpeningBalance(
+        [FromBody] CreateOpeningBalanceDto request,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetCurrentUserId(out var userId, out var unauthorizedResult))
+        {
+            return unauthorizedResult!;
+        }
+
+        var result = await _treasuryService.SetOpeningBalanceAsync(request, userId, cancellationToken);
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
     [HttpGet("transactions")]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<TreasuryTransactionDto>>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<TreasuryTransactionDto>>>> GetAllTransactions(
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<TreasuryTransactionDto>>>> GetTransactions(
+        [FromQuery] TreasuryTransactionFilterDto filter,
         CancellationToken cancellationToken)
     {
-        var result = await _treasuryService.GetAllTransactionsAsync(cancellationToken);
-        return Ok(result);
-    }
-
-    [HttpGet("deposits")]
-    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<TreasuryTransactionDto>>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<TreasuryTransactionDto>>>> GetDeposits(
-        CancellationToken cancellationToken)
-    {
-        var result = await _treasuryService.GetDepositsAsync(cancellationToken);
-        return Ok(result);
-    }
-
-    [HttpGet("withdrawals")]
-    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<TreasuryTransactionDto>>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<TreasuryTransactionDto>>>> GetWithdrawals(
-        CancellationToken cancellationToken)
-    {
-        var result = await _treasuryService.GetWithdrawalsAsync(cancellationToken);
+        var result = await _treasuryService.GetTransactionsAsync(filter, cancellationToken);
         return Ok(result);
     }
 
@@ -158,15 +157,6 @@ public class TreasuryController : BaseApiController
         CancellationToken cancellationToken)
     {
         var result = await _treasuryService.GetCurrentBalanceAsync(cancellationToken);
-        return Ok(result);
-    }
-
-    [HttpGet("categories")]
-    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<TreasuryCategoryDto>>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<TreasuryCategoryDto>>>> GetCategories(
-        CancellationToken cancellationToken)
-    {
-        var result = await _treasuryService.GetCategoriesAsync(cancellationToken);
         return Ok(result);
     }
 

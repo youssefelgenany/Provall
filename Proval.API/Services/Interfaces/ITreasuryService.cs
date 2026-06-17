@@ -35,34 +35,55 @@ public interface ITreasuryService : IService
         int userId,
         CancellationToken cancellationToken = default);
 
-    Task RecordClientPaymentDepositAsync(
-        decimal amount,
+    Task<ApiResponse<TreasuryTransactionDto>> SetOpeningBalanceAsync(
+        CreateOpeningBalanceDto request,
         int userId,
+        CancellationToken cancellationToken = default);
+
+    Task RecordPaymentReceivedAsync(
+        decimal amount,
+        string referenceNumber,
+        string description,
+        int userId,
+        DateTime? transactionDate = null,
         CancellationToken cancellationToken = default,
         bool saveChanges = true);
 
-    Task RecordProductPurchaseWithdrawalAsync(
+    Task<ApiResponse<object?>> RecordRefundIssuedAsync(
         decimal amount,
+        string referenceNumber,
+        string description,
+        int userId,
+        DateTime? transactionDate = null,
+        CancellationToken cancellationToken = default,
+        bool saveChanges = true);
+
+    Task RecordAdjustmentWithdrawalAsync(
+        decimal amount,
+        string referenceNumber,
+        string description,
         int userId,
         string? notes = null,
+        DateTime? transactionDate = null,
         CancellationToken cancellationToken = default,
         bool saveChanges = true);
 
-    Task<ApiResponse<IReadOnlyList<TreasuryTransactionDto>>> GetAllTransactionsAsync(
-        CancellationToken cancellationToken = default);
-
-    Task<ApiResponse<IReadOnlyList<TreasuryTransactionDto>>> GetDepositsAsync(
-        CancellationToken cancellationToken = default);
-
-    Task<ApiResponse<IReadOnlyList<TreasuryTransactionDto>>> GetWithdrawalsAsync(
+    Task<ApiResponse<IReadOnlyList<TreasuryTransactionDto>>> GetTransactionsAsync(
+        TreasuryTransactionFilterDto? filter = null,
         CancellationToken cancellationToken = default);
 
     Task<ApiResponse<TreasuryBalanceDto>> GetCurrentBalanceAsync(
         CancellationToken cancellationToken = default);
 
-    Task<ApiResponse<TreasurySummaryDto>> GetSummaryAsync(
-        CancellationToken cancellationToken = default);
+    Task RecordSupplierPaymentAsync(
+        decimal amount,
+        string referenceNumber,
+        string description,
+        int userId,
+        DateTime? transactionDate = null,
+        CancellationToken cancellationToken = default,
+        bool saveChanges = true);
 
-    Task<ApiResponse<IReadOnlyList<TreasuryCategoryDto>>> GetCategoriesAsync(
+    Task<ApiResponse<TreasurySummaryDto>> GetSummaryAsync(
         CancellationToken cancellationToken = default);
 }

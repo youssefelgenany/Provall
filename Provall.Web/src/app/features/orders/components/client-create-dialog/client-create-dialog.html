@@ -1,0 +1,86 @@
+<provall-form-dialog-shell
+  [title]="'ORDERS.CLIENT_MODAL.TITLE' | translate"
+  [subtitle]="'ORDERS.CLIENT_MODAL.SUBTITLE' | translate"
+  [closeAriaLabel]="'ORDERS.CLIENT_MODAL.CANCEL' | translate"
+  (closed)="cancel()"
+>
+  <form class="provall-dialog__form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="provall-dialog__body">
+      @if (apiError()) {
+        <div class="provall-dialog__error" role="alert">{{ apiError() }}</div>
+      }
+
+      <provall-form-dialog-section [title]="'ORDERS.CLIENT_MODAL.SECTION' | translate">
+        <provall-form-dialog-grid>
+          <provall-form-field
+            [label]="'ORDERS.CLIENT_MODAL.NAME_EN' | translate"
+            controlId="client-name-en"
+            [error]="hasError('clientNameEn') ? ('ORDERS.CLIENT_MODAL.ERRORS.NAME_EN_REQUIRED' | translate) : null"
+          >
+            <input
+              id="client-name-en"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('clientNameEn')"
+              type="text"
+              formControlName="clientNameEn"
+            />
+          </provall-form-field>
+
+          <provall-form-field
+            [label]="'ORDERS.CLIENT_MODAL.NAME_AR' | translate"
+            controlId="client-name-ar"
+            [error]="hasError('clientNameAr') ? ('ORDERS.CLIENT_MODAL.ERRORS.NAME_AR_REQUIRED' | translate) : null"
+          >
+            <input
+              id="client-name-ar"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('clientNameAr')"
+              type="text"
+              formControlName="clientNameAr"
+              dir="rtl"
+            />
+          </provall-form-field>
+
+          <provall-form-field
+            [label]="'ORDERS.CLIENT_MODAL.PHONE' | translate"
+            controlId="client-phone"
+            [error]="hasError('phoneNumber') ? ('ORDERS.CLIENT_MODAL.ERRORS.PHONE_REQUIRED' | translate) : null"
+          >
+            <input
+              id="client-phone"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('phoneNumber')"
+              type="tel"
+              formControlName="phoneNumber"
+            />
+          </provall-form-field>
+
+          <provall-form-field
+            class="provall-form-grid__full"
+            [label]="'ORDERS.CLIENT_MODAL.ADDRESS' | translate"
+            controlId="client-address"
+          >
+            <input
+              id="client-address"
+              class="provall-field__control"
+              type="text"
+              formControlName="address"
+            />
+          </provall-form-field>
+        </provall-form-dialog-grid>
+      </provall-form-dialog-section>
+    </div>
+
+    <footer class="provall-dialog__footer">
+      <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="cancel()">
+        {{ 'ORDERS.CLIENT_MODAL.CANCEL' | translate }}
+      </button>
+      <button type="submit" class="provall-dialog__btn provall-dialog__btn--primary" [disabled]="saving()">
+        @if (saving()) {
+          <mat-progress-spinner diameter="18" mode="indeterminate" />
+        }
+        {{ 'ORDERS.CLIENT_MODAL.SAVE' | translate }}
+      </button>
+    </footer>
+  </form>
+</provall-form-dialog-shell>

@@ -1,0 +1,150 @@
+<article
+  class="printable-invoice"
+  [class.printable-invoice--rtl]="isRtl()"
+  [class.printable-invoice--refunded]="isFullyRefunded()"
+  [class.printable-invoice--partial-refund]="refundState() === 'partial'"
+  [attr.dir]="isRtl() ? 'rtl' : 'ltr'"
+  id="order-invoice-print"
+>
+  @if (showRefundBanner()) {
+    <div
+      class="printable-invoice__watermark"
+      [class.printable-invoice__watermark--partial]="refundState() === 'partial'"
+    >
+      {{ refundWatermark() }}
+    </div>
+  }
+
+  <header class="printable-invoice__header">
+    <div>
+      <h1 class="printable-invoice__brand">{{ labels().brand }}</h1>
+      <p class="printable-invoice__meta">
+        {{ labels().invoiceNumber }}: <strong>{{ order().orderNumber }}</strong>
+      </p>
+      <p class="printable-invoice__meta">
+        {{ labels().orderDate }}: <strong>{{ formatDate(order().createdAt) }}</strong>
+      </p>
+      <p class="printable-invoice__meta">
+        {{ labels().invoiceStatus }}: <strong>{{ orderStatusLabel() }}</strong>
+      </p>
+    </div>
+  </header>
+
+  <section class="printable-invoice__section">
+    <h2 class="printable-invoice__section-title">{{ labels().customerInformation }}</h2>
+    <dl class="printable-invoice__grid">
+      <div>
+        <dt>{{ labels().customerNameEn }}</dt>
+        <dd>{{ order().clientNameEn || '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ labels().customerNameAr }}</dt>
+        <dd class="printable-invoice__arabic">{{ order().clientNameAr || '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ labels().phone }}</dt>
+        <dd>{{ order().clientPhone || '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ labels().address }}</dt>
+        <dd>{{ order().clientAddress || '—' }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="printable-invoice__section">
+    <h2 class="printable-invoice__section-title">{{ labels().paymentInformation }}</h2>
+    <dl class="printable-invoice__grid">
+      <div>
+        <dt>{{ labels().paymentStatus }}</dt>
+        <dd>{{ paymentStatusLabel() }}</dd>
+      </div>
+      <div>
+        <dt>{{ labels().paymentMethod }}</dt>
+        <dd>{{ paymentMethodLabel() }}</dd>
+      </div>
+      <div>
+        <dt>{{ labels().amountPaid }}</dt>
+        <dd>{{ order().amountPaidAtPurchase | number: '1.2-2' }}</dd>
+      </div>
+      <div>
+        <dt>{{ labels().remainingBalance }}</dt>
+        <dd>{{ order().remainingBalance | number: '1.2-2' }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="printable-invoice__section">
+    <h2 class="printable-invoice__section-title">{{ labels().products }}</h2>
+    <table class="printable-invoice__table">
+      <thead>
+        <tr>
+          <th>{{ labels().colProduct }}</th>
+          <th>{{ labels().colQuantity }}</th>
+          <th>{{ labels().colUnitPrice }}</th>
+          <th>{{ labels().colLineTotal }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of order().details; track line.orderDetailId) {
+          <tr>
+            <td>{{ productLabel(line) }}</td>
+            <td>{{ line.quantity | number: '1.0-2' }}</td>
+            <td>{{ line.unitPrice | number: '1.2-2' }}</td>
+            <td>{{ line.lineTotal | number: '1.2-2' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  @if (refundState() === 'partial' && refundedLines().length > 0) {
+    <section class="printable-invoice__section printable-invoice__section--refunded">
+      <h2 class="printable-invoice__section-title">{{ labels().refundedProducts }}</h2>
+      <table class="printable-invoice__table">
+        <thead>
+          <tr>
+            <th>{{ labels().colProduct }}</th>
+            <th>{{ labels().colRefundedQuantity }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of refundedLines(); track line.productLabel) {
+            <tr>
+              <td>{{ line.productLabel }}</td>
+              <td>{{ line.quantity | number: '1.0-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  <section class="printable-invoice__totals">
+    <div class="printable-invoice__totals-row">
+      <span>{{ labels().subtotal }}</span>
+      <strong>{{ subtotal() | number: '1.2-2' }}</strong>
+    </div>
+    <div class="printable-invoice__totals-row">
+      <span>{{ labels().paidAmount }}</span>
+      <strong>{{ order().amountPaidAtPurchase | number: '1.2-2' }}</strong>
+    </div>
+    <div class="printable-invoice__totals-row">
+      <span>{{ labels().remainingBalance }}</span>
+      <strong>{{ order().remainingBalance | number: '1.2-2' }}</strong>
+    </div>
+    <div class="printable-invoice__totals-row printable-invoice__totals-row--grand">
+      <span>{{ labels().grandTotal }}</span>
+      <strong>{{ order().totalAmount | number: '1.2-2' }}</strong>
+    </div>
+  </section>
+
+  @if (order().notes?.trim()) {
+    <section class="printable-invoice__section">
+      <h2 class="printable-invoice__section-title">{{ labels().notes }}</h2>
+      <p class="printable-invoice__notes">{{ order().notes }}</p>
+    </section>
+  }
+
+  <footer class="printable-invoice__footer">{{ labels().footer }}</footer>
+</article>

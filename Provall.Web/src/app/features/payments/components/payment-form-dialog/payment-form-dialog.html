@@ -1,0 +1,167 @@
+<provall-form-dialog-shell
+  [title]="'PAYMENTS.FORM.TITLE' | translate"
+  [subtitle]="'PAYMENTS.FORM.SUBTITLE' | translate"
+  [closeAriaLabel]="'PAYMENTS.ACTIONS.CANCEL' | translate"
+  (closed)="cancel()"
+>
+  <form class="provall-dialog__form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="provall-dialog__body">
+      @if (apiError()) {
+        <div class="provall-dialog__error" role="alert">{{ apiError() }}</div>
+      }
+
+      <provall-form-dialog-section [title]="'PAYMENTS.FORM.SECTIONS.CLIENT' | translate">
+        <div class="payment-section-card provall-surface provall-surface--static">
+          @if (loadingClients()) {
+            <div class="payment-form__loading">
+              <mat-progress-spinner diameter="32" mode="indeterminate" />
+            </div>
+          } @else {
+            <div class="client-picker">
+              <label class="client-picker__search-label" for="payment-client-search">
+                {{ 'PAYMENTS.FORM.CLIENT' | translate }}
+              </label>
+              <div class="client-picker__search-wrap">
+                <mat-icon fontSet="material-symbols-outlined">search</mat-icon>
+                <input
+                  id="payment-client-search"
+                  type="search"
+                  class="client-picker__search"
+                  [placeholder]="'PAYMENTS.FORM.CLIENT_SEARCH' | translate"
+                  [value]="clientSearch()"
+                  (input)="clientSearch.set($any($event.target).value)"
+                />
+              </div>
+
+              <div class="client-picker__list" role="listbox" [attr.aria-label]="'PAYMENTS.FORM.CLIENT' | translate">
+                @for (client of filteredClients(); track client.clientId) {
+                  <button
+                    type="button"
+                    class="client-picker__option"
+                    [class.client-picker__option--selected]="form.get('clientId')?.value === client.clientId"
+                    (click)="onClientSelected(client.clientId)"
+                  >
+                    <span class="client-picker__option-name">{{ clientLabel(client) }}</span>
+                    @if (client.phoneNumber) {
+                      <span class="client-picker__option-meta">{{ client.phoneNumber }}</span>
+                    }
+                  </button>
+                } @empty {
+                  <p class="client-picker__empty">{{ 'PAYMENTS.FORM.NO_CLIENTS' | translate }}</p>
+                }
+              </div>
+
+              @if (hasError('clientId')) {
+                <p class="client-picker__error">{{ 'PAYMENTS.FORM.ERRORS.CLIENT_REQUIRED' | translate }}</p>
+              }
+
+              @if (selectedClient(); as client) {
+                <div class="payment-form__client-summary">
+                  <div class="payment-form__client-stat">
+                    <span>{{ 'PAYMENTS.FORM.CURRENT_DEBT' | translate }}</span>
+                    <strong>{{ formatMoney(client.currentDebt) }}</strong>
+                  </div>
+                  <div class="payment-form__client-stat">
+                    <span>{{ 'PAYMENTS.FORM.CURRENT_CREDIT' | translate }}</span>
+                    <strong>{{ formatMoney(client.currentBalance) }}</strong>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </provall-form-dialog-section>
+
+      <provall-form-dialog-section [title]="'PAYMENTS.FORM.SECTIONS.DETAILS' | translate">
+        <div class="payment-section-card provall-surface provall-surface--static">
+          <provall-form-dialog-grid>
+            <provall-form-field
+              [label]="'PAYMENTS.FORM.AMOUNT' | translate"
+              controlId="payment-amount"
+              [error]="hasError('amount') ? ('PAYMENTS.FORM.ERRORS.AMOUNT_REQUIRED' | translate) : null"
+            >
+              <input
+                id="payment-amount"
+                class="provall-field__control"
+                type="number"
+                min="0.01"
+                step="0.01"
+                formControlName="amount"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'PAYMENTS.FORM.METHOD' | translate"
+              controlId="payment-method"
+              [error]="hasError('paymentMethod') ? ('PAYMENTS.FORM.ERRORS.METHOD_REQUIRED' | translate) : null"
+            >
+              <select id="payment-method" class="provall-field__control" formControlName="paymentMethod">
+                <option value="">{{ 'PAYMENTS.FORM.SELECT_METHOD' | translate }}</option>
+                @for (method of paymentMethods; track method) {
+                  <option [value]="method">{{ ('ORDERS.PAYMENT_METHOD.' + (method === 'BankTransfer' ? 'BANK_TRANSFER' : 'CASH')) | translate }}</option>
+                }
+              </select>
+            </provall-form-field>
+
+            <provall-form-field [label]="'PAYMENTS.FORM.REFERENCE' | translate" controlId="payment-reference">
+              <input
+                id="payment-reference"
+                class="provall-field__control"
+                type="text"
+                formControlName="reference"
+                [placeholder]="'PAYMENTS.FORM.REFERENCE_PLACEHOLDER' | translate"
+              />
+            </provall-form-field>
+
+            <provall-form-field [label]="'PAYMENTS.FORM.NOTES' | translate" controlId="payment-notes">
+              <textarea
+                id="payment-notes"
+                class="provall-field__control payment-form__notes"
+                rows="3"
+                formControlName="notes"
+              ></textarea>
+            </provall-form-field>
+          </provall-form-dialog-grid>
+        </div>
+      </provall-form-dialog-section>
+
+      @if (selectedClient() && preview().paymentAmount > 0) {
+        <provall-form-dialog-section [title]="'PAYMENTS.FORM.SECTIONS.PREVIEW' | translate">
+          <div class="payment-preview provall-surface provall-surface--static">
+            <div class="payment-preview__row">
+              <span>{{ 'PAYMENTS.FORM.PREVIEW.CURRENT_DEBT' | translate }}</span>
+              <strong>{{ formatMoney(preview().currentDebt) }}</strong>
+            </div>
+            <div class="payment-preview__row">
+              <span>{{ 'PAYMENTS.FORM.PREVIEW.PAYMENT' | translate }}</span>
+              <strong>{{ formatMoney(preview().paymentAmount) }}</strong>
+            </div>
+            <div class="payment-preview__row payment-preview__row--highlight">
+              <span>{{ 'PAYMENTS.FORM.PREVIEW.REMAINING' | translate }}</span>
+              <strong>{{ formatMoney(preview().remainingDebt) }}</strong>
+            </div>
+            @if (preview().hasOverpay) {
+              <div class="payment-preview__row payment-preview__row--credit">
+                <span>{{ 'PAYMENTS.FORM.PREVIEW.EXTRA_CREDIT' | translate }}</span>
+                <strong>{{ formatMoney(preview().creditAdded) }}</strong>
+              </div>
+            }
+          </div>
+        </provall-form-dialog-section>
+      }
+    </div>
+
+    <footer class="provall-dialog__footer">
+      <button type="button" class="provall-dialog__btn" (click)="cancel()" [disabled]="submitting()">
+        {{ 'PAYMENTS.ACTIONS.CANCEL' | translate }}
+      </button>
+      <button type="submit" class="provall-dialog__btn provall-dialog__btn--primary" [disabled]="submitting() || loadingClients()">
+        @if (submitting()) {
+          <mat-progress-spinner diameter="18" mode="indeterminate" />
+        } @else {
+          {{ 'PAYMENTS.ACTIONS.SAVE' | translate }}
+        }
+      </button>
+    </footer>
+  </form>
+</provall-form-dialog-shell>

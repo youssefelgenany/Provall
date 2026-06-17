@@ -1,0 +1,187 @@
+<provall-form-dialog-shell
+  [title]="'INVENTORY.DETAILS.TITLE' | translate"
+  [hideHeaderText]="true"
+  [closeAriaLabel]="'INVENTORY.ACTIONS.CLOSE' | translate"
+  (closed)="close()"
+>
+  <div class="provall-dialog__body inventory-view">
+    @if (loading()) {
+      <div class="inventory-view__loading">
+        <mat-progress-spinner diameter="40" mode="indeterminate" />
+      </div>
+    } @else if (row(); as item) {
+      <header class="inventory-view__profile-header">
+        <h2 class="inventory-view__name-en">{{ item.product.productNameEn || '—' }}</h2>
+        <p class="inventory-view__name-ar">{{ item.product.productNameAr }}</p>
+        <div class="inventory-view__meta">
+          <span class="inventory-view__meta-item">
+            <span class="inventory-view__meta-label">{{ 'INVENTORY.TABLE.PRODUCT_CODE' | translate }}:</span>
+            {{ item.product.productCode }}
+          </span>
+          <span class="inventory-view__meta-item">
+            <span class="inventory-view__meta-label">{{ 'INVENTORY.TABLE.UNIT' | translate }}:</span>
+            {{ item.product.unit || '—' }}
+          </span>
+        </div>
+      </header>
+
+      <section class="inventory-view__card provall-surface provall-surface--static">
+        <h3 class="inventory-view__section-title">{{ 'INVENTORY.DETAILS.PRODUCT_INFO' | translate }}</h3>
+        <dl class="inventory-view__info-grid">
+          <div class="inventory-view__info-item">
+            <dt>{{ 'INVENTORY.TABLE.PRODUCT_CODE' | translate }}</dt>
+            <dd>{{ item.product.productCode }}</dd>
+          </div>
+          <div class="inventory-view__info-item">
+            <dt>{{ 'INVENTORY.TABLE.UNIT' | translate }}</dt>
+            <dd>{{ item.product.unit || '—' }}</dd>
+          </div>
+          <div class="inventory-view__info-item">
+            <dt>{{ 'INVENTORY.TABLE.PRODUCT_NAME_EN' | translate }}</dt>
+            <dd>{{ item.product.productNameEn || '—' }}</dd>
+          </div>
+          <div class="inventory-view__info-item">
+            <dt>{{ 'INVENTORY.TABLE.PRODUCT_NAME_AR' | translate }}</dt>
+            <dd>{{ item.product.productNameAr }}</dd>
+          </div>
+          <div class="inventory-view__info-item">
+            <dt>{{ 'INVENTORY.TABLE.PRODUCT_TYPE' | translate }}</dt>
+            <dd>{{ productTypeName(item) }}</dd>
+          </div>
+          <div class="inventory-view__info-item">
+            <dt>{{ 'INVENTORY.TABLE.TOTAL_QUANTITY' | translate }}</dt>
+            <dd>{{ item.product.totalStock | number: '1.0-2' }}</dd>
+          </div>
+          <div class="inventory-view__info-item">
+            <dt>{{ 'INVENTORY.TABLE.STATUS' | translate }}</dt>
+            <dd>
+              <span class="status-badge status-badge--{{ item.status.toLowerCase() }}">
+                {{ statusKey(item.status) | translate }}
+              </span>
+            </dd>
+          </div>
+          <div class="inventory-view__info-item">
+            <dt>{{ 'INVENTORY.MODAL.PRODUCT.PRODUCTION_COMPANY_EN' | translate }}</dt>
+            <dd>{{ item.product.productionCompanyEn || '—' }}</dd>
+          </div>
+          <div class="inventory-view__info-item">
+            <dt>{{ 'INVENTORY.MODAL.PRODUCT.PRODUCTION_COMPANY_AR' | translate }}</dt>
+            <dd>{{ item.product.productionCompanyAr || '—' }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="inventory-view__section">
+        <h3 class="inventory-view__section-title">{{ 'INVENTORY.BATCHES.TITLE' | translate }}</h3>
+        @if (item.batches.length === 0) {
+          <p class="inventory-view__empty">{{ 'INVENTORY.BATCHES.EMPTY' | translate }}</p>
+        } @else {
+          <div class="inventory-view__table-wrap provall-surface provall-surface--static">
+            <table class="inventory-view__table">
+              <thead>
+                <tr>
+                  <th>{{ 'INVENTORY.BATCHES.BATCH_NUMBER' | translate }}</th>
+                  <th>{{ 'INVENTORY.BATCHES.QUANTITY' | translate }}</th>
+                  <th>{{ 'INVENTORY.BATCHES.PURCHASE_PRICE' | translate }}</th>
+                  <th>{{ 'INVENTORY.MODAL.BATCH.SELLING_PRICE' | translate }}</th>
+                  <th>{{ 'INVENTORY.BATCHES.PRODUCTION_MONTH' | translate }}</th>
+                  <th>{{ 'INVENTORY.BATCHES.EXPIRY_MONTH' | translate }}</th>
+                  <th>{{ 'INVENTORY.DETAILS.SUPPLIER' | translate }}</th>
+                  <th>{{ 'INVENTORY.BATCHES.STATUS' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (batch of item.batches; track batch.productBatchId) {
+                  <tr>
+                    <td>{{ batch.batchNumber }}</td>
+                    <td>{{ batch.quantity | number: '1.0-2' }}</td>
+                    <td>{{ batch.purchasePrice | number: '1.2-2' }}</td>
+                    <td>{{ batch.sellingPrice | number: '1.2-2' }}</td>
+                    <td>{{ formatExpiry(batch.productionMonthNumber, batch.productionYear) }}</td>
+                    <td>{{ formatExpiry(batch.expiryMonthNumber, batch.expiryYear) }}</td>
+                    <td>{{ supplierLabel(batch) }}</td>
+                    <td>
+                      <span class="status-badge status-badge--{{ batchStatus(batch).toLowerCase() }}">
+                        {{ statusKey(batchStatus(batch)) | translate }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <section class="inventory-view__section">
+        <h3 class="inventory-view__section-title">{{ 'INVENTORY.DETAILS.HISTORY' | translate }}</h3>
+        @if (loadError()) {
+          <p class="inventory-view__empty">{{ 'INVENTORY.DETAILS.HISTORY_ERROR' | translate }}</p>
+        } @else if (transactions().length === 0) {
+          <p class="inventory-view__empty">{{ 'INVENTORY.DETAILS.HISTORY_EMPTY' | translate }}</p>
+        } @else {
+          <div class="inventory-view__table-wrap provall-surface provall-surface--static">
+            <table class="inventory-view__table">
+              <thead>
+                <tr>
+                  <th>{{ 'INVENTORY.DETAILS.HISTORY_DATE' | translate }}</th>
+                  <th>{{ 'INVENTORY.DETAILS.HISTORY_TYPE' | translate }}</th>
+                  <th>{{ 'INVENTORY.BATCHES.QUANTITY' | translate }}</th>
+                  <th>{{ 'INVENTORY.DETAILS.HISTORY_USER' | translate }}</th>
+                  <th>{{ 'INVENTORY.DETAILS.HISTORY_NOTES' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (tx of transactions(); track tx.stockTransactionId) {
+                  <tr>
+                    <td>{{ formatDate(tx.createdAt) }}</td>
+                    <td>{{ tx.transactionType }}</td>
+                    <td>{{ tx.quantity | number: '1.0-2' }}</td>
+                    <td>{{ tx.userName || '—' }}</td>
+                    <td>{{ tx.notes || '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+  </div>
+
+  <footer class="provall-dialog__footer inventory-view__footer">
+    <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="close()">
+      {{ 'INVENTORY.ACTIONS.CLOSE' | translate }}
+    </button>
+    <div class="inventory-view__export-group">
+      <button
+        type="button"
+        class="provall-dialog__btn provall-dialog__btn--primary"
+        [disabled]="exporting()"
+        (click)="exportProductReport('EN')"
+      >
+        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+        {{ exporting() ? ('INVENTORY.ACTIONS.EXPORTING' | translate) : ('INVENTORY.ACTIONS.EXPORT_REPORT' | translate) }}
+      </button>
+      <button
+        type="button"
+        class="provall-dialog__btn provall-dialog__btn--primary inventory-view__export-toggle"
+        [disabled]="exporting()"
+        [matMenuTriggerFor]="inventoryExportMenu"
+        [attr.aria-label]="'INVENTORY.ACTIONS.EXPORT_REPORT' | translate"
+      >
+        <mat-icon fontSet="material-symbols-outlined">arrow_drop_down</mat-icon>
+      </button>
+    </div>
+    <mat-menu #inventoryExportMenu="matMenu" xPosition="before">
+      <button mat-menu-item type="button" (click)="exportProductReport('EN')">
+        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+        <span>{{ 'INVENTORY.ACTIONS.EXPORT_ENGLISH_REPORT' | translate }}</span>
+      </button>
+      <button mat-menu-item type="button" (click)="exportProductReport('AR')">
+        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+        <span>{{ 'INVENTORY.ACTIONS.EXPORT_ARABIC_REPORT' | translate }}</span>
+      </button>
+    </mat-menu>
+  </footer>
+</provall-form-dialog-shell>

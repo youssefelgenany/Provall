@@ -1,0 +1,8 @@
+<div
+  class="provall-card"
+  [class.provall-card--clickable]="clickable()"
+  [class.provall-card--success]="accent() === 'success'"
+  [class.provall-card--warning]="accent() === 'warning'"
+  [class.provall-card--danger]="accent() === 'danger'">
+  <ng-content />
+</div>

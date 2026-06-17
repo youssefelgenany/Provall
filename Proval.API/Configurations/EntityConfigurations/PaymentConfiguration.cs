@@ -15,16 +15,26 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.Property(p => p.PaymentId).ValueGeneratedOnAdd();
         builder.Property(p => p.Amount).HasPrecision(18, 2);
-        builder.Property(p => p.PaymentMethod).HasMaxLength(50).IsRequired();
+        builder.Property(p => p.RemainingBalance).HasPrecision(18, 2);
+        builder.Property(p => p.PaymentStatus).HasMaxLength(50).IsRequired();
+        builder.Property(p => p.PaymentMethod).HasMaxLength(50);
+        builder.Property(p => p.Reference).HasMaxLength(100);
         builder.Property(p => p.Notes).HasMaxLength(1000);
+        builder.Property(p => p.CreatedByUserName).HasMaxLength(201);
         builder.Property(p => p.CreatedAt).IsRequired();
 
         builder.HasIndex(p => p.ClientId);
+        builder.HasIndex(p => p.OrderId);
         builder.HasIndex(p => p.CreatedByUserId);
 
         builder.HasOne(p => p.Client)
             .WithMany(c => c.Payments)
             .HasForeignKey(p => p.ClientId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(p => p.Order)
+            .WithMany(o => o.Payments)
+            .HasForeignKey(p => p.OrderId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(p => p.CreatedByUser)

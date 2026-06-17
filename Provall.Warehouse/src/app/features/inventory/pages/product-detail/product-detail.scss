@@ -1,0 +1,61 @@
+.batch-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.batch-card__number {
+  margin: 0;
+  font-weight: 700;
+  color: var(--provall-text);
+}
+
+.batch-card__expiry {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.batch-expiry--expired {
+  background: rgba(198, 40, 40, 0.12);
+  color: #c62828;
+}
+
+.batch-expiry--expiring-soon {
+  background: rgba(245, 124, 0, 0.12);
+  color: #f57c00;
+}
+
+.batch-expiry--healthy {
+  background: rgba(46, 125, 50, 0.12);
+  color: #2e7d32;
+}
+
+.batch-card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  color: var(--provall-text-secondary);
+
+  strong {
+    color: var(--provall-text);
+    text-align: right;
+  }
+}
+
+.batch-card__edit {
+  margin-top: 12px;
+  width: 100%;
+  min-height: var(--provall-touch-min);
+  border: 1px solid var(--provall-border);
+  border-radius: var(--provall-radius-button);
+  background: var(--provall-card);
+  color: var(--provall-primary);
+  font-weight: 700;
+  cursor: pointer;
+}

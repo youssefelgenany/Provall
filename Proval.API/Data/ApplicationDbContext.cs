@@ -15,6 +15,9 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<User> Users => Set<User>();
     public DbSet<Client> Clients => Set<Client>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<SupplierPayment> SupplierPayments => Set<SupplierPayment>();
+    public DbSet<SupplierLedger> SupplierLedgers => Set<SupplierLedger>();
     public DbSet<ProductType> ProductTypes => Set<ProductType>();
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<Animal> Animals => Set<Animal>();
@@ -29,9 +32,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Refund> Refunds => Set<Refund>();
     public DbSet<RefundDetail> RefundDetails => Set<RefundDetail>();
-    public DbSet<TreasuryCategory> TreasuryCategories => Set<TreasuryCategory>();
     public DbSet<TreasuryTransaction> TreasuryTransactions => Set<TreasuryTransaction>();
     public DbSet<StockTransaction> StockTransactions => Set<StockTransaction>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

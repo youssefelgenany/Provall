@@ -1,0 +1,134 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.order-refund__loading {
+  display: flex;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.order-refund__section {
+  margin-bottom: 1rem;
+  padding: 0.875rem;
+  border-radius: 14px;
+}
+
+.order-refund__section-title {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #f2f1ed;
+  font-size: var(--provall-font-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--provall-text-muted);
+}
+
+.order-refund__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+
+.order-refund__item {
+  min-width: 0;
+
+  dt {
+    margin: 0 0 0.25rem;
+    font-size: var(--provall-font-label);
+    font-weight: 600;
+    color: var(--provall-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--provall-font-nav);
+    color: var(--provall-text-secondary);
+  }
+}
+
+.order-refund__table {
+  width: 100%;
+}
+
+.order-refund__qty-input {
+  width: 5rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--provall-border);
+  border-radius: 8px;
+  font-size: var(--provall-font-label);
+}
+
+.order-refund__hint {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: var(--provall-font-label);
+  color: var(--provall-text-muted);
+}
+
+.order-refund__field {
+  margin-bottom: 1rem;
+}
+
+.order-refund__label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: var(--provall-font-label);
+  font-weight: 600;
+  color: var(--provall-text-secondary);
+}
+
+.order-refund__textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--provall-border);
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+}
+
+.order-refund__radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.order-refund__error {
+  margin: 0.375rem 0 0;
+  font-size: var(--provall-font-label);
+  color: #b91c1c;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--provall-radius-pill);
+  font-size: var(--provall-font-label);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.status-badge--completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-badge--refunded {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+@media (max-width: 640px) {
+  .order-refund__grid {
+    grid-template-columns: 1fr;
+  }
+}

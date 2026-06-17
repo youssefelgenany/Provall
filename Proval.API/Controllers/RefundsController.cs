@@ -3,13 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using Proval.API.Constants;
 using Proval.API.DTOs.Common;
 using Proval.API.DTOs.Refunds;
-using Proval.API.Helpers;
 using Proval.API.Services.Interfaces;
 
 namespace Proval.API.Controllers;
 
 [Route("api/refunds")]
-[Authorize]
+[Authorize(Roles = AppRoles.Admin)]
 public class RefundsController : BaseApiController
 {
     private readonly IRefundService _refundService;
@@ -20,7 +19,6 @@ public class RefundsController : BaseApiController
     }
 
     [HttpGet]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<RefundDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<RefundDto>>>> GetAll(
         CancellationToken cancellationToken)
@@ -30,7 +28,6 @@ public class RefundsController : BaseApiController
     }
 
     [HttpGet("order/{orderId:int}")]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<RefundDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<RefundDto>>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<RefundDto>>>> GetByOrder(
@@ -42,7 +39,6 @@ public class RefundsController : BaseApiController
     }
 
     [HttpGet("client/{clientId:int}")]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<RefundDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<RefundDto>>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<RefundDto>>>> GetByClient(
@@ -54,7 +50,6 @@ public class RefundsController : BaseApiController
     }
 
     [HttpPost]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
     [ProducesResponseType(typeof(ApiResponse<RefundDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<RefundDto>), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<RefundDto>>> Create(
@@ -68,21 +63,5 @@ public class RefundsController : BaseApiController
 
         var result = await _refundService.CreateRefundAsync(request, userId, cancellationToken);
         return result.Success ? Ok(result) : BadRequest(result);
-    }
-
-    private bool TryGetCurrentUserId(out int userId, out ActionResult? unauthorizedResult)
-    {
-        unauthorizedResult = null;
-        userId = 0;
-
-        var claimValue = User.FindFirst("UserId")?.Value;
-        if (claimValue is null || !int.TryParse(claimValue, out userId))
-        {
-            unauthorizedResult = Unauthorized(ApiResponseHelper.ErrorResponse<object?>(
-                "Unable to determine the current user from the token."));
-            return false;
-        }
-
-        return true;
     }
 }

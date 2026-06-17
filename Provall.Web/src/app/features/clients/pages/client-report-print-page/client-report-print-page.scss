@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f3f4f6;
+}
+
+.report-print-page {
+  padding: 24px 16px 48px;
+  direction: rtl;
+}
+
+.report-print-page__loading,
+.report-print-page__error {
+  display: grid;
+  place-items: center;
+  min-height: 50vh;
+  color: #4b5563;
+}
+
+.report-print-page__actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+@media print {
+  :host {
+    background: #ffffff;
+  }
+
+  .report-print-page {
+    padding: 0;
+    background: #ffffff;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

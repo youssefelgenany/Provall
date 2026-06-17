@@ -1,0 +1,14 @@
+<section class="provall-page provall-page--no-nav">
+  <div class="provall-back-row">
+    <button class="provall-back-button" type="button" (click)="goBack()">← Back</button>
+  </div>
+
+  <app-page-header title="Create Order" [showLogo]="false" />
+
+  <form class="create-order" (submit)="$event.preventDefault(); savePlaceholder()">
+    <app-provall-input label="Client" placeholder="Search or select client" />
+    <app-provall-input label="Product" placeholder="Add product line" />
+    <app-provall-input label="Quantity" type="number" placeholder="1" />
+    <button class="create-order__submit" type="submit">Create Order</button>
+  </form>
+</section>

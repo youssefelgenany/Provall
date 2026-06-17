@@ -1,0 +1,48 @@
+<article class="treasury-print" [attr.dir]="language() === 'ar' ? 'rtl' : 'ltr'">
+  <header class="treasury-print__header">
+    <h1>{{ 'TREASURY.PRINT.TITLE' | translate }}</h1>
+    <p>{{ 'TREASURY.PRINT.EXPORTED' | translate }}: {{ exportedAt() | date: 'medium' }}</p>
+  </header>
+
+  <section class="treasury-print__summary">
+    <div>
+      <span>{{ 'TREASURY.SUMMARY.CURRENT_BALANCE' | translate }}</span>
+      <strong>{{ formatMoney(summary().currentBalance) }}</strong>
+    </div>
+    <div>
+      <span>{{ 'TREASURY.SUMMARY.TOTAL_INCOME' | translate }}</span>
+      <strong>{{ formatMoney(summary().totalIncome) }}</strong>
+    </div>
+    <div>
+      <span>{{ 'TREASURY.SUMMARY.TOTAL_EXPENSES' | translate }}</span>
+      <strong>{{ formatMoney(summary().totalExpenses) }}</strong>
+    </div>
+  </section>
+
+  <table class="treasury-print__table">
+    <thead>
+      <tr>
+        <th>{{ 'TREASURY.TABLE.DATE' | translate }}</th>
+        <th>{{ 'TREASURY.TABLE.TYPE' | translate }}</th>
+        <th>{{ 'TREASURY.TABLE.REFERENCE' | translate }}</th>
+        <th>{{ 'TREASURY.TABLE.DESCRIPTION' | translate }}</th>
+        <th>{{ 'TREASURY.TABLE.INCOMING' | translate }}</th>
+        <th>{{ 'TREASURY.TABLE.OUTGOING' | translate }}</th>
+        <th>{{ 'TREASURY.TABLE.BALANCE' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (transaction of transactions(); track transaction.treasuryTransactionId) {
+        <tr>
+          <td>{{ transaction.transactionDate | date: 'mediumDate' }}</td>
+          <td>{{ typeLabel(transaction.transactionType) | translate }}</td>
+          <td>{{ transaction.referenceNumber }}</td>
+          <td>{{ transaction.description }}</td>
+          <td>{{ transaction.incomingAmount ? formatMoney(transaction.incomingAmount) : '—' }}</td>
+          <td>{{ transaction.outgoingAmount ? formatMoney(transaction.outgoingAmount) : '—' }}</td>
+          <td>{{ formatMoney(transaction.balanceAfterTransaction) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</article>

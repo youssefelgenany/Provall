@@ -1,0 +1,20 @@
+<div class="pin-input" [class.pin-input--shake]="shaking()" role="group" aria-label="PIN entry">
+  @for (digit of digits(); track $index; let i = $index) {
+    <input
+      #pinBox
+      class="pin-input__box"
+      [class.pin-input__box--filled]="!!digit"
+      type="password"
+      inputmode="numeric"
+      pattern="[0-9]*"
+      maxlength="1"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      [value]="digit"
+      (input)="onInput(i, $event)"
+      (keydown)="onKeydown(i, $event)"
+      (paste)="onPaste($event)"
+    />
+  }
+</div>

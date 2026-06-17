@@ -48,16 +48,21 @@ public class DashboardService : IDashboardService
         var clientRepository = _unitOfWork.Repository<Client>();
         var orderRepository = _unitOfWork.Repository<Models.Order>();
         var paymentRepository = _unitOfWork.Repository<Payment>();
+        var supplierRepository = _unitOfWork.Repository<Supplier>();
 
         var clients = await clientRepository.GetAllAsync(cancellationToken);
         var orders = await orderRepository.GetAllAsync(cancellationToken);
         var payments = await paymentRepository.GetAllAsync(cancellationToken);
+        var suppliers = await supplierRepository.GetAllAsync(cancellationToken);
 
         var summary = new AdminDashboardSummaryDto
         {
             TotalClients = clients.Count,
             TotalOrders = orders.Count,
-            TotalPayments = payments.Count
+            TotalPayments = payments.Count,
+            TotalSuppliers = suppliers.Count,
+            TotalSupplierDebt = suppliers.Sum(s => s.CurrentDebt),
+            TotalSupplierCredit = suppliers.Sum(s => s.CurrentCredit)
         };
 
         return ApiResponseHelper.SuccessResponse(summary, "Admin dashboard summary retrieved successfully.");

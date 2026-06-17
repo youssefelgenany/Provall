@@ -1,0 +1,333 @@
+<div class="payments-page page-content">
+  <header class="payments-page__header">
+    <div class="payments-page__header-text">
+      <h1 class="payments-page__title">{{ 'PAYMENTS.TITLE' | translate }}</h1>
+      <p class="payments-page__subtitle">{{ 'PAYMENTS.SUBTITLE' | translate }}</p>
+    </div>
+
+    <div class="payments-page__header-actions">
+      <div class="payments-page__export-group">
+        <button
+          type="button"
+          mat-stroked-button
+          class="payments-page__btn payments-page__btn--secondary payments-page__export-main"
+          [disabled]="exporting() || loading() || filteredPayments().length === 0"
+          (click)="exportPaymentsPdf('EN')"
+        >
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          {{ exporting() ? ('PAYMENTS.ACTIONS.EXPORTING' | translate) : ('PAYMENTS.ACTIONS.EXPORT' | translate) }}
+        </button>
+        <button
+          type="button"
+          mat-stroked-button
+          class="payments-page__btn payments-page__btn--secondary payments-page__export-toggle"
+          [disabled]="exporting() || loading() || filteredPayments().length === 0"
+          [matMenuTriggerFor]="paymentsExportMenu"
+          [attr.aria-label]="'PAYMENTS.ACTIONS.EXPORT' | translate"
+        >
+          <mat-icon fontSet="material-symbols-outlined">arrow_drop_down</mat-icon>
+        </button>
+      </div>
+      <mat-menu #paymentsExportMenu="matMenu" xPosition="before">
+        <button mat-menu-item type="button" (click)="exportPaymentsPdf('EN')">
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          <span>{{ 'PAYMENTS.ACTIONS.EXPORT_ENGLISH_PDF' | translate }}</span>
+        </button>
+        <button mat-menu-item type="button" (click)="exportPaymentsPdf('AR')">
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          <span>{{ 'PAYMENTS.ACTIONS.EXPORT_ARABIC_PDF' | translate }}</span>
+        </button>
+      </mat-menu>
+
+      <button
+        type="button"
+        mat-flat-button
+        color="primary"
+        class="payments-page__btn payments-page__btn--primary"
+        [disabled]="loading()"
+        (click)="openRecordDialog()"
+      >
+        <mat-icon fontSet="material-symbols-outlined">add_circle</mat-icon>
+        {{ 'PAYMENTS.ACTIONS.RECORD_PAYMENT' | translate }}
+      </button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" class="payments-page__progress"></mat-progress-bar>
+  }
+
+  <section class="payments-page__section">
+    @if (loading()) {
+      <div class="payments-page__cards">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="summary-card provall-surface summary-card--skeleton">
+            <div class="skeleton skeleton--icon"></div>
+            <div class="skeleton skeleton--label"></div>
+            <div class="skeleton skeleton--value"></div>
+          </div>
+        }
+      </div>
+    } @else if (loadError()) {
+      <div class="empty-state provall-surface">
+        <mat-icon fontSet="material-symbols-outlined">error</mat-icon>
+        <p>{{ 'PAYMENTS.ERRORS.LOAD_FAILED' | translate }}</p>
+      </div>
+    } @else {
+      <div class="payments-page__cards">
+        @for (card of summaryCards(); track card.key) {
+          <article class="summary-card provall-surface">
+            <div class="summary-card__icon-wrap">
+              <mat-icon class="summary-card__icon" fontSet="material-symbols-outlined">{{ card.icon }}</mat-icon>
+            </div>
+            <p class="summary-card__label">{{ card.labelKey | translate }}</p>
+            <p class="summary-card__value">{{ card.value }}</p>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="payments-page__filters provall-surface provall-surface--static" aria-label="Filters">
+    <div class="payments-filters">
+      <label class="payments-filters__search">
+        <mat-icon class="payments-filters__search-icon" fontSet="material-symbols-outlined">search</mat-icon>
+        <input
+          type="search"
+          class="payments-filters__search-input"
+          [value]="searchQuery()"
+          [placeholder]="'PAYMENTS.FILTERS.SEARCH' | translate"
+          (input)="onSearchInput($any($event.target).value)"
+        />
+      </label>
+
+      <mat-select
+        class="payments-filters__select provall-mat-select"
+        panelClass="provall-mat-select-panel"
+        [placeholder]="'PAYMENTS.FILTERS.METHOD' | translate"
+        [value]="methodFilter()"
+        (valueChange)="onMethodChange($event)"
+      >
+        <mat-option value="ALL">{{ 'PAYMENTS.FILTERS.ALL_METHODS' | translate }}</mat-option>
+        @for (method of paymentMethods; track method) {
+          <mat-option [value]="method">{{ methodFilterLabel(method) | translate }}</mat-option>
+        }
+      </mat-select>
+
+      <div class="payments-filters__date">
+        <span class="payments-filters__date-label">{{ 'PAYMENTS.FILTERS.FROM_DATE' | translate }}</span>
+        <provall-date-picker
+          class="payments-filters__date-picker"
+          [value]="dateFrom()"
+          (valueChange)="onDateFromChange($event)"
+        />
+      </div>
+
+      <div class="payments-filters__date">
+        <span class="payments-filters__date-label">{{ 'PAYMENTS.FILTERS.TO_DATE' | translate }}</span>
+        <provall-date-picker
+          class="payments-filters__date-picker"
+          [value]="dateTo()"
+          (valueChange)="onDateToChange($event)"
+        />
+      </div>
+
+      <button
+        type="button"
+        mat-stroked-button
+        class="payments-filters__reset"
+        [disabled]="!hasActiveFilters()"
+        (click)="resetFilters()"
+      >
+        {{ 'PAYMENTS.FILTERS.RESET_FILTERS' | translate }}
+      </button>
+    </div>
+  </section>
+
+  <section class="payments-page__table-section provall-surface provall-surface--static">
+    @if (!loading() && !loadError()) {
+      <div class="payments-table-wrap">
+        <table class="payments-table">
+          <thead>
+            <tr>
+              <th>{{ 'PAYMENTS.TABLE.ID' | translate }}</th>
+              <th>{{ 'PAYMENTS.TABLE.DATE' | translate }}</th>
+              <th>{{ 'PAYMENTS.TABLE.CLIENT' | translate }}</th>
+              <th>{{ 'PAYMENTS.TABLE.PHONE' | translate }}</th>
+              <th>{{ 'PAYMENTS.TABLE.AMOUNT' | translate }}</th>
+              <th>{{ 'PAYMENTS.TABLE.METHOD' | translate }}</th>
+              <th>{{ 'PAYMENTS.TABLE.REFERENCE' | translate }}</th>
+              <th>{{ 'PAYMENTS.TABLE.NOTES' | translate }}</th>
+              <th>{{ 'PAYMENTS.TABLE.ACTIONS' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (payment of filteredPayments(); track payment.paymentId) {
+              <tr
+                class="payments-table__row"
+                [class.payments-table__row--expanded]="isExpanded(payment.paymentId)"
+              >
+                <td>#{{ payment.paymentId }}</td>
+                <td>{{ payment.createdAt | date: 'mediumDate' }}</td>
+                <td>{{ clientName(payment) }}</td>
+                <td>{{ payment.clientPhone || '—' }}</td>
+                <td class="payments-table__money">{{ formatMoney(payment.amount) }}</td>
+                <td>{{ methodLabel(payment) | translate }}</td>
+                <td>{{ payment.reference || '—' }}</td>
+                <td class="payments-table__notes">{{ payment.notes || '—' }}</td>
+                <td class="payments-table__actions">
+                  <button
+                    type="button"
+                    mat-icon-button
+                    class="payments-table__action-btn"
+                    [class.payments-table__action-btn--active]="isExpanded(payment.paymentId)"
+                    [matTooltip]="'PAYMENTS.ACTIONS.VIEW' | translate"
+                    (click)="togglePaymentDetails(payment)"
+                  >
+                    <mat-icon fontSet="material-symbols-outlined">visibility</mat-icon>
+                  </button>
+                </td>
+              </tr>
+
+              @if (isExpanded(payment.paymentId)) {
+                <tr class="payments-table__expand-row">
+                  <td colspan="9">
+                    <div class="payment-details-panel">
+                      <div class="payment-details-panel__header">
+                        <div>
+                          <h3 class="payment-details-panel__title">{{ 'PAYMENTS.DETAILS.TITLE' | translate }}</h3>
+                          <p class="payment-details-panel__subtitle">
+                            {{ paymentReference(payment) }}
+                            <span class="payment-details-panel__meta">
+                              · {{ clientName(payment) }}
+                            </span>
+                          </p>
+                        </div>
+                        <div class="payment-details-panel__export">
+                          <button
+                            type="button"
+                            mat-stroked-button
+                            class="payment-details-panel__export-btn"
+                            [disabled]="exportingPaymentId() === payment.paymentId"
+                            (click)="exportPaymentPdf(payment.paymentId, 'EN')"
+                          >
+                            <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+                            {{ 'PAYMENTS.ACTIONS.EXPORT_ENGLISH_REPORT' | translate }}
+                          </button>
+                          <button
+                            type="button"
+                            mat-stroked-button
+                            class="payment-details-panel__export-btn"
+                            [disabled]="exportingPaymentId() === payment.paymentId"
+                            (click)="exportPaymentPdf(payment.paymentId, 'AR')"
+                          >
+                            <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+                            {{ 'PAYMENTS.ACTIONS.EXPORT_ARABIC_REPORT' | translate }}
+                          </button>
+                        </div>
+                      </div>
+
+                      @if (detailLoading()) {
+                        <p class="payment-details-panel__loading">{{ 'PAYMENTS.DETAILS.LOADING' | translate }}</p>
+                      } @else if (detailError()) {
+                        <p class="payment-details-panel__empty">{{ 'PAYMENTS.ERRORS.LOAD_FAILED' | translate }}</p>
+                      } @else if (detailContext(); as detail) {
+                        <section class="payment-details-panel__section">
+                          <h4 class="payment-details-panel__section-title">{{ 'PAYMENTS.DETAILS.PAYMENT_INFO' | translate }}</h4>
+                          <dl class="payment-details-panel__info-grid">
+                            <div>
+                              <dt>{{ 'PAYMENTS.DETAILS.PAYMENT_REFERENCE' | translate }}</dt>
+                              <dd>{{ paymentReference(detail.payment) }}</dd>
+                            </div>
+                            <div>
+                              <dt>{{ 'PAYMENTS.DETAILS.RECORDED_BY' | translate }}</dt>
+                              <dd>{{ detail.payment.createdByUserName || '—' }}</dd>
+                            </div>
+                            <div>
+                              <dt>{{ 'PAYMENTS.DETAILS.RECORDED_AT' | translate }}</dt>
+                              <dd>{{ detail.payment.createdAt | date: 'medium' }}</dd>
+                            </div>
+                            <div>
+                              <dt>{{ 'PAYMENTS.TABLE.AMOUNT' | translate }}</dt>
+                              <dd>{{ formatMoney(detail.payment.amount) }}</dd>
+                            </div>
+                            <div>
+                              <dt>{{ 'PAYMENTS.TABLE.METHOD' | translate }}</dt>
+                              <dd>{{ methodLabel(detail.payment) | translate }}</dd>
+                            </div>
+                            <div>
+                              <dt>{{ 'PAYMENTS.DETAILS.PAYMENT_TYPE' | translate }}</dt>
+                              <dd>{{ paymentTypeLabel(detail.payment) | translate }}</dd>
+                            </div>
+                            <div>
+                              <dt>{{ 'PAYMENTS.TABLE.NOTES' | translate }}</dt>
+                              <dd>{{ detail.payment.notes || '—' }}</dd>
+                            </div>
+                          </dl>
+                        </section>
+
+                        <section class="payment-details-panel__section">
+                          <h4 class="payment-details-panel__section-title">{{ 'PAYMENTS.DETAILS.CLIENT_INFO' | translate }}</h4>
+                          <dl class="payment-details-panel__info-grid">
+                            <div>
+                              <dt>{{ 'PAYMENTS.DETAILS.CLIENT_ID' | translate }}</dt>
+                              <dd>{{ detail.client.clientId }}</dd>
+                            </div>
+                            <div>
+                              <dt>{{ 'PAYMENTS.DETAILS.ENGLISH_NAME' | translate }}</dt>
+                              <dd>{{ detail.client.clientNameEn || '—' }}</dd>
+                            </div>
+                            <div>
+                              <dt>{{ 'PAYMENTS.DETAILS.ARABIC_NAME' | translate }}</dt>
+                              <dd>{{ detail.client.clientNameAr || '—' }}</dd>
+                            </div>
+                            <div>
+                              <dt>{{ 'PAYMENTS.TABLE.PHONE' | translate }}</dt>
+                              <dd>{{ detail.client.phoneNumber || '—' }}</dd>
+                            </div>
+                          </dl>
+                        </section>
+
+                        <section class="payment-details-panel__section">
+                          <h4 class="payment-details-panel__section-title">{{ 'PAYMENTS.DETAILS.ORDER_INFO' | translate }}</h4>
+                          <dl class="payment-details-panel__info-grid">
+                            <div>
+                              <dt>{{ 'PAYMENTS.DETAILS.RELATED_ORDER' | translate }}</dt>
+                              <dd>
+                                @if (detail.order) {
+                                  {{ detail.order.orderNumber || ('#' + detail.order.orderId) }}
+                                } @else {
+                                  —
+                                }
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>{{ 'PAYMENTS.DETAILS.ORDER_TOTAL' | translate }}</dt>
+                              <dd>{{ detail.order ? formatMoney(detail.order.totalAmount) : '—' }}</dd>
+                            </div>
+                            <div>
+                              <dt>{{ 'PAYMENTS.DETAILS.PAID_AMOUNT' | translate }}</dt>
+                              <dd>{{ detail.order ? formatMoney(detail.order.amountPaidAtPurchase) : '—' }}</dd>
+                            </div>
+                            <div>
+                              <dt>{{ 'PAYMENTS.DETAILS.REMAINING_AMOUNT' | translate }}</dt>
+                              <dd>{{ detail.order ? formatMoney(detail.payment.remainingBalance) : '—' }}</dd>
+                            </div>
+                          </dl>
+                        </section>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            } @empty {
+              <tr>
+                <td colspan="9" class="payments-table__empty">{{ 'PAYMENTS.TABLE.EMPTY' | translate }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

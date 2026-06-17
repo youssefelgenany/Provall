@@ -19,7 +19,7 @@ public class ProductInventoryController : BaseApiController
     }
 
     [HttpGet]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
+    [Authorize(Roles = AppRoles.Both)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<ProductInventoryDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<ProductInventoryDto>>>> GetAll(
         CancellationToken cancellationToken)
@@ -29,7 +29,7 @@ public class ProductInventoryController : BaseApiController
     }
 
     [HttpGet("{id:int}")]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
+    [Authorize(Roles = AppRoles.Both)]
     [ProducesResponseType(typeof(ApiResponse<ProductInventoryDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<ProductInventoryDto>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<ProductInventoryDto>>> GetById(
@@ -41,19 +41,24 @@ public class ProductInventoryController : BaseApiController
     }
 
     [HttpPost]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
+    [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<ProductInventoryDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<ProductInventoryDto>), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<ProductInventoryDto>>> Create(
         [FromBody] CreateProductInventoryDto request,
         CancellationToken cancellationToken)
     {
-        var result = await _productInventoryService.CreateAsync(request, cancellationToken);
+        if (!TryGetCurrentUserId(out var userId, out var unauthorizedResult))
+        {
+            return unauthorizedResult!;
+        }
+
+        var result = await _productInventoryService.CreateAsync(request, userId, cancellationToken);
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.WarehouseManager}")]
+    [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<ProductInventoryDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<ProductInventoryDto>), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse<ProductInventoryDto>), StatusCodes.Status404NotFound)]
@@ -62,7 +67,12 @@ public class ProductInventoryController : BaseApiController
         [FromBody] UpdateProductInventoryDto request,
         CancellationToken cancellationToken)
     {
-        var result = await _productInventoryService.UpdateAsync(id, request, cancellationToken);
+        if (!TryGetCurrentUserId(out var userId, out var unauthorizedResult))
+        {
+            return unauthorizedResult!;
+        }
+
+        var result = await _productInventoryService.UpdateAsync(id, request, userId, cancellationToken);
 
         if (result.Success)
         {
@@ -81,7 +91,12 @@ public class ProductInventoryController : BaseApiController
         int id,
         CancellationToken cancellationToken)
     {
-        var result = await _productInventoryService.DeleteAsync(id, cancellationToken);
+        if (!TryGetCurrentUserId(out var userId, out var unauthorizedResult))
+        {
+            return unauthorizedResult!;
+        }
+
+        var result = await _productInventoryService.DeleteAsync(id, userId, cancellationToken);
 
         if (result.Success)
         {

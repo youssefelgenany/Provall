@@ -1,0 +1,61 @@
+.inventory-item__arabic {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--provall-text-secondary);
+}
+
+.inventory-item__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--provall-primary);
+  font-weight: 600;
+}
+
+.inventory-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.inventory-filters__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.inventory-filters__chip {
+  border: 1px solid var(--provall-border);
+  background: var(--provall-card);
+  color: var(--provall-text-secondary);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &--active {
+    background: var(--provall-primary);
+    border-color: var(--provall-primary);
+    color: #fff;
+  }
+}
+
+.inventory-filters__type {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--provall-text-secondary);
+
+  select {
+    min-height: var(--provall-touch-min);
+    border: 1px solid var(--provall-border);
+    border-radius: var(--provall-radius-input);
+    padding: 0 12px;
+    background: var(--provall-card);
+    color: var(--provall-text);
+  }
+}

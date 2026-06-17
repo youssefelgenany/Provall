@@ -1,0 +1,216 @@
+<article class="printable-report" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'" id="client-report-print">
+  <header class="printable-report__header">
+    <h1 class="printable-report__brand">{{ labels().brand }}</h1>
+    <p class="printable-report__title">{{ labels().title }}</p>
+    <p class="printable-report__meta">
+      {{ client().clientNameAr || '—' }} / {{ client().clientNameEn || '—' }}
+    </p>
+    <p class="printable-report__meta">{{ labels().exported }}: {{ formatExportedAt() }}</p>
+    <p class="printable-report__meta">{{ labels().clientId }}: {{ client().clientId }}</p>
+  </header>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels().section1 }}</h2>
+    <dl class="printable-report__grid">
+      <div>
+        <dt>{{ labels().clientId }}</dt>
+        <dd>{{ client().clientId }}</dd>
+      </div>
+      <div>
+        <dt>الاسم الإنجليزي</dt>
+        <dd>{{ client().clientNameEn || '—' }}</dd>
+      </div>
+      <div>
+        <dt>الاسم العربي</dt>
+        <dd>{{ client().clientNameAr || '—' }}</dd>
+      </div>
+      <div>
+        <dt>رقم الهاتف</dt>
+        <dd>{{ client().phoneNumber || '—' }}</dd>
+      </div>
+      <div>
+        <dt>الرصيد الافتتاحي</dt>
+        <dd>{{ formatMoney(client().openingBalance) }}</dd>
+      </div>
+      <div>
+        <dt>المديونية الحالية</dt>
+        <dd>{{ formatMoney(client().currentDebt) }}</dd>
+      </div>
+      <div>
+        <dt>الرصيد الدائن</dt>
+        <dd>{{ formatMoney(client().currentBalance) }}</dd>
+      </div>
+      <div>
+        <dt>إجمالي المبيعات</dt>
+        <dd>{{ formatMoney(client().yearlySales) }}</dd>
+      </div>
+      <div>
+        <dt>إجمالي المدفوعات</dt>
+        <dd>{{ formatMoney(client().totalPaid) }}</dd>
+      </div>
+      <div>
+        <dt>إجمالي المرتجعات</dt>
+        <dd>{{ formatMoney(client().yearlyRefunds) }}</dd>
+      </div>
+      <div>
+        <dt>صافي الربح</dt>
+        <dd>{{ formatMoney(client().netProfit) }}</dd>
+      </div>
+      <div>
+        <dt>العنوان</dt>
+        <dd>{{ client().address || '—' }}</dd>
+      </div>
+      <div>
+        <dt>تاريخ الإنشاء</dt>
+        <dd>{{ formatDate(client().createdAt) }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels().section2 }}</h2>
+    @if (sortedOrders().length) {
+      <table class="printable-report__table printable-report__table--wide">
+        <thead>
+          <tr>
+            @for (column of labels().orderColumns; track column) {
+              <th>{{ column }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of sortedOrders(); track order.orderId) {
+            <tr>
+              <td>{{ order.orderNumber }}</td>
+              <td>{{ formatDate(order.createdAt) }}</td>
+              <td>{{ orderStatus(order.status) }}</td>
+              <td>{{ paymentMethod(order.paymentMethod) }}</td>
+              <td>{{ orderPaymentType(order) }}</td>
+              <td>{{ formatMoney(order.totalAmount) }}</td>
+              <td>{{ formatMoney(order.amountPaidAtPurchase) }}</td>
+              <td>{{ formatMoney(order.remainingBalance) }}</td>
+              <td>{{ order.notes?.trim() || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="5">{{ labels().grandTotal }}</td>
+            <td>{{ formatMoney(ordersTotal()) }}</td>
+            <td colspan="3"></td>
+          </tr>
+        </tfoot>
+      </table>
+    } @else {
+      <p class="printable-report__empty">{{ labels().noOrders }}</p>
+    }
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels().section3 }}</h2>
+    @if (sortedPayments().length) {
+      <table class="printable-report__table">
+        <thead>
+          <tr>
+            @for (column of labels().paymentColumns; track column) {
+              <th>{{ column }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (payment of sortedPayments(); track payment.paymentId) {
+            <tr>
+              <td>{{ formatDate(payment.createdAt) }}</td>
+              <td>{{ formatMoney(payment.amount) }}</td>
+              <td>{{ paymentMethod(payment.paymentMethod) }}</td>
+              <td>#{{ payment.paymentId }}</td>
+              <td>{{ payment.notes?.trim() || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>{{ labels().totalPayments }}</td>
+            <td>{{ formatMoney(paymentsTotal()) }}</td>
+            <td colspan="3"></td>
+          </tr>
+        </tfoot>
+      </table>
+    } @else {
+      <p class="printable-report__empty">{{ labels().noPayments }}</p>
+    }
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels().section4 }}</h2>
+    @if (sortedRefunds().length) {
+      <table class="printable-report__table">
+        <thead>
+          <tr>
+            @for (column of labels().refundColumns; track column) {
+              <th>{{ column }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (refund of sortedRefunds(); track refund.refundId) {
+            <tr>
+              <td>{{ formatDate(refund.createdAt) }}</td>
+              <td>{{ formatMoney(refund.refundAmount) }}</td>
+              <td>{{ refundMethod(refund.refundMethod) }}</td>
+              <td>{{ refund.notes?.trim() || '—' }}</td>
+              <td>{{ refund.createdByUserName || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">{{ labels().totalRefunded }}</td>
+            <td>{{ formatMoney(refundsTotal()) }}</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    } @else {
+      <p class="printable-report__empty">{{ labels().noRefunds }}</p>
+    }
+  </section>
+
+  <section class="printable-report__section">
+    <h2 class="printable-report__section-title">{{ labels().section5 }}</h2>
+    <div class="printable-report__totals">
+      <div class="printable-report__totals-row">
+        <span>الرصيد الافتتاحي</span>
+        <strong>{{ formatMoney(client().openingBalance) }}</strong>
+      </div>
+      <div class="printable-report__totals-row">
+        <span>إجمالي المبيعات</span>
+        <strong>{{ formatMoney(client().yearlySales) }}</strong>
+      </div>
+      <div class="printable-report__totals-row">
+        <span>إجمالي المدفوعات</span>
+        <strong>{{ formatMoney(client().totalPaid) }}</strong>
+      </div>
+      <div class="printable-report__totals-row">
+        <span>إجمالي المرتجعات</span>
+        <strong>{{ formatMoney(client().yearlyRefunds) }}</strong>
+      </div>
+      <div class="printable-report__totals-row">
+        <span>المديونية الحالية</span>
+        <strong>{{ formatMoney(client().currentDebt) }}</strong>
+      </div>
+      <div class="printable-report__totals-row">
+        <span>الرصيد الدائن</span>
+        <strong>{{ formatMoney(client().currentBalance) }}</strong>
+      </div>
+      <div class="printable-report__totals-row">
+        <span>صافي الربح</span>
+        <strong>{{ formatMoney(client().netProfit) }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <footer class="printable-report__footer">
+    {{ labels().footer }} {{ client().clientNameAr || client().clientNameEn || labels().title }}
+  </footer>
+</article>

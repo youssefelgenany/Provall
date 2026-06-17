@@ -1,4 +1,5 @@
 using AutoMapper;
+using Proval.API.Constants;
 using Proval.API.DTOs.Common;
 using Proval.API.DTOs.Orders;
 using Proval.API.DTOs.StockTransactions;
@@ -16,15 +17,21 @@ public class OrderService : IOrderService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IStockTransactionService _stockTransactionService;
+    private readonly ITreasuryService _treasuryService;
+    private readonly IAuditService _auditService;
 
     public OrderService(
         IUnitOfWork unitOfWork,
         IMapper mapper,
-        IStockTransactionService stockTransactionService)
+        IStockTransactionService stockTransactionService,
+        ITreasuryService treasuryService,
+        IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _stockTransactionService = stockTransactionService;
+        _treasuryService = treasuryService;
+        _auditService = auditService;
     }
 
     public async Task<ApiResponse<IReadOnlyList<OrderDto>>> GetAllAsync(
@@ -75,6 +82,7 @@ public class OrderService : IOrderService
     public async Task<ApiResponse<OrderDto>> CreateAsync(
         CreateOrderDto request,
         int userId,
+        bool warehouseRestrictions = false,
         CancellationToken cancellationToken = default)
     {
         var clientRepository = _unitOfWork.Repository<Client>();
@@ -85,67 +93,59 @@ public class OrderService : IOrderService
             return ApiResponseHelper.ErrorResponse<OrderDto>("Client not found.");
         }
 
-        var inventoryRepository = _unitOfWork.Repository<ProductInventory>();
-        var batchRepository = _unitOfWork.Repository<ProductBatch>();
-        var productIds = request.Items.Select(i => i.ProductInventoryId).ToHashSet();
-        var inventories = (await inventoryRepository.FindAsync(
-            pi => productIds.Contains(pi.ProductInventoryId),
-            cancellationToken)).ToDictionary(pi => pi.ProductInventoryId);
-
-        foreach (var productId in productIds)
+        if (warehouseRestrictions)
         {
-            if (!inventories.TryGetValue(productId, out var inventory))
+            if (!string.Equals(request.PaymentType, OrderPaymentType.PayLater, StringComparison.Ordinal)
+                || request.AmountPaidAtPurchase > 0
+                || !string.IsNullOrWhiteSpace(request.PaymentMethod))
             {
                 return ApiResponseHelper.ErrorResponse<OrderDto>(
-                    $"Product inventory item {productId} not found.");
+                    "Warehouse users cannot record payments when creating orders.");
             }
 
-            if (inventory.IsArchived)
-            {
-                return ApiResponseHelper.ErrorResponse<OrderDto>(
-                    $"Product inventory item {productId} is archived.");
-            }
+            request.PaymentType = OrderPaymentType.PayLater;
+            request.AmountPaidAtPurchase = 0;
+            request.PaymentMethod = null;
         }
 
-        var aggregatedQuantities = request.Items
-            .GroupBy(i => i.ProductInventoryId)
-            .ToDictionary(g => g.Key, g => g.Sum(i => i.Quantity));
-
-        var utcNow = DateTime.UtcNow;
-
-        foreach (var (productInventoryId, quantity) in aggregatedQuantities)
+        var validationResult = await ValidateOrderItemsAsync(request.Items, cancellationToken);
+        if (!validationResult.Success)
         {
-            var batches = await batchRepository.FindAsync(
-                pb => pb.ProductInventoryId == productInventoryId,
-                cancellationToken);
-
-            var allocations = FefoBatchSelector.Allocate(batches, quantity, utcNow);
-
-            if (allocations.Count == 0)
-            {
-                return ApiResponseHelper.ErrorResponse<OrderDto>(
-                    $"Insufficient non-expired stock for product inventory item {productInventoryId}.");
-            }
+            return ApiResponseHelper.ErrorResponse<OrderDto>(validationResult.Message!);
         }
 
         var totalAmount = request.Items.Sum(i => i.Quantity * i.UnitPrice);
         var orderNumber = await GenerateOrderNumberAsync(cancellationToken);
+        var orderDate = request.OrderDate?.ToUniversalTime() ?? DateTime.UtcNow;
+
+        var (amountPaid, remainingBalance, paymentStatus) = OrderPaymentHelper.Resolve(
+            request.PaymentType,
+            totalAmount,
+            request.AmountPaidAtPurchase);
+
+        var createdByUserName = await UserDisplayHelper.ResolveUserNameAsync(_unitOfWork, userId, cancellationToken);
 
         var order = new Models.Order
         {
             OrderNumber = orderNumber,
             ClientId = request.ClientId,
             TotalAmount = totalAmount,
-            AmountPaidAtPurchase = request.AmountPaidAtPurchase,
+            AmountPaidAtPurchase = amountPaid,
+            RemainingBalance = remainingBalance,
+            PaymentStatus = paymentStatus,
+            PaymentMethod = string.IsNullOrWhiteSpace(request.PaymentMethod) ? null : request.PaymentMethod,
             Notes = request.Notes,
             CreatedByUserId = userId,
-            CreatedAt = utcNow
+            CreatedByUserName = createdByUserName,
+            CreatedAt = orderDate,
+            Status = OrderStatus.Completed
         };
 
         var orderRepository = _unitOfWork.Repository<Models.Order>();
         await orderRepository.AddAsync(order, cancellationToken);
 
         var orderDetailRepository = _unitOfWork.Repository<OrderDetail>();
+        var saleNote = RefundBatchAllocator.BuildOrderSaleNote(orderNumber);
 
         foreach (var item in request.Items)
         {
@@ -153,6 +153,7 @@ public class OrderService : IOrderService
             {
                 Order = order,
                 ProductInventoryId = item.ProductInventoryId,
+                ProductBatchId = null,
                 Quantity = item.Quantity,
                 UnitPrice = item.UnitPrice
             };
@@ -160,17 +161,20 @@ public class OrderService : IOrderService
             await orderDetailRepository.AddAsync(detail, cancellationToken);
         }
 
+        var aggregatedQuantities = request.Items
+            .GroupBy(i => i.ProductInventoryId)
+            .ToDictionary(g => g.Key, g => g.Sum(i => i.Quantity));
+
         foreach (var (productInventoryId, quantity) in aggregatedQuantities)
         {
-            var saleRequest = new CreateSaleTransactionDto
-            {
-                ProductInventoryId = productInventoryId,
-                Quantity = quantity,
-                Notes = RefundBatchAllocator.BuildOrderSaleNote(orderNumber)
-            };
-
             var saleResult = await _stockTransactionService.SaleAsync(
-                saleRequest,
+                new CreateSaleTransactionDto
+                {
+                    ProductInventoryId = productInventoryId,
+                    ProductBatchId = null,
+                    Quantity = quantity,
+                    Notes = saleNote
+                },
                 userId,
                 cancellationToken,
                 saveChanges: false);
@@ -181,13 +185,375 @@ public class OrderService : IOrderService
             }
         }
 
-        ClientAccountHelper.ApplyOrder(client, totalAmount, request.AmountPaidAtPurchase);
+        var accounting = ClientAccountHelper.ApplyOrder(client, totalAmount, amountPaid);
+        order.BalanceApplied = accounting.BalanceApplied;
+        order.DebtCreated = accounting.DebtCreated;
+        order.BalanceCredited = accounting.BalanceCredited;
+
         clientRepository.Update(client);
+
+        if (!warehouseRestrictions)
+        {
+            var paymentRepository = _unitOfWork.Repository<Payment>();
+            await paymentRepository.AddAsync(new Payment
+            {
+                Order = order,
+                ClientId = client.ClientId,
+                Amount = amountPaid,
+                PaymentStatus = paymentStatus,
+                RemainingBalance = remainingBalance,
+                PaymentMethod = order.PaymentMethod,
+                Notes = $"Initial payment for {orderNumber}",
+                CreatedAt = orderDate,
+                CreatedByUserId = userId
+            }, cancellationToken);
+
+            if (amountPaid > 0)
+            {
+                await _treasuryService.RecordPaymentReceivedAsync(
+                    amountPaid,
+                    orderNumber,
+                    $"Payment received for order {orderNumber}",
+                    userId,
+                    orderDate,
+                    cancellationToken,
+                    saveChanges: false);
+            }
+        }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+        var auditUser = await AuditLoggingHelper.BuildAuditUserAsync(_unitOfWork, userId, cancellationToken);
+        await AuditLoggingHelper.LogAndSaveAsync(
+            _auditService,
+            _unitOfWork,
+            auditUser,
+            AuditActionTypes.Create,
+            AuditEntityTypes.Order,
+            order.OrderId.ToString(),
+            $"Order {order.OrderNumber} created",
+            null,
+            AuditEntitySnapshots.Order(order),
+            cancellationToken);
+
         var dto = (await MapToDtosAsync([order], cancellationToken))[0];
         return ApiResponseHelper.SuccessResponse(dto, "Order created successfully.");
+    }
+
+    public async Task<ApiResponse<OrderDto>> UpdateAsync(
+        int id,
+        UpdateOrderDto request,
+        int userId,
+        CancellationToken cancellationToken = default)
+    {
+        var orderRepository = _unitOfWork.Repository<Models.Order>();
+        var order = await orderRepository.GetByIdAsync([id], cancellationToken);
+
+        if (order is null)
+        {
+            return ApiResponseHelper.ErrorResponse<OrderDto>("Order not found.");
+        }
+
+        if (order.Status == OrderStatus.Refunded)
+        {
+            return ApiResponseHelper.ErrorResponse<OrderDto>("Refunded orders cannot be edited.");
+        }
+
+        var refundRepository = _unitOfWork.Repository<Refund>();
+        var refunds = await refundRepository.FindAsync(r => r.OrderId == id, cancellationToken);
+
+        if (refunds.Count > 0)
+        {
+            return ApiResponseHelper.ErrorResponse<OrderDto>(
+                "Orders with refunds cannot be edited. Delete refunds first.");
+        }
+
+        var auditOldSnapshot = AuditEntitySnapshots.Order(order);
+
+        var validationResult = await ValidateOrderItemsAsync(request.Items, cancellationToken);
+        if (!validationResult.Success)
+        {
+            return ApiResponseHelper.ErrorResponse<OrderDto>(validationResult.Message!);
+        }
+
+        var clientRepository = _unitOfWork.Repository<Client>();
+        var oldClient = await clientRepository.GetByIdAsync([order.ClientId], cancellationToken);
+
+        if (oldClient is null)
+        {
+            return ApiResponseHelper.ErrorResponse<OrderDto>("Client not found.");
+        }
+
+        var orderDetailRepository = _unitOfWork.Repository<OrderDetail>();
+        var existingDetails = await orderDetailRepository.FindAsync(od => od.OrderId == id, cancellationToken);
+        var restoreNote = $"Order {order.OrderNumber} updated";
+
+        var restoreResult = await OrderStockHelper.RestoreSaleStockAsync(
+            _unitOfWork,
+            _stockTransactionService,
+            order.OrderNumber,
+            userId,
+            restoreNote,
+            cancellationToken);
+
+        if (!restoreResult.Success)
+        {
+            return ApiResponseHelper.ErrorResponse<OrderDto>(
+                restoreResult.Message ?? "Failed to restore stock while editing the order.");
+        }
+
+        var oldSnapshot = new OrderAccountingSnapshot(
+            order.BalanceApplied,
+            order.DebtCreated,
+            order.BalanceCredited);
+
+        ClientAccountHelper.ReverseOrder(
+            oldClient,
+            order.TotalAmount,
+            oldSnapshot,
+            order.AmountPaidAtPurchase);
+
+        clientRepository.Update(oldClient);
+
+        foreach (var detail in existingDetails)
+        {
+            orderDetailRepository.Delete(detail);
+        }
+
+        var newClient = order.ClientId == request.ClientId
+            ? oldClient
+            : await clientRepository.GetByIdAsync([request.ClientId], cancellationToken);
+
+        if (newClient is null)
+        {
+            return ApiResponseHelper.ErrorResponse<OrderDto>("Client not found.");
+        }
+
+        var totalAmount = request.Items.Sum(i => i.Quantity * i.UnitPrice);
+        var saleNote = RefundBatchAllocator.BuildOrderSaleNote(order.OrderNumber);
+
+        foreach (var item in request.Items)
+        {
+            var detail = new OrderDetail
+            {
+                OrderId = order.OrderId,
+                ProductInventoryId = item.ProductInventoryId,
+                ProductBatchId = null,
+                Quantity = item.Quantity,
+                UnitPrice = item.UnitPrice
+            };
+
+            await orderDetailRepository.AddAsync(detail, cancellationToken);
+        }
+
+        var aggregatedQuantities = request.Items
+            .GroupBy(i => i.ProductInventoryId)
+            .ToDictionary(g => g.Key, g => g.Sum(i => i.Quantity));
+
+        foreach (var (productInventoryId, quantity) in aggregatedQuantities)
+        {
+            var saleResult = await _stockTransactionService.SaleAsync(
+                new CreateSaleTransactionDto
+                {
+                    ProductInventoryId = productInventoryId,
+                    ProductBatchId = null,
+                    Quantity = quantity,
+                    Notes = saleNote
+                },
+                userId,
+                cancellationToken,
+                saveChanges: false);
+
+            if (!saleResult.Success)
+            {
+                return ApiResponseHelper.ErrorResponse<OrderDto>(saleResult.Message ?? "Stock sale failed.");
+            }
+        }
+
+        var amountPaid = request.AmountPaidAtPurchase;
+        var remainingBalance = Math.Max(0m, totalAmount - amountPaid);
+        var paymentStatus = OrderPaymentHelper.ResolvePaymentStatus(
+            totalAmount,
+            amountPaid,
+            remainingBalance);
+
+        var accounting = ClientAccountHelper.ApplyOrder(
+            newClient,
+            totalAmount,
+            amountPaid);
+
+        order.ClientId = request.ClientId;
+        order.TotalAmount = totalAmount;
+        order.AmountPaidAtPurchase = amountPaid;
+        order.RemainingBalance = remainingBalance;
+        order.PaymentStatus = paymentStatus;
+        order.Notes = request.Notes;
+        order.BalanceApplied = accounting.BalanceApplied;
+        order.DebtCreated = accounting.DebtCreated;
+        order.BalanceCredited = accounting.BalanceCredited;
+        order.Status = OrderStatus.Completed;
+
+        if (request.OrderDate.HasValue)
+        {
+            order.CreatedAt = request.OrderDate.Value.ToUniversalTime();
+        }
+
+        clientRepository.Update(newClient);
+        orderRepository.Update(order);
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var auditUser = await AuditLoggingHelper.BuildAuditUserAsync(_unitOfWork, userId, cancellationToken);
+        await AuditLoggingHelper.LogAndSaveAsync(
+            _auditService,
+            _unitOfWork,
+            auditUser,
+            AuditActionTypes.Update,
+            AuditEntityTypes.Order,
+            order.OrderId.ToString(),
+            $"Order {order.OrderNumber} updated",
+            auditOldSnapshot,
+            AuditEntitySnapshots.Order(order),
+            cancellationToken);
+
+        var dto = (await MapToDtosAsync([order], cancellationToken))[0];
+        return ApiResponseHelper.SuccessResponse(dto, "Order updated successfully.");
+    }
+
+    public async Task<ApiResponse<object>> DeleteAsync(
+        int id,
+        int userId,
+        CancellationToken cancellationToken = default)
+    {
+        var orderRepository = _unitOfWork.Repository<Models.Order>();
+        var order = await orderRepository.GetByIdAsync([id], cancellationToken);
+
+        if (order is null)
+        {
+            return ApiResponseHelper.ErrorResponse<object>("Order not found.");
+        }
+
+        var refundRepository = _unitOfWork.Repository<Refund>();
+        var refunds = await refundRepository.FindAsync(r => r.OrderId == id, cancellationToken);
+
+        if (refunds.Count > 0)
+        {
+            return ApiResponseHelper.ErrorResponse<object>(
+                "Orders with refunds cannot be deleted. Delete refunds first.");
+        }
+
+        var clientRepository = _unitOfWork.Repository<Client>();
+        var client = await clientRepository.GetByIdAsync([order.ClientId], cancellationToken);
+
+        if (client is null)
+        {
+            return ApiResponseHelper.ErrorResponse<object>("Client not found.");
+        }
+
+        var auditOldSnapshot = AuditEntitySnapshots.Order(order);
+
+        var restoreNote = $"Order {order.OrderNumber} deleted";
+
+        var restoreResult = await OrderStockHelper.RestoreSaleStockAsync(
+            _unitOfWork,
+            _stockTransactionService,
+            order.OrderNumber,
+            userId,
+            restoreNote,
+            cancellationToken);
+
+        if (!restoreResult.Success)
+        {
+            return ApiResponseHelper.ErrorResponse<object>(
+                restoreResult.Message ?? "Failed to restore stock while deleting the order.");
+        }
+
+        var snapshot = new OrderAccountingSnapshot(
+            order.BalanceApplied,
+            order.DebtCreated,
+            order.BalanceCredited);
+
+        ClientAccountHelper.ReverseOrder(
+            client,
+            order.TotalAmount,
+            snapshot,
+            order.AmountPaidAtPurchase);
+
+        var paymentRepository = _unitOfWork.Repository<Payment>();
+        var payments = await paymentRepository.FindAsync(p => p.OrderId == id, cancellationToken);
+
+        foreach (var payment in payments)
+        {
+            paymentRepository.Delete(payment);
+        }
+
+        clientRepository.Update(client);
+        orderRepository.Delete(order);
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var auditUser = await AuditLoggingHelper.BuildAuditUserAsync(_unitOfWork, userId, cancellationToken);
+        await AuditLoggingHelper.LogAndSaveAsync(
+            _auditService,
+            _unitOfWork,
+            auditUser,
+            AuditActionTypes.Delete,
+            AuditEntityTypes.Order,
+            id.ToString(),
+            $"Order {order.OrderNumber} deleted",
+            auditOldSnapshot,
+            null,
+            cancellationToken);
+
+        return ApiResponseHelper.SuccessResponse<object>(null!, "Order deleted successfully.");
+    }
+
+    private async Task<(bool Success, string? Message)> ValidateOrderItemsAsync(
+        IReadOnlyList<OrderItemDto> items,
+        CancellationToken cancellationToken)
+    {
+        if (items.Count == 0)
+        {
+            return (false, "At least one order item is required.");
+        }
+
+        var inventoryRepository = _unitOfWork.Repository<ProductInventory>();
+        var batchRepository = _unitOfWork.Repository<ProductBatch>();
+        var productIds = items.Select(i => i.ProductInventoryId).ToHashSet();
+        var inventories = (await inventoryRepository.FindAsync(
+            pi => productIds.Contains(pi.ProductInventoryId),
+            cancellationToken)).ToDictionary(pi => pi.ProductInventoryId);
+
+        var utcNow = DateTime.UtcNow;
+        var aggregatedQuantities = items
+            .GroupBy(i => i.ProductInventoryId)
+            .ToDictionary(g => g.Key, g => g.Sum(i => i.Quantity));
+
+        foreach (var (productInventoryId, quantity) in aggregatedQuantities)
+        {
+            if (!inventories.TryGetValue(productInventoryId, out var inventory))
+            {
+                return (false, $"Product inventory item {productInventoryId} not found.");
+            }
+
+            if (inventory.IsArchived)
+            {
+                return (false, $"Product inventory item {productInventoryId} is archived.");
+            }
+
+            var batches = await batchRepository.FindAsync(
+                pb => pb.ProductInventoryId == productInventoryId,
+                cancellationToken);
+
+            var allocations = FefoBatchSelector.Allocate(batches, quantity, utcNow);
+
+            if (allocations.Count == 0)
+            {
+                return (false, $"Insufficient non-expired stock for product {productInventoryId}.");
+            }
+        }
+
+        return (true, null);
     }
 
     private async Task<string> GenerateOrderNumberAsync(CancellationToken cancellationToken)
@@ -225,6 +591,7 @@ public class OrderService : IOrderService
 
         var orderIds = orders.Select(o => o.OrderId).ToHashSet();
         var clientIds = orders.Select(o => o.ClientId).ToHashSet();
+        var userIds = orders.Select(o => o.CreatedByUserId).ToHashSet();
 
         var clientRepository = _unitOfWork.Repository<Client>();
         var clients = (await clientRepository.FindAsync(
@@ -244,6 +611,23 @@ public class OrderService : IOrderService
                 pi => productIds.Contains(pi.ProductInventoryId),
                 cancellationToken)).ToDictionary(pi => pi.ProductInventoryId);
 
+        var batchIds = details
+            .Where(d => d.ProductBatchId.HasValue)
+            .Select(d => d.ProductBatchId!.Value)
+            .ToHashSet();
+
+        var batchRepository = _unitOfWork.Repository<ProductBatch>();
+        var batches = batchIds.Count == 0
+            ? new Dictionary<int, ProductBatch>()
+            : (await batchRepository.FindAsync(
+                pb => batchIds.Contains(pb.ProductBatchId),
+                cancellationToken)).ToDictionary(pb => pb.ProductBatchId);
+
+        var userRepository = _unitOfWork.Repository<User>();
+        var users = (await userRepository.FindAsync(
+            u => userIds.Contains(u.UserId),
+            cancellationToken)).ToDictionary(u => u.UserId);
+
         var detailsByOrder = details
             .GroupBy(d => d.OrderId)
             .ToDictionary(g => g.Key, g => g.ToList());
@@ -255,6 +639,15 @@ public class OrderService : IOrderService
             if (clients.TryGetValue(order.ClientId, out var client))
             {
                 dto.ClientName = client.ClientName;
+                dto.ClientNameEn = client.ClientNameEn;
+                dto.ClientNameAr = client.ClientNameAr;
+                dto.ClientPhone = client.PhoneNumber;
+                dto.ClientAddress = client.Address;
+            }
+
+            if (users.TryGetValue(order.CreatedByUserId, out var user))
+            {
+                dto.CreatedByUserName = UserDisplayHelper.BuildDisplayName(user);
             }
 
             if (detailsByOrder.TryGetValue(order.OrderId, out var orderDetails))
@@ -266,6 +659,15 @@ public class OrderService : IOrderService
                     if (inventories.TryGetValue(detail.ProductInventoryId, out var inventory))
                     {
                         detailDto.ProductNameAr = inventory.ProductNameAr;
+                        detailDto.ProductNameEn = inventory.ProductNameEn ?? string.Empty;
+                    }
+
+                    if (detail.ProductBatchId.HasValue
+                        && batches.TryGetValue(detail.ProductBatchId.Value, out var batch))
+                    {
+                        detailDto.BatchNumber = batch.BatchNumber;
+                        detailDto.ExpiryMonthNumber = batch.ExpiryMonthNumber;
+                        detailDto.ExpiryYear = batch.ExpiryYear;
                     }
 
                     return detailDto;
