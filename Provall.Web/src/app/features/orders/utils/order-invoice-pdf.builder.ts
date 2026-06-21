@@ -2,6 +2,7 @@ import type { Content, TableCell, TDocumentDefinitions } from 'pdfmake/interface
 
 import { PdfExportLanguage, isArabicPdf, pdfFontFamily } from '../../clients/models/pdf-export.models';
 import { pdfArabicLabelWithLtrValue } from '../../clients/utils/arabic-text.util';
+import { pdfReportLogoImage } from '../../../shared/utils/pdf-report-brand.util';
 import {
   formatPdfDateTime,
   pdfAr,
@@ -9,6 +10,8 @@ import {
   pdfDateCell,
   pdfLatinCell,
   pdfMoneyCell,
+  pdfNumberCell,
+  pdfUnitCell,
   pdfNumericAlign,
   pdfTextAlign
 } from '../../clients/utils/pdf-format.util';
@@ -110,13 +113,7 @@ function buildInvoiceHeader(language: PdfExportLanguage): Content {
 
   const logoColumn = {
     width: 120,
-    stack: [
-      {
-        image: 'assets/branding/provall-logo.png',
-        width: 110,
-        alignment: isRtl ? 'right' : 'left'
-      }
-    ]
+    stack: [pdfReportLogoImage(language)]
   };
 
   const titleColumn = {
@@ -236,11 +233,11 @@ function buildItemsTable(data: OrderInvoicePdfData, language: PdfExportLanguage)
       language === 'AR' ? pdfArabicCell(productName, language) : pdfLatinCell(productName, language);
 
     body.push([
-      pdfLatinCell(String(index + 1), language, { alignment: 'center' }),
+      pdfNumberCell(index + 1, language, { alignment: 'center' }),
       nameCell,
-      pdfLatinCell(unit, language, { alignment: 'center' }),
-      pdfLatinCell(String(line.quantity), language),
-      pdfLatinCell('0', language),
+      pdfUnitCell(unit, language, { alignment: 'center' }),
+      pdfNumberCell(line.quantity, language),
+      pdfNumberCell(0, language),
       pdfMoneyCell(line.unitPrice, language),
       pdfMoneyCell(line.lineTotal, language)
     ]);

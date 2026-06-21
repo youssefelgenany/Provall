@@ -1,3 +1,4 @@
+import { AppLanguage, formatLocalizedMonthYear } from '../../../shared/utils/arabic-numeric.util';
 import { InventoryStatus, ProductBatch } from '../models/inventory.models';
 
 export const LOW_STOCK_THRESHOLD = 10;
@@ -100,8 +101,8 @@ export function getBatchStatus(batch: ProductBatch, utcNow = new Date()): Invent
   return 'IN_STOCK';
 }
 
-export function formatMonthYear(month: number, year: number): string {
-  return `${month.toString().padStart(2, '0')}/${year}`;
+export function formatMonthYear(month: number, year: number, language: AppLanguage = 'en'): string {
+  return formatLocalizedMonthYear(month, year, language);
 }
 
 export function countExpiringBatches(batches: ProductBatch[], utcNow = new Date()): number {

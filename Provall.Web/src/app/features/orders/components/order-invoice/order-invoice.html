@@ -1,7 +1,7 @@
 <article class="invoice" id="order-invoice-print">
   <header class="invoice__header">
     <div>
-      <h1 class="invoice__brand">{{ brandName }}</h1>
+      <app-printable-report-brand />
       <p class="invoice__meta">{{ 'ORDERS.INVOICE.INVOICE_NUMBER' | translate }}: <strong>{{ order().orderNumber }}</strong></p>
       <p class="invoice__meta">{{ 'ORDERS.INVOICE.ORDER_DATE' | translate }}: <strong>{{ formatDate(order().createdAt) }}</strong></p>
     </div>
@@ -46,9 +46,9 @@
           <tr>
             <td>{{ productLabel(line) }}</td>
             <td>{{ line.batchNumber || '—' }} @if (line.expiryYear) { <span class="invoice__batch-exp">({{ batchExpiry(line) }})</span> }</td>
-            <td>{{ line.quantity | number:'1.0-2' }}</td>
-            <td>{{ line.unitPrice | number:'1.2-2' }}</td>
-            <td>{{ line.lineTotal | number:'1.2-2' }}</td>
+            <td>{{ line.quantity | provallNumber:'1.0-2' }}</td>
+            <td>{{ line.unitPrice | provallNumber:'1.2-2' }}</td>
+            <td>{{ line.lineTotal | provallNumber:'1.2-2' }}</td>
           </tr>
         }
       </tbody>
@@ -58,15 +58,15 @@
   <section class="invoice__totals">
     <div class="invoice__totals-row">
       <span>{{ 'ORDERS.INVOICE.TOTAL_QUANTITY' | translate }}</span>
-      <strong>{{ totalQuantity() | number:'1.0-2' }}</strong>
+      <strong>{{ totalQuantity() | provallNumber:'1.0-2' }}</strong>
     </div>
     <div class="invoice__totals-row">
       <span>{{ 'ORDERS.INVOICE.SUBTOTAL' | translate }}</span>
-      <strong>{{ subtotal() | number:'1.2-2' }}</strong>
+      <strong>{{ subtotal() | provallNumber:'1.2-2' }}</strong>
     </div>
     <div class="invoice__totals-row invoice__totals-row--grand">
       <span>{{ 'ORDERS.INVOICE.GRAND_TOTAL' | translate }}</span>
-      <strong>{{ order().totalAmount | number:'1.2-2' }}</strong>
+      <strong>{{ order().totalAmount | provallNumber:'1.2-2' }}</strong>
     </div>
   </section>
 

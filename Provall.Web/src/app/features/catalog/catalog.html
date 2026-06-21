@@ -51,6 +51,7 @@
               <th>{{ 'CATALOG.TABLE.PRODUCT_TYPE' | translate }}</th>
               <th>{{ 'CATALOG.TABLE.TAGS' | translate }}</th>
               <th>{{ 'CATALOG.TABLE.STATUS' | translate }}</th>
+              <th>{{ 'PRODUCT.COMPLETENESS.TITLE' | translate }}</th>
               <th>{{ 'CATALOG.TABLE.IMAGES_COUNT' | translate }}</th>
               <th>{{ 'CATALOG.TABLE.ACTIONS' | translate }}</th>
             </tr>
@@ -88,6 +89,9 @@
                   >
                     {{ statusKey(catalog) | translate }}
                   </span>
+                </td>
+                <td>
+                  <app-product-completeness-badge [complete]="isComplete(catalog)" />
                 </td>
                 <td>{{ catalog.images.length }}</td>
                 <td>

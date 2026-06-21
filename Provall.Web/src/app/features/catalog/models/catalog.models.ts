@@ -29,6 +29,7 @@ export interface ProductCatalog {
   productTypeId: number;
   productTypeNameAr: string;
   productTypeNameEn: string;
+  unit: string;
   isPublished: boolean;
   isArchived: boolean;
   createdAt: string;
@@ -46,8 +47,14 @@ export interface SaveProductCatalogRequest {
   productionCompanyAr?: string | null;
   productionCompanyEn?: string | null;
   productTypeId: number;
+  unit: string;
   tagIds: number[];
   animalIds: number[];
+}
+
+export interface CreateCatalogTagRequest {
+  tagNameEn: string;
+  tagNameAr: string;
 }
 
 export interface CatalogFormDialogData {

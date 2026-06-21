@@ -6,6 +6,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { forkJoin } from 'rxjs';
 import { parsePrintLang, PrintLang } from '../../../clients/utils/print-lang.util';
 
+import { PrintPageHint } from '../../../../shared/components/print-page-hint/print-page-hint';
 import { SupplierReportPrintable } from '../../components/supplier-report-printable/supplier-report-printable';
 import {
   Supplier,
@@ -17,7 +18,7 @@ import { SuppliersService } from '../../services/suppliers.service';
 
 @Component({
   selector: 'app-supplier-report-print-page',
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, SupplierReportPrintable],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, SupplierReportPrintable, PrintPageHint],
   templateUrl: './supplier-report-print-page.html',
   styleUrl: './supplier-report-print-page.scss'
 })

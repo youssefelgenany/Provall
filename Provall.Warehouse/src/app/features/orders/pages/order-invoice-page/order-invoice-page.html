@@ -1,0 +1,13 @@
+<div class="invoice-page" [class.invoice-page--rtl]="lang() === 'ar'">
+  @if (loading()) {
+    <p class="invoice-page__loading">Loading invoice…</p>
+  } @else if (loadError() || !order()) {
+    <p class="invoice-page__error">Unable to load invoice.</p>
+  } @else {
+    <app-order-printable-invoice [order]="order()!" [lang]="lang()" />
+
+    <div class="invoice-page__actions no-print">
+      <button type="button" class="invoice-page__print" (click)="print()">Print</button>
+    </div>
+  }
+</div>

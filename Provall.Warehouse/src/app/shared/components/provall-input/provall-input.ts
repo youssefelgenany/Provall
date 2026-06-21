@@ -1,6 +1,9 @@
 import { Component, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 
+export type ProvallInputIcon = 'email' | 'lock';
+export type ProvallInputSize = 'default' | 'large';
+
 @Component({
   selector: 'app-provall-input',
   imports: [FormsModule],
@@ -20,6 +23,8 @@ export class ProvallInput implements ControlValueAccessor {
   readonly placeholder = input('');
   readonly autocomplete = input<string>('off');
   readonly error = input<string | null>(null);
+  readonly size = input<ProvallInputSize>('default');
+  readonly leadingIcon = input<ProvallInputIcon | null>(null);
 
   protected readonly value = signal('');
   protected readonly disabled = signal(false);

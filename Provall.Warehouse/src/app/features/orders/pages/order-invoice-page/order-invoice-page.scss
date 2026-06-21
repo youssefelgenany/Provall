@@ -1,0 +1,51 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f3f4f6;
+}
+
+.invoice-page {
+  padding: 16px;
+}
+
+.invoice-page--rtl {
+  direction: rtl;
+}
+
+.invoice-page__loading,
+.invoice-page__error {
+  margin: 48px auto;
+  max-width: 480px;
+  text-align: center;
+  color: #4b5563;
+}
+
+.invoice-page__actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.invoice-page__print {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #0f1644;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media print {
+  :host {
+    background: #ffffff;
+  }
+
+  .invoice-page {
+    padding: 0;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

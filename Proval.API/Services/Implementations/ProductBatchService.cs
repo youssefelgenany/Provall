@@ -73,7 +73,7 @@ public class ProductBatchService : IProductBatchService
     {
         if (warehouseRestrictions)
         {
-            request.PurchasePrice = 0;
+            request.SellingPrice = request.PurchasePrice;
         }
 
         var inventoryRepository = _unitOfWork.Repository<ProductInventory>();
@@ -104,7 +104,7 @@ public class ProductBatchService : IProductBatchService
         batch.CreatedByUserId = userId;
         batch.CreatedByUserName = userName;
         batch.IsArchived = false;
-        batch.TotalBatchCost = warehouseRestrictions ? 0 : request.Quantity * request.PurchasePrice;
+        batch.TotalBatchCost = request.Quantity * request.PurchasePrice;
         batch.AmountPaidAtCreation = 0;
         batch.RemainingAmount = batch.TotalBatchCost;
 

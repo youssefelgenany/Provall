@@ -8,8 +8,6 @@
   } @else if (failureKind()) {
     <app-page-state [kind]="failureKind()!" (retry)="retry()" />
   } @else if (batch()) {
-    <app-page-header title="Edit Batch" [subtitle]="batchNumber()" [showLogo]="false" />
-
     <form class="batch-form" [formGroup]="form" (submit)="$event.preventDefault(); save()">
       <label class="batch-form__field">
         <span>Supplier</span>

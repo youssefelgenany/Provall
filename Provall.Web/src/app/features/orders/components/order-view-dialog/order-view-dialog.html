@@ -66,11 +66,11 @@
         </div>
         <div class="order-view__item">
           <dt>{{ 'ORDERS.PAYMENT.AMOUNT_PAID' | translate }}</dt>
-          <dd>{{ order.amountPaidAtPurchase | number:'1.2-2' }}</dd>
+          <dd>{{ order.amountPaidAtPurchase | provallNumber:'1.2-2' }}</dd>
         </div>
         <div class="order-view__item">
           <dt>{{ 'ORDERS.PAYMENT.REMAINING_BALANCE' | translate }}</dt>
-          <dd>{{ order.remainingBalance | number:'1.2-2' }}</dd>
+          <dd>{{ order.remainingBalance | provallNumber:'1.2-2' }}</dd>
         </div>
       </dl>
     </section>
@@ -91,9 +91,9 @@
             @for (line of order.details; track line.orderDetailId) {
               <tr>
                 <td>{{ productLabel(line) }}</td>
-                <td>{{ line.quantity | number:'1.0-2' }}</td>
-                <td>{{ line.unitPrice | number:'1.2-2' }}</td>
-                <td>{{ line.lineTotal | number:'1.2-2' }}</td>
+                <td>{{ line.quantity | provallNumber:'1.0-2' }}</td>
+                <td>{{ line.unitPrice | provallNumber:'1.2-2' }}</td>
+                <td>{{ line.lineTotal | provallNumber:'1.2-2' }}</td>
               </tr>
             }
           </tbody>
@@ -105,19 +105,19 @@
       <h3 class="order-view__section-title">{{ 'ORDERS.MODAL.ORDER_SUMMARY' | translate }}</h3>
       <div class="order-view__summary-row">
         <span>{{ 'ORDERS.MODAL.SUBTOTAL' | translate }}</span>
-        <strong>{{ subtotal() | number:'1.2-2' }}</strong>
+        <strong>{{ subtotal() | provallNumber:'1.2-2' }}</strong>
       </div>
       <div class="order-view__summary-row">
         <span>{{ 'ORDERS.PAYMENT.AMOUNT_PAID' | translate }}</span>
-        <strong>{{ order.amountPaidAtPurchase | number:'1.2-2' }}</strong>
+        <strong>{{ order.amountPaidAtPurchase | provallNumber:'1.2-2' }}</strong>
       </div>
       <div class="order-view__summary-row">
         <span>{{ 'ORDERS.PAYMENT.REMAINING_BALANCE' | translate }}</span>
-        <strong>{{ order.remainingBalance | number:'1.2-2' }}</strong>
+        <strong>{{ order.remainingBalance | provallNumber:'1.2-2' }}</strong>
       </div>
       <div class="order-view__summary-row order-view__summary-row--total">
         <span>{{ 'ORDERS.MODAL.GRAND_TOTAL' | translate }}</span>
-        <strong>{{ grandTotal() | number:'1.2-2' }}</strong>
+        <strong>{{ grandTotal() | provallNumber:'1.2-2' }}</strong>
       </div>
     </section>
 
@@ -150,7 +150,7 @@
                   <td>{{ refundTypeKey(refund) | translate }}</td>
                   <td>{{ refundMethodLabel(refund) | translate }}</td>
                   <td>{{ refundProductsSummary(refund) }}</td>
-                  <td>{{ refund.refundAmount | number:'1.2-2' }}</td>
+                  <td>{{ refund.refundAmount | provallNumber:'1.2-2' }}</td>
                   <td>{{ refund.notes || '—' }}</td>
                   <td>{{ refund.createdByUserName || '—' }}</td>
                 </tr>
@@ -172,13 +172,13 @@
         {{ 'ORDERS.ACTIONS.REFUND' | translate }}
       </button>
     }
-    <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="printEnglish()">
-      <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
-      {{ 'ORDERS.INVOICE.PRINT_EN' | translate }}
-    </button>
     <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="printArabic()">
       <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
       {{ 'ORDERS.INVOICE.PRINT_AR' | translate }}
+    </button>
+    <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="printGoodsReceipt()">
+      <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+      {{ 'ORDERS.INVOICE.PRINT_RECEIPT' | translate }}
     </button>
     <div class="order-view__export-group">
       <button

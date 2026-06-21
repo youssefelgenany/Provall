@@ -10,6 +10,7 @@ public class ProductCatalog
     public string? ProductionCompanyEn { get; set; }
     public string? ProductionCompanyAr { get; set; }
     public int ProductTypeId { get; set; }
+    public string Unit { get; set; } = null!;
     public bool IsPublished { get; set; }
     public bool IsArchived { get; set; }
     public DateTime CreatedAt { get; set; }

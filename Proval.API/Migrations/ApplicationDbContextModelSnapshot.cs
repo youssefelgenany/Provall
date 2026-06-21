@@ -504,6 +504,11 @@ namespace Proval.API.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.HasKey("ProductCatalogId");
 
                     b.HasIndex("ProductTypeId");

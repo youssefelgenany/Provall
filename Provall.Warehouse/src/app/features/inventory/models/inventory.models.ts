@@ -8,6 +8,8 @@ export type InventoryFilter =
   | 'IN_STOCK'
   | 'OUT_OF_STOCK';
 
+export type InventoryDisplayStatus = 'AVAILABLE' | 'LOW_STOCK' | 'EXPIRING_SOON' | 'INCOMPLETE';
+
 export type ExpiryStatus = 'EXPIRED' | 'EXPIRING_SOON' | 'HEALTHY';
 
 export interface ProductInventory {
@@ -65,10 +67,38 @@ export interface WarehouseSupplier {
   createdAt: string;
 }
 
+export interface WarehouseClient {
+  clientId: number;
+  clientNameEn: string;
+  clientNameAr: string;
+  clientName: string;
+  phoneNumber?: string | null;
+  address?: string | null;
+  createdAt: string;
+}
+
 export interface InventoryListItem extends ProductInventory {
   sellingPrice: number | null;
   status: InventoryFilter;
+  displayStatus: InventoryDisplayStatus;
+  batchCount: number;
   hasExpiringBatch: boolean;
+}
+
+export interface CreateProductTypeRequest {
+  typeNameEn: string;
+  typeNameAr: string;
+  codePrefix: string;
+  description?: string | null;
+}
+
+export interface CreateProductInventoryRequest {
+  productNameAr: string;
+  productNameEn?: string | null;
+  productionCompanyAr: string;
+  productionCompanyEn?: string | null;
+  unit: string;
+  productTypeId: number;
 }
 
 export interface CreateWarehouseBatchRequest {
@@ -76,6 +106,7 @@ export interface CreateWarehouseBatchRequest {
   supplierId?: number | null;
   batchNumber: string;
   quantity: number;
+  purchasePrice: number;
   sellingPrice: number;
   productionMonthNumber: number;
   productionYear: number;

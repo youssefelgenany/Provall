@@ -5,3 +5,45 @@
   min-height: 0;
   height: 100%;
 }
+
+.catalog-other-type-fields {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.catalog-code-prefix-field {
+  grid-column: 1 / -1;
+}
+
+.catalog-code-prefix-status {
+  margin: 0.25rem 0 0;
+  font-size: var(--provall-font-label);
+  font-weight: 600;
+}
+
+.catalog-code-prefix-status--available {
+  color: #15803d;
+}
+
+.catalog-code-prefix-status--taken {
+  color: #b91c1c;
+}
+
+.catalog-form__completeness {
+  margin-bottom: 0.75rem;
+}
+
+.catalog-form__publish-hint {
+  margin: 0.5rem 0 0;
+  color: #b45309;
+  font-size: var(--provall-font-label);
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .catalog-other-type-fields {
+    grid-template-columns: 1fr;
+  }
+}

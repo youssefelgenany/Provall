@@ -1,24 +1,38 @@
 <section class="provall-page">
-  <app-page-header title="Orders" />
-
   <button class="orders-list__create" type="button" (click)="createOrder()">+ Create Order</button>
 
-  <ul class="provall-list">
-    @for (order of orders; track order.id) {
-      <li>
-        <app-provall-card [clickable]="true" (click)="openOrder(order.id)">
-          <div class="order-item">
-            <div>
-              <p class="order-item__number">{{ order.number }}</p>
-              <p class="order-item__client">{{ order.client }}</p>
+  <div class="provall-search-bar">
+    <app-provall-input
+      type="search"
+      placeholder="Search by order number, client, or phone..."
+      [formControl]="searchControl" />
+  </div>
+
+  @if (loading()) {
+    <app-page-state kind="loading" />
+  } @else if (failureKind()) {
+    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+  } @else if (filteredOrders().length === 0) {
+    <app-page-state kind="empty" message="No orders found." />
+  } @else {
+    <ul class="provall-list">
+      @for (order of filteredOrders(); track order.orderId) {
+        <li>
+          <app-provall-card [clickable]="true" (click)="openOrder(order.orderId)">
+            <div class="order-item">
+              <div>
+                <p class="order-item__number">{{ order.orderNumber }}</p>
+                <p class="order-item__client">{{ order.clientName }}</p>
+                <p class="order-item__date">{{ orderDate(order) }}</p>
+              </div>
+              <div class="order-item__meta">
+                <span class="order-item__qty">{{ totalQuantity(order) | number }} units</span>
+                <span class="order-item__status">{{ statusLabel(order.status) }}</span>
+              </div>
             </div>
-            <div class="order-item__meta">
-              <span class="order-item__total">{{ order.total | currency:'EGP':'symbol':'1.0-0' }}</span>
-              <span class="order-item__status">{{ order.status }}</span>
-            </div>
-          </div>
-        </app-provall-card>
-      </li>
-    }
-  </ul>
+          </app-provall-card>
+        </li>
+      }
+    </ul>
+  }
 </section>

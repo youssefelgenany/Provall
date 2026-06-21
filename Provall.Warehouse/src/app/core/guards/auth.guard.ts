@@ -22,5 +22,9 @@ export const guestGuard: CanActivateFn = () => {
     return true;
   }
 
-  return router.createUrlTree(['/dashboard']);
+  if (authService.isWarehouseManager()) {
+    return router.createUrlTree(['/dashboard']);
+  }
+
+  return true;
 };

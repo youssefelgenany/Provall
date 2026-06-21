@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { forkJoin } from 'rxjs';
 
+import { PrintPageHint } from '../../../../shared/components/print-page-hint/print-page-hint';
 import { ClientReportPrintable } from '../../components/client-report-printable/client-report-printable';
 import { Client } from '../../models/clients.models';
 import { Payment } from '../../models/payments.models';
@@ -15,7 +16,7 @@ import { parsePrintLang, PrintLang } from '../../utils/print-lang.util';
 
 @Component({
   selector: 'app-client-report-print-page',
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, ClientReportPrintable],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, ClientReportPrintable, PrintPageHint],
   templateUrl: './client-report-print-page.html',
   styleUrl: './client-report-print-page.scss'
 })

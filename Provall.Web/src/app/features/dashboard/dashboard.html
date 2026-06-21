@@ -87,7 +87,7 @@
             <table mat-table [dataSource]="recentOrders()" class="data-table">
               <ng-container matColumnDef="orderNumber">
                 <th mat-header-cell *matHeaderCellDef>{{ 'DASHBOARD.RECENT_ORDERS.ORDER_NUMBER' | translate }}</th>
-                <td mat-cell *matCellDef="let row">{{ row.orderNumber }}</td>
+                <td mat-cell *matCellDef="let row">{{ row.orderNumber | provallNumericText }}</td>
               </ng-container>
 
               <ng-container matColumnDef="clientName">
@@ -102,7 +102,7 @@
 
               <ng-container matColumnDef="totalAmount">
                 <th mat-header-cell *matHeaderCellDef>{{ 'DASHBOARD.RECENT_ORDERS.AMOUNT' | translate }}</th>
-                <td mat-cell *matCellDef="let row">{{ row.totalAmount | number: '1.2-2' }}</td>
+                <td mat-cell *matCellDef="let row">{{ formatMoney(row.totalAmount) }}</td>
               </ng-container>
 
               <tr mat-header-row *matHeaderRowDef="orderColumns"></tr>
@@ -144,7 +144,7 @@
 
               <ng-container matColumnDef="quantity">
                 <th mat-header-cell *matHeaderCellDef>{{ 'DASHBOARD.RECENT_TRANSACTIONS.QUANTITY' | translate }}</th>
-                <td mat-cell *matCellDef="let row">{{ row.quantity | number: '1.0-2' }}</td>
+                <td mat-cell *matCellDef="let row">{{ row.quantity | provallNumber: '1.0-2' }}</td>
               </ng-container>
 
               <ng-container matColumnDef="createdAt">
@@ -187,7 +187,7 @@
                   <span class="alert-item__meta">{{ 'DASHBOARD.EXPIRING.BATCH' | translate }}: {{ item.batchNumber }}</span>
                 </div>
                 <div class="alert-item__details">
-                  <span>{{ item.quantity | number: '1.0-2' }}</span>
+                  <span>{{ item.quantity | provallNumber: '1.0-2' }}</span>
                   <span>{{ formatExpiry(item.expiryMonthNumber, item.expiryYear) }}</span>
                 </div>
               </div>
@@ -219,9 +219,9 @@
               <div class="alert-item">
                 <div class="alert-item__main">
                   <span class="alert-item__title">{{ productName(item) }}</span>
-                  <span class="alert-item__meta">{{ item.productCode }}</span>
+                  <span class="alert-item__meta">{{ item.productCode | provallNumericText }}</span>
                 </div>
-                <span class="alert-item__badge">{{ item.totalStock | number: '1.0-2' }}</span>
+                <span class="alert-item__badge">{{ item.totalStock | provallNumber: '1.0-2' }}</span>
               </div>
             }
           </div>
@@ -239,7 +239,7 @@
               <div class="alert-item">
                 <div class="alert-item__main">
                   <span class="alert-item__title">{{ productName(item) }}</span>
-                  <span class="alert-item__meta">{{ item.productCode }}</span>
+                  <span class="alert-item__meta">{{ item.productCode | provallNumericText }}</span>
                 </div>
               </div>
             }

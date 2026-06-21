@@ -11,7 +11,9 @@ type PdfDocumentDefinition = {
   [key: string]: unknown;
 };
 
-export const PDF_BRANDING_LOGO_PATH = 'assets/branding/provall-logo.png';
+import { PROVALL_LOGO_PATH } from '../../../shared/constants/branding.constants';
+
+export const PDF_BRANDING_LOGO_PATH = PROVALL_LOGO_PATH;
 export const PDF_BRANDING_ICON_PATH = 'assets/branding/provall-icon.png';
 
 let pdfMakePromise: Promise<PdfMakeInstance> | null = null;

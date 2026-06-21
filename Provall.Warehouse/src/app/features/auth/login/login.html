@@ -1,37 +1,112 @@
 <div class="login-page">
-  <div class="login-page__content">
-    <img class="login-page__logo" src="assets/branding/provall-logo.png" alt="Provall" />
+  <div class="login-page__glow login-page__glow--left" aria-hidden="true"></div>
+  <div class="login-page__glow login-page__glow--right" aria-hidden="true"></div>
+
+  <section class="login-page__hero">
+    <img
+      class="login-page__logo"
+      src="assets/branding/provall-logo.png"
+      alt="Provall"
+      width="220"
+      height="88" />
+
+    <h1 class="login-page__title">Welcome Back</h1>
+    <p class="login-page__subtitle">Sign in to manage your inventory</p>
+  </section>
+
+  <section class="login-page__sheet">
+    <div class="login-page__handle" aria-hidden="true"></div>
 
     @if (adminBlocked()) {
-      <div class="login-page__alert">
-        Please use the Admin System.
-      </div>
+      <div class="login-page__alert" role="alert">Please use the Admin System.</div>
     }
 
     <form class="login-page__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <app-provall-input
-        label="Email"
-        type="email"
-        placeholder="you@company.com"
-        autocomplete="email"
-        formControlName="email"
-        [error]="form.controls.email.touched && form.controls.email.hasError('required') ? 'Email is required' : form.controls.email.touched && form.controls.email.hasError('email') ? 'Enter a valid email' : null" />
+      <div
+        class="glass-field"
+        [class.glass-field--error]="emailError()">
+        <div class="glass-field__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="m2 7 10 7 10-7" />
+          </svg>
+        </div>
+        <div class="glass-field__body">
+          <label class="glass-field__label" for="login-email">EMAIL ADDRESS</label>
+          <input
+            id="login-email"
+            class="glass-field__input"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="you@company.com" />
+        </div>
+      </div>
+      @if (emailError(); as message) {
+        <p class="glass-field__error">{{ message }}</p>
+      }
 
-      <app-provall-input
-        label="Password"
-        type="password"
-        placeholder="Enter your password"
-        autocomplete="current-password"
-        formControlName="password"
-        [error]="form.controls.password.touched && form.controls.password.hasError('required') ? 'Password is required' : null" />
+      <div
+        class="glass-field"
+        [class.glass-field--error]="passwordError()">
+        <div class="glass-field__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 1 1 8 0v4" />
+          </svg>
+        </div>
+        <div class="glass-field__body">
+          <label class="glass-field__label" for="login-password">PASSWORD</label>
+          <input
+            id="login-password"
+            class="glass-field__input"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+            placeholder="Enter your password" />
+        </div>
+        <button
+          class="glass-field__eye"
+          type="button"
+          (click)="togglePassword()"
+          [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+          @if (showPassword()) {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+              <path d="M1 1l22 22" />
+              <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+            </svg>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          }
+        </button>
+      </div>
+      @if (passwordError(); as message) {
+        <p class="glass-field__error">{{ message }}</p>
+      }
 
-      <button class="login-page__submit" type="submit" [disabled]="loading()">
+      <button class="login-page__cta" type="submit" [disabled]="loading()">
         @if (loading()) {
-          Signing in...
+          <span class="login-page__cta-label">
+            <span class="login-page__spinner" aria-hidden="true"></span>
+            Logging In...
+          </span>
         } @else {
-          Sign In
+          <span class="login-page__cta-label">Sign In</span>
+          <span class="login-page__cta-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </span>
         }
       </button>
     </form>
-  </div>
+  </section>
+
+  <div class="login-page__home-indicator" aria-hidden="true"></div>
 </div>

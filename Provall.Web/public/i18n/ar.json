@@ -11,7 +11,7 @@
   "NAV": {
     "DASHBOARD": "لوحة التحكم",
     "INVENTORY": "المخزون",
-    "CATALOG": "الكتالوج",
+    "CATALOG": "الموقع الرسمي",
     "CLIENTS": "العملاء",
     "SUPPLIERS": "الموردين",
     "ORDERS": "الطلبات",
@@ -25,6 +25,13 @@
       "SALES": "المبيعات",
       "FINANCE": "المالية",
       "ADMINISTRATION": "الإدارة"
+    }
+  },
+  "PRODUCT": {
+    "COMPLETENESS": {
+      "TITLE": "التفاصيل",
+      "COMPLETE": "مكتمل",
+      "INCOMPLETE": "التفاصيل غير مكتملة"
     }
   },
   "LAYOUT": {
@@ -224,7 +231,8 @@
         "INITIAL_BATCH": "معلومات الدفعة الأولى",
         "SUPPLIER": "المورد",
         "PAYMENT": "الدفع",
-        "DATES": "التواريخ"
+        "DATES": "التواريخ",
+        "UNIT": "الوحدة"
       },
       "PRODUCT": {
         "SELECT_TYPE": "اختر نوع المنتج",
@@ -242,7 +250,10 @@
         "MINIMUM_STOCK_LEVEL": "الحد الأدنى للمخزون",
         "PRODUCTION_COMPANY_AR": "شركة الإنتاج بالعربية",
         "PRODUCTION_COMPANY_EN": "شركة الإنتاج بالإنجليزية",
-        "UNIT": "الوحدة"
+        "UNIT": "الوحدة",
+        "UNIT_VALUE": "قيمة الوحدة",
+        "UNIT_TYPE": "نوع الوحدة",
+        "SELECT_UNIT_TYPE": "اختر نوع الوحدة"
       },
       "BATCH": {
         "SELECT_PRODUCT": "اختر المنتج",
@@ -274,6 +285,7 @@
         "BATCH_CREATED": "تم إنشاء الدفعة بنجاح."
       },
       "ERRORS": {
+        "PRODUCT_NAME_REQUIRED": "اسم المنتج مطلوب.",
         "PRODUCT_NAME_EN_REQUIRED": "اسم المنتج بالإنجليزية مطلوب.",
         "PRODUCT_NAME_AR_REQUIRED": "اسم المنتج بالعربية مطلوب.",
         "PRODUCT_TYPE_REQUIRED": "نوع المنتج مطلوب.",
@@ -332,6 +344,7 @@
       "SUBTITLE_EDIT": "حدّث محتوى الكتالوج والوسوم والحالة.",
       "SECTIONS": {
         "PRODUCT_INFORMATION": "معلومات المنتج",
+        "UNIT": "الوحدة",
         "CLASSIFICATION": "التصنيف",
         "DESCRIPTIONS": "الأوصاف"
       },
@@ -343,9 +356,16 @@
       "PRODUCTION_COMPANY_EN": "شركة الإنتاج بالإنجليزية",
       "PRODUCTION_COMPANY_AR": "شركة الإنتاج بالعربية",
       "PRODUCT_TYPE": "نوع المنتج",
+      "UNIT_VALUE": "قيمة الوحدة",
+      "UNIT_TYPE": "نوع الوحدة",
+      "SELECT_UNIT_TYPE": "اختر نوع الوحدة",
       "TAGS": "الوسوم",
       "TAGS_PLACEHOLDER": "ابحث واختر الوسوم",
       "NO_TAGS_FOUND": "لا توجد وسوم",
+      "CREATE_TAG": "إنشاء وسم جديد",
+      "NEW_TAG_NAME_EN": "اسم الوسم بالإنجليزية",
+      "NEW_TAG_NAME_AR": "اسم الوسم بالعربية",
+      "ADD_TAG": "إضافة الوسم",
       "STATUS": "الحالة",
       "SAVE": "حفظ",
       "CANCEL": "إلغاء",
@@ -354,6 +374,7 @@
         "UPDATED": "تم تحديث المنتج بنجاح."
       },
       "ERRORS": {
+        "PRODUCT_NAME_REQUIRED": "اسم المنتج مطلوب.",
         "PRODUCT_NAME_EN_REQUIRED": "اسم المنتج بالإنجليزية مطلوب.",
         "PRODUCT_NAME_AR_REQUIRED": "اسم المنتج بالعربية مطلوب.",
         "DESCRIPTION_EN_REQUIRED": "الوصف بالإنجليزية مطلوب.",
@@ -361,8 +382,13 @@
         "PRODUCTION_COMPANY_EN_REQUIRED": "شركة الإنتاج بالإنجليزية مطلوبة.",
         "PRODUCTION_COMPANY_AR_REQUIRED": "شركة الإنتاج بالعربية مطلوبة.",
         "PRODUCT_TYPE_REQUIRED": "نوع المنتج مطلوب.",
+        "UNIT_VALUE_REQUIRED": "قيمة الوحدة مطلوبة.",
+        "UNIT_TYPE_REQUIRED": "نوع الوحدة مطلوب.",
+        "NEW_TAG_NAME_EN_REQUIRED": "اسم الوسم بالإنجليزية مطلوب.",
+        "NEW_TAG_NAME_AR_REQUIRED": "اسم الوسم بالعربية مطلوب.",
         "TAGS_REQUIRED": "يجب اختيار وسم واحد على الأقل.",
         "STATUS_REQUIRED": "الحالة مطلوبة.",
+        "PUBLISH_INCOMPLETE": "أكمل معلومات المنتج قبل النشر.",
         "REQUEST_FAILED": "فشل الطلب. يرجى المحاولة مرة أخرى."
       }
     },
@@ -512,8 +538,8 @@
       "TITLE": "الفاتورة",
       "VIEW": "عرض الفاتورة",
       "PRINT": "طباعة الفاتورة",
-      "PRINT_EN": "فاتورة إنجليزية",
-      "PRINT_AR": "فاتورة عربية",
+      "PRINT_AR": "فاتورة",
+      "PRINT_RECEIPT": "إذن استلام بضاعة",
       "INVOICE_NUMBER": "رقم الفاتورة",
       "ORDER_DATE": "تاريخ الطلب",
       "INVOICE_STATUS": "حالة الفاتورة",

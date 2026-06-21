@@ -1,11 +1,16 @@
 <section class="provall-page provall-page--no-nav">
-  <app-page-header title="Profile" />
+  @if (loading()) {
+    <app-page-state kind="loading" />
+  } @else if (failureKind() && !user()) {
+    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+  } @else {
+    <app-provall-card>
+      <p class="profile-row"><span>Name</span><strong>{{ user()?.displayName || user()?.email }}</strong></p>
+      <p class="profile-row"><span>Email</span><strong>{{ user()?.email }}</strong></p>
+      <p class="profile-row"><span>Role</span><strong>{{ user()?.role }}</strong></p>
+      <p class="profile-row"><span>Last Login</span><strong>{{ lastLogin() }}</strong></p>
+    </app-provall-card>
 
-  <app-provall-card>
-    <p class="profile-row"><span>Name</span><strong>{{ user?.displayName || user?.email }}</strong></p>
-    <p class="profile-row"><span>Email</span><strong>{{ user?.email }}</strong></p>
-    <p class="profile-row"><span>Role</span><strong>{{ user?.role }}</strong></p>
-  </app-provall-card>
-
-  <button class="profile__logout" type="button" (click)="logout()">Logout</button>
+    <button class="profile__logout" type="button" (click)="logout()">Logout</button>
+  }
 </section>

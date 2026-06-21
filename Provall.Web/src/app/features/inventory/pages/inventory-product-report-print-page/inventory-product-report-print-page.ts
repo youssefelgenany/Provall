@@ -6,6 +6,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { forkJoin } from 'rxjs';
 import { parsePrintLang, PrintLang } from '../../../clients/utils/print-lang.util';
 
+import { PrintPageHint } from '../../../../shared/components/print-page-hint/print-page-hint';
 import { InventoryProductReportPrintable } from '../../components/inventory-product-report-printable/inventory-product-report-printable';
 import { InventoryRow, StockTransaction } from '../../models/inventory.models';
 import { InventoryReportPrintService } from '../../services/inventory-report-print.service';
@@ -18,7 +19,7 @@ import {
 
 @Component({
   selector: 'app-inventory-product-report-print-page',
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, InventoryProductReportPrintable],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, InventoryProductReportPrintable, PrintPageHint],
   templateUrl: './inventory-product-report-print-page.html',
   styleUrl: './inventory-product-report-print-page.scss'
 })

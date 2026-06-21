@@ -1,6 +1,6 @@
 <article class="printable-report" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'" id="inventory-list-print">
   <header class="printable-report__header">
-    <h1 class="printable-report__brand">{{ labels.brand }}</h1>
+    <app-printable-report-brand />
     <p class="printable-report__title">{{ labels.title }}</p>
     <p class="printable-report__meta">{{ labels.exported }}: {{ formatExportedAt() }}</p>
   </header>
@@ -21,7 +21,7 @@
             <td>{{ row.product.productNameEn || labels.empty }}</td>
             <td>{{ row.product.productNameAr || labels.empty }}</td>
             <td>{{ productTypeNameFn()(row) }}</td>
-            <td>{{ row.product.unit || labels.empty }}</td>
+            <td>{{ formatUnit(row.product.unit) }}</td>
             <td>{{ row.product.totalStock }}</td>
             <td>{{ row.batchCount }}</td>
             <td>{{ formatExpiry(row) }}</td>

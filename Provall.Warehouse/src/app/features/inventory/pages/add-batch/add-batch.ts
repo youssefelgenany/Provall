@@ -4,8 +4,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
+import { MobileHeaderService } from '../../../../core/services/mobile-header.service';
 import { resolveLoadFailure } from '../../../../core/utils/network.util';
-import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { PageState } from '../../../../shared/components/page-state/page-state';
 import { ProvallInput } from '../../../../shared/components/provall-input/provall-input';
 import { ProductInventory, WarehouseSupplier } from '../../models/inventory.models';
@@ -15,7 +15,7 @@ import { parseMonthYear } from '../../utils/inventory-status.util';
 
 @Component({
   selector: 'app-add-batch',
-  imports: [ReactiveFormsModule, PageHeader, PageState, ProvallInput],
+  imports: [ReactiveFormsModule, PageState, ProvallInput],
   templateUrl: './add-batch.html',
   styleUrl: './batch-form.scss'
 })
@@ -23,6 +23,7 @@ export class AddBatch implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly inventoryService = inject(InventoryService);
+  private readonly mobileHeader = inject(MobileHeaderService);
   private readonly fb = inject(FormBuilder);
 
   protected readonly loading = signal(true);
@@ -117,6 +118,7 @@ export class AddBatch implements OnInit {
         supplierId: useNewSupplier ? null : Number(raw.supplierId),
         batchNumber: raw.batchNumber!.trim(),
         quantity: Number(raw.quantity),
+        purchasePrice: Number(raw.sellingPrice),
         sellingPrice: Number(raw.sellingPrice),
         productionMonthNumber: production.month,
         productionYear: production.year,
@@ -162,6 +164,10 @@ export class AddBatch implements OnInit {
         next: ({ product, suppliers }) => {
           this.product.set(product);
           this.suppliers.set(suppliers);
+          this.mobileHeader.setPageHeader({
+            title: 'Add Batch',
+            subtitle: formatProductName(product)
+          });
         },
         error: (error) => {
           this.failureKind.set(resolveLoadFailure(error));

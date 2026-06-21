@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -8,7 +8,11 @@ import { finalize } from 'rxjs';
 
 import { AuthService } from '../../core/services/auth.service';
 import { AppLanguage, LanguageService } from '../../core/services/language.service';
+import { ProvallNumberPipe } from '../../shared/pipes/provall-number.pipe';
+import { ProvallNumericTextPipe } from '../../shared/pipes/provall-numeric-text.pipe';
+import { formatLocalizedMonthYear, formatLocalizedNumber } from '../../shared/utils/arabic-numeric.util';
 import { getLocalizedProductName } from '../../core/utils/localized-name.util';
+import { formatCurrency } from '../clients/utils/currency-format.util';
 import {
   AdminDashboardSummary,
   DashboardExpiringProduct,
@@ -31,7 +35,8 @@ interface SummaryCard {
   selector: 'app-dashboard',
   imports: [
     DatePipe,
-    DecimalPipe,
+    ProvallNumberPipe,
+    ProvallNumericTextPipe,
     MatIconModule,
     MatProgressBarModule,
     MatTableModule,
@@ -75,25 +80,27 @@ export class Dashboard implements OnInit {
         key: 'inventory',
         labelKey: 'DASHBOARD.SUMMARY.INVENTORY_PRODUCTS',
         icon: 'inventory_2',
-        value: data.totalInventoryProducts.toLocaleString()
+        value: formatLocalizedNumber(data.totalInventoryProducts, this.currentLanguage())
       },
       {
         key: 'catalog',
         labelKey: 'DASHBOARD.SUMMARY.CATALOG_PRODUCTS',
         icon: 'category',
-        value: data.totalCatalogProducts.toLocaleString()
+        value: formatLocalizedNumber(data.totalCatalogProducts, this.currentLanguage())
       },
       {
         key: 'batches',
         labelKey: 'DASHBOARD.SUMMARY.PRODUCT_BATCHES',
         icon: 'layers',
-        value: data.totalProductBatches.toLocaleString()
+        value: formatLocalizedNumber(data.totalProductBatches, this.currentLanguage())
       },
       {
         key: 'stock',
         labelKey: 'DASHBOARD.SUMMARY.STOCK_UNITS',
         icon: 'package_2',
-        value: data.totalStockUnits.toLocaleString(undefined, { maximumFractionDigits: 2 })
+        value: formatLocalizedNumber(data.totalStockUnits, this.currentLanguage(), {
+          maximumFractionDigits: 2
+        })
       }
     ];
   });
@@ -109,37 +116,37 @@ export class Dashboard implements OnInit {
         key: 'clients',
         labelKey: 'DASHBOARD.ADMIN_SUMMARY.CLIENTS',
         icon: 'groups',
-        value: data.totalClients.toLocaleString()
+        value: formatLocalizedNumber(data.totalClients, this.currentLanguage())
       },
       {
         key: 'orders',
         labelKey: 'DASHBOARD.ADMIN_SUMMARY.ORDERS',
         icon: 'receipt_long',
-        value: data.totalOrders.toLocaleString()
+        value: formatLocalizedNumber(data.totalOrders, this.currentLanguage())
       },
       {
         key: 'payments',
         labelKey: 'DASHBOARD.ADMIN_SUMMARY.PAYMENTS',
         icon: 'payments',
-        value: data.totalPayments.toLocaleString()
+        value: formatLocalizedNumber(data.totalPayments, this.currentLanguage())
       },
       {
         key: 'suppliers',
         labelKey: 'DASHBOARD.ADMIN_SUMMARY.SUPPLIERS',
         icon: 'local_shipping',
-        value: data.totalSuppliers.toLocaleString()
+        value: formatLocalizedNumber(data.totalSuppliers, this.currentLanguage())
       },
       {
         key: 'supplier-debt',
         labelKey: 'DASHBOARD.ADMIN_SUMMARY.SUPPLIER_DEBT',
         icon: 'trending_down',
-        value: data.totalSupplierDebt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        value: formatCurrency(data.totalSupplierDebt, this.currentLanguage())
       },
       {
         key: 'supplier-credit',
         labelKey: 'DASHBOARD.ADMIN_SUMMARY.SUPPLIER_CREDIT',
         icon: 'savings',
-        value: data.totalSupplierCredit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        value: formatCurrency(data.totalSupplierCredit, this.currentLanguage())
       }
     ];
   });
@@ -175,8 +182,11 @@ export class Dashboard implements OnInit {
   }
 
   formatExpiry(month: number, year: number): string {
-    const paddedMonth = month.toString().padStart(2, '0');
-    return `${paddedMonth}/${year}`;
+    return formatLocalizedMonthYear(month, year, this.currentLanguage());
+  }
+
+  formatMoney(amount: number): string {
+    return formatCurrency(amount, this.currentLanguage());
   }
 
   private loadSummary(): void {

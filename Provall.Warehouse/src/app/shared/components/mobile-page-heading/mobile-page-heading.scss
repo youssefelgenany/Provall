@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.mobile-page-heading {
+  padding: 20px 20px 0;
+}
+
+.mobile-page-heading__title {
+  margin: 0;
+  color: #0f1644;
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.mobile-page-heading__welcome,
+.mobile-page-heading__subtitle {
+  margin: 8px 0 0;
+  color: #6b7280;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.mobile-page-heading__welcome strong {
+  color: #111827;
+  font-weight: 700;
+}

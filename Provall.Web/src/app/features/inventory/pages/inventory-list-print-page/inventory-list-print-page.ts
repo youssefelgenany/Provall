@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
+import { PrintPageHint } from '../../../../shared/components/print-page-hint/print-page-hint';
 import { InventoryListPrintable } from '../../components/inventory-list-printable/inventory-list-printable';
 import { parsePrintLang, PrintLang } from '../../../clients/utils/print-lang.util';
 import { InventoryRow } from '../../models/inventory.models';
@@ -20,7 +21,7 @@ import {
 
 @Component({
   selector: 'app-inventory-list-print-page',
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, InventoryListPrintable],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, InventoryListPrintable, PrintPageHint],
   templateUrl: './inventory-list-print-page.html',
   styleUrl: './inventory-list-print-page.scss'
 })

@@ -137,5 +137,5 @@ export interface OrderSuccessDialogData {
 }
 
 export interface OrderSuccessDialogResult {
-  action: 'close' | 'print-en' | 'print-ar';
+  action: 'close' | 'print-ar' | 'print-receipt';
 }

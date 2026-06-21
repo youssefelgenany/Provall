@@ -4,8 +4,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
+import { MobileHeaderService } from '../../../../core/services/mobile-header.service';
 import { resolveLoadFailure } from '../../../../core/utils/network.util';
-import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { PageState } from '../../../../shared/components/page-state/page-state';
 import { ProvallInput } from '../../../../shared/components/provall-input/provall-input';
 import { WarehouseProductBatch, WarehouseSupplier } from '../../models/inventory.models';
@@ -15,7 +15,7 @@ import { formatMonthYear, parseMonthYear } from '../../utils/inventory-status.ut
 
 @Component({
   selector: 'app-edit-batch',
-  imports: [ReactiveFormsModule, PageHeader, PageState, ProvallInput],
+  imports: [ReactiveFormsModule, PageState, ProvallInput],
   templateUrl: './edit-batch.html',
   styleUrl: '../add-batch/batch-form.scss'
 })
@@ -23,6 +23,7 @@ export class EditBatch implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly inventoryService = inject(InventoryService);
+  private readonly mobileHeader = inject(MobileHeaderService);
   private readonly fb = inject(FormBuilder);
 
   protected readonly loading = signal(true);
@@ -134,6 +135,10 @@ export class EditBatch implements OnInit {
             quantity: String(batch.quantity),
             expiryDate: formatMonthYear(batch.expiryMonthNumber, batch.expiryYear),
             supplierId: this.findSupplierId(suppliers, batch)
+          });
+          this.mobileHeader.setPageHeader({
+            title: 'Edit Batch',
+            subtitle: batch.batchNumber
           });
         },
         error: (error) => {

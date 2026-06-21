@@ -11,6 +11,7 @@
     <app-clients-list-printable [clients]="clients()" [exportedAt]="exportedAt()" [lang]="lang()" />
 
     <div class="report-print-page__actions no-print">
+      <app-print-page-hint [lang]="lang()" />
       <button type="button" mat-flat-button color="primary" (click)="print()">
         <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
         {{ lang() === 'ar' ? 'طباعة' : 'Print' }}

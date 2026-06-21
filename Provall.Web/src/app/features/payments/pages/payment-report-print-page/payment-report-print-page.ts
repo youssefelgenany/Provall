@@ -9,6 +9,7 @@ import { Client } from '../../../clients/models/clients.models';
 import { ClientsService } from '../../../clients/services/clients.service';
 import { Order } from '../../../orders/models/orders.models';
 import { OrdersService } from '../../../orders/services/orders.service';
+import { PrintPageHint } from '../../../../shared/components/print-page-hint/print-page-hint';
 import { PaymentReportPrintable } from '../../components/payment-report-printable/payment-report-printable';
 import { parsePrintLang, PrintLang } from '../../../clients/utils/print-lang.util';
 import { Payment } from '../../models/payments.models';
@@ -17,7 +18,7 @@ import { PaymentsService } from '../../services/payments.service';
 
 @Component({
   selector: 'app-payment-report-print-page',
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, PaymentReportPrintable],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, PaymentReportPrintable, PrintPageHint],
   templateUrl: './payment-report-print-page.html',
   styleUrl: './payment-report-print-page.scss'
 })

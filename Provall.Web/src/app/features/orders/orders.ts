@@ -1,4 +1,6 @@
-import { DecimalPipe } from '@angular/common';
+import { ProvallNumberPipe } from '../../shared/pipes/provall-number.pipe';
+import { ProvallNumericTextPipe } from '../../shared/pipes/provall-numeric-text.pipe';
+import { formatLocalizedNumber } from '../../shared/utils/arabic-numeric.util';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -54,7 +56,8 @@ interface SummaryCard {
 @Component({
   selector: 'app-orders',
   imports: [
-    DecimalPipe,
+    ProvallNumberPipe,
+    ProvallNumericTextPipe,
     FormsModule,
     MatButtonModule,
     MatDialogModule,
@@ -100,31 +103,32 @@ export class Orders implements OnInit {
 
   protected readonly summaryCards = computed<SummaryCard[]>(() => {
     const data = this.summary();
+    const lang = this.currentLanguage();
 
     return [
       {
         key: 'total',
         labelKey: 'ORDERS.SUMMARY.TOTAL_ORDERS',
         icon: 'receipt_long',
-        value: data.totalOrders.toLocaleString()
+        value: formatLocalizedNumber(data.totalOrders, lang)
       },
       {
         key: 'completed',
         labelKey: 'ORDERS.SUMMARY.COMPLETED_ORDERS',
         icon: 'check_circle',
-        value: data.completedOrders.toLocaleString()
+        value: formatLocalizedNumber(data.completedOrders, lang)
       },
       {
         key: 'refunded',
         labelKey: 'ORDERS.SUMMARY.REFUNDED_ORDERS',
         icon: 'undo',
-        value: data.refundedOrders.toLocaleString()
+        value: formatLocalizedNumber(data.refundedOrders, lang)
       },
       {
         key: 'revenue',
         labelKey: 'ORDERS.SUMMARY.TOTAL_REVENUE',
         icon: 'payments',
-        value: data.totalRevenue.toLocaleString(undefined, {
+        value: formatLocalizedNumber(data.totalRevenue, lang, {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2
         })
@@ -237,12 +241,12 @@ export class Orders implements OnInit {
     });
   }
 
-  printInvoiceEnglish(order: Order): void {
-    this.invoicePrint.printEnglish(order.orderId);
-  }
-
   printInvoiceArabic(order: Order): void {
     this.invoicePrint.printArabic(order.orderId);
+  }
+
+  printGoodsReceipt(order: Order): void {
+    this.invoicePrint.printGoodsReceipt(order.orderId);
   }
 
   refundOrder(order: Order): void {
@@ -370,10 +374,10 @@ export class Orders implements OnInit {
     });
 
     successRef.afterClosed().subscribe((result) => {
-      if (result?.action === 'print-en') {
-        this.printInvoiceEnglish(order);
-      } else if (result?.action === 'print-ar') {
+      if (result?.action === 'print-ar') {
         this.printInvoiceArabic(order);
+      } else if (result?.action === 'print-receipt') {
+        this.printGoodsReceipt(order);
       }
     });
   }

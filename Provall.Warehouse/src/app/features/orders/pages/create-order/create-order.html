@@ -3,12 +3,157 @@
     <button class="provall-back-button" type="button" (click)="goBack()">← Back</button>
   </div>
 
-  <app-page-header title="Create Order" [showLogo]="false" />
+  @if (loading()) {
+    <app-page-state kind="loading" />
+  } @else if (failureKind()) {
+    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+  } @else if (step() === 'success' && createdOrder(); as order) {
+    <app-provall-card>
+      <h2 class="create-order__success-title">Order Created</h2>
+      <p class="detail-row"><span>Order Number</span><strong>{{ order.orderNumber }}</strong></p>
+      <p class="detail-row"><span>Client</span><strong>{{ order.clientName }}</strong></p>
+      <p class="detail-row"><span>Total Quantity</span><strong>{{ successQuantity() | number }} units</strong></p>
+    </app-provall-card>
 
-  <form class="create-order" (submit)="$event.preventDefault(); savePlaceholder()">
-    <app-provall-input label="Client" placeholder="Search or select client" />
-    <app-provall-input label="Product" placeholder="Add product line" />
-    <app-provall-input label="Quantity" type="number" placeholder="1" />
-    <button class="create-order__submit" type="submit">Create Order</button>
-  </form>
+    <div class="create-order__actions">
+      <button type="button" class="create-order__submit" (click)="printEnglish()">Print English Invoice</button>
+      <button type="button" class="create-order__submit create-order__submit--secondary" (click)="printArabic()">
+        Print Arabic Invoice
+      </button>
+      <button type="button" class="create-order__link" (click)="openOrder()">View Order</button>
+    </div>
+  } @else {
+    @if (saveError()) {
+      <p class="create-order__error">{{ saveError() }}</p>
+    }
+
+    @if (step() === 'client') {
+      <div class="provall-search-bar">
+        <app-provall-input
+          type="search"
+          placeholder="Search clients by name or phone..."
+          [formControl]="clientSearch" />
+      </div>
+
+      <button type="button" class="create-order__toggle" (click)="toggleNewClient()">
+        {{ showNewClient() ? 'Cancel new client' : '+ Quick create client' }}
+      </button>
+
+      @if (showNewClient()) {
+        <form class="create-order__panel" [formGroup]="newClientForm" (submit)="$event.preventDefault(); createClient()">
+          <app-provall-input label="Name (English)" formControlName="clientNameEn" />
+          <app-provall-input label="Name (Arabic)" formControlName="clientNameAr" />
+          <app-provall-input label="Phone" formControlName="phoneNumber" />
+          <app-provall-input label="Address" formControlName="address" />
+          <button class="create-order__submit" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : 'Create Client' }}
+          </button>
+        </form>
+      }
+
+      <ul class="provall-list">
+        @for (client of filteredClients(); track client.clientId) {
+          <li>
+            <app-provall-card [clickable]="true" (click)="selectClient(client)">
+              <p class="entity-card__title">{{ clientLabel(client) }}</p>
+              <p class="entity-card__meta">{{ client.phoneNumber || '—' }}</p>
+            </app-provall-card>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (step() === 'items') {
+      @if (selectedClient(); as client) {
+        <app-provall-card>
+          <p class="detail-row"><span>Client</span><strong>{{ clientLabel(client) }}</strong></p>
+        </app-provall-card>
+      }
+
+      <form class="create-order__panel" [formGroup]="addLineForm" (submit)="$event.preventDefault(); addLine()">
+        <div class="provall-search-bar">
+          <app-provall-input
+            type="search"
+            placeholder="Filter products..."
+            [formControl]="productSearch" />
+        </div>
+
+        <label class="create-order__field">
+          <span>Product</span>
+          <select formControlName="productInventoryId">
+            <option value="">Select product</option>
+            @for (product of availableProducts(); track product.productInventoryId) {
+              <option [value]="product.productInventoryId">
+                {{ product.code }} — {{ product.label }} ({{ product.stock }} {{ product.unit }})
+              </option>
+            }
+          </select>
+        </label>
+
+        <app-provall-input label="Quantity" type="number" formControlName="quantity" />
+        <button class="create-order__submit create-order__submit--secondary" type="submit">Add Product</button>
+      </form>
+
+      @if (lines().length > 0) {
+        <ul class="provall-list">
+          @for (line of lines(); track line.productInventoryId) {
+            <li>
+              <app-provall-card>
+                <div class="create-order__line">
+                  <div>
+                    <p class="entity-card__title">{{ line.productName }}</p>
+                    <p class="entity-card__meta">{{ line.quantity | number }} {{ line.unit }}</p>
+                  </div>
+                  <button type="button" class="create-order__remove" (click)="removeLine(line.productInventoryId)">
+                    Remove
+                  </button>
+                </div>
+              </app-provall-card>
+            </li>
+          }
+        </ul>
+
+        <app-provall-input label="Notes (optional)" [formControl]="notesControl" />
+
+        <button type="button" class="create-order__submit" (click)="goToReview()">Review Order</button>
+      }
+    }
+
+    @if (step() === 'review') {
+      @if (selectedClient(); as client) {
+        <app-provall-card>
+          <h2 class="detail-section__title">Client</h2>
+          <p class="detail-row"><span>Name</span><strong>{{ clientLabel(client) }}</strong></p>
+          <p class="detail-row"><span>Phone</span><strong>{{ client.phoneNumber || '—' }}</strong></p>
+        </app-provall-card>
+      }
+
+      <app-provall-card>
+        <h2 class="detail-section__title">Products</h2>
+        <ul class="detail-lines">
+          @for (line of lines(); track line.productInventoryId) {
+            <li class="detail-line">
+              <span>{{ line.productName }}</span>
+              <strong>{{ line.quantity | number }} {{ line.unit }}</strong>
+            </li>
+          }
+        </ul>
+      </app-provall-card>
+
+      @if (notesControl.value.trim()) {
+        <app-provall-card>
+          <p class="detail-row"><span>Notes</span><strong>{{ notesControl.value }}</strong></p>
+        </app-provall-card>
+      }
+
+      <button
+        type="button"
+        class="create-order__submit"
+        [disabled]="saving()"
+        (click)="submitOrder()"
+      >
+        {{ saving() ? 'Creating…' : 'Create Order' }}
+      </button>
+    }
+  }
 </section>

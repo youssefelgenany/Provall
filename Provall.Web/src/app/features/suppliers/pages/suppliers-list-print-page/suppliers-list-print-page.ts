@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
+import { PrintPageHint } from '../../../../shared/components/print-page-hint/print-page-hint';
 import { SuppliersListPrintable } from '../../components/suppliers-list-printable/suppliers-list-printable';
 import { parsePrintLang, PrintLang } from '../../../clients/utils/print-lang.util';
 import { Supplier } from '../../models/suppliers.models';
@@ -12,7 +13,7 @@ import { SuppliersService } from '../../services/suppliers.service';
 
 @Component({
   selector: 'app-suppliers-list-print-page',
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, SuppliersListPrintable],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, SuppliersListPrintable, PrintPageHint],
   templateUrl: './suppliers-list-print-page.html',
   styleUrl: './suppliers-list-print-page.scss'
 })

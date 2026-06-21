@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { forkJoin } from 'rxjs';
 
+import { PrintPageHint } from '../../../../shared/components/print-page-hint/print-page-hint';
 import { parsePrintLang, PrintLang } from '../../../clients/utils/print-lang.util';
 import { OrderReportPrintable } from '../../components/order-report-printable/order-report-printable';
 import { Order } from '../../models/orders.models';
@@ -15,7 +16,7 @@ import { RefundsService } from '../../services/refunds.service';
 
 @Component({
   selector: 'app-order-report-print-page',
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, OrderReportPrintable],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, OrderReportPrintable, PrintPageHint],
   templateUrl: './order-report-print-page.html',
   styleUrl: './order-report-print-page.scss'
 })

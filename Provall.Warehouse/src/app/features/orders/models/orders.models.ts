@@ -1,4 +1,4 @@
-export type OrderStatus = 'Pending' | 'Completed' | 'Cancelled' | 'Refunded';
+export type OrderStatus = 'Completed' | 'Refunded';
 
 export interface WarehouseOrderItem {
   orderDetailId: number;

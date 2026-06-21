@@ -41,6 +41,12 @@
       <div class="modal-body__error" role="alert">{{ apiError() }}</div>
     }
 
+    @if (isEditMode || selectedTab() === 0) {
+      <div class="inventory-form__completeness">
+        <app-product-completeness-badge [complete]="productCompleteness()" />
+      </div>
+    }
+
     @if (isEditMode) {
       <form id="inventory-product-edit-form" [formGroup]="productForm" (ngSubmit)="saveProductEdit()">
         <app-inventory-product-fields
@@ -49,6 +55,8 @@
           [isOtherTypeSelected]="isOtherTypeSelected()"
           [codePrefixAvailability]="codePrefixAvailability()"
           [productTypeLabel]="productTypeLabelFn"
+          [hasNameError]="hasProductNameError()"
+          [language]="currentLanguage()"
           (codePrefixEdited)="markCodePrefixManual()"
         />
       </form>
@@ -60,6 +68,8 @@
           [isOtherTypeSelected]="isOtherTypeSelected()"
           [codePrefixAvailability]="codePrefixAvailability()"
           [productTypeLabel]="productTypeLabelFn"
+          [hasNameError]="hasProductNameError()"
+          [language]="currentLanguage()"
           (codePrefixEdited)="markCodePrefixManual()"
         />
 
@@ -421,7 +431,7 @@
         type="submit"
         form="inventory-product-edit-form"
         class="provall-dialog__btn provall-dialog__btn--primary"
-        [disabled]="productForm.invalid || saving()"
+        [disabled]="!canSaveProduct() || saving()"
       >
         @if (saving()) {
           <mat-spinner diameter="18" />
@@ -434,7 +444,7 @@
         type="submit"
         form="inventory-create-form"
         class="provall-dialog__btn provall-dialog__btn--primary"
-        [disabled]="productForm.invalid || saving()"
+        [disabled]="!canSaveProduct() || saving()"
       >
         @if (saving()) {
           <mat-spinner diameter="18" />

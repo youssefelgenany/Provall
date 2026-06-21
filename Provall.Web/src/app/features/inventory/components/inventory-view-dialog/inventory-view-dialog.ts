@@ -6,10 +6,14 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { DecimalPipe } from '@angular/common';
 import { finalize } from 'rxjs';
 
 import { LanguageService } from '../../../../core/services/language.service';
+import { ProductCompletenessBadge } from '../../../../shared/components/product-completeness-badge/product-completeness-badge';
+import { ProvallNumberPipe } from '../../../../shared/pipes/provall-number.pipe';
+import { ProvallNumericTextPipe } from '../../../../shared/pipes/provall-numeric-text.pipe';
+import { ProvallUnitPipe } from '../../../../shared/pipes/provall-unit.pipe';
+import { isInventoryProductComplete } from '../../../../shared/utils/product-completeness.util';
 import { FormDialogShell } from '../../../../shared/components/form-dialog/form-dialog-shell';
 import { PdfExportLanguage } from '../../../clients/models/pdf-export.models';
 import {
@@ -27,14 +31,17 @@ import { formatMonthYear, getBatchStatus } from '../../utils/inventory-status.ut
 @Component({
   selector: 'app-inventory-view-dialog',
   imports: [
-    DecimalPipe,
+    ProvallNumberPipe,
+    ProvallUnitPipe,
+    ProvallNumericTextPipe,
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
     TranslatePipe,
-    FormDialogShell
+    FormDialogShell,
+    ProductCompletenessBadge
   ],
   templateUrl: './inventory-view-dialog.html',
   styleUrl: './inventory-view-dialog.scss'
@@ -73,7 +80,7 @@ export class InventoryViewDialog implements OnInit {
   }
 
   formatExpiry(month: number, year: number): string {
-    return formatMonthYear(month, year);
+    return formatMonthYear(month, year, this.currentLanguage());
   }
 
   formatDate(value: string): string {
@@ -82,6 +89,10 @@ export class InventoryViewDialog implements OnInit {
 
   statusKey(status: InventoryStatus): string {
     return `INVENTORY.STATUS.${status}`;
+  }
+
+  isProductComplete(row: InventoryRow): boolean {
+    return isInventoryProductComplete(row.product);
   }
 
   batchStatus(batch: ProductBatch): InventoryStatus {

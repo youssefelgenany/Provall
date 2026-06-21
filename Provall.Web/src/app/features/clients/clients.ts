@@ -11,6 +11,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
 import { LanguageService } from '../../core/services/language.service';
+import { ProvallNumericTextPipe } from '../../shared/pipes/provall-numeric-text.pipe';
 import { ClientViewDialog } from './components/client-view-dialog/client-view-dialog';
 import { Client, ClientViewDialogData } from './models/clients.models';
 import { PdfExportLanguage } from './models/pdf-export.models';
@@ -30,7 +31,8 @@ import { formatCurrency } from './utils/currency-format.util';
     MatProgressBarModule,
     MatSnackBarModule,
     MatTooltipModule,
-    TranslatePipe
+    TranslatePipe,
+    ProvallNumericTextPipe
   ],
   templateUrl: './clients.html',
   styleUrl: './clients.scss'

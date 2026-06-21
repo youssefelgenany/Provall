@@ -108,14 +108,14 @@
           <tbody>
             @for (client of filteredClients(); track client.clientId) {
               <tr>
-                <td class="clients-table__col-id">{{ client.clientId }}</td>
+                <td class="clients-table__col-id">{{ client.clientId | provallNumericText }}</td>
                 <td class="clients-table__col-name">
                   <div class="clients-table__name-stack">
                     <span class="clients-table__name-en">{{ client.clientNameEn || '—' }}</span>
                     <span class="clients-table__name-ar">{{ client.clientNameAr || '—' }}</span>
                   </div>
                 </td>
-                <td class="clients-table__col-phone">{{ client.phoneNumber || '—' }}</td>
+                <td class="clients-table__col-phone">{{ (client.phoneNumber | provallNumericText) || '—' }}</td>
                 <td class="clients-table__col-opening">{{ formatMoney(client.openingBalance) }}</td>
                 <td class="clients-table__col-sales">{{ formatMoney(client.yearlySales) }}</td>
                 <td class="clients-table__col-refunds">{{ formatMoney(client.yearlyRefunds) }}</td>

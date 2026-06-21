@@ -1,3 +1,4 @@
+import { pdfReportLogoImage } from '../../../shared/utils/pdf-report-brand.util';
 import type { Content, TableCell, TDocumentDefinitions } from 'pdfmake/interfaces';
 
 import { PdfExportLanguage, isArabicPdf, pdfFontFamily } from '../../clients/models/pdf-export.models';
@@ -8,6 +9,7 @@ import {
   pdfAr,
   pdfLatinCell,
   pdfMoneyCell,
+  pdfNumberCell,
   pdfNumericAlign,
   pdfTextAlign
 } from '../../clients/utils/pdf-format.util';
@@ -67,8 +69,7 @@ function buildHeader(order: Order, exportedAt: Date, language: PdfExportLanguage
 
   const brandStack = {
     stack: [
-      { image: 'assets/branding/provall-logo.png', width: 110, alignment: isRtl ? 'right' : 'left' },
-      { text: pdfAr(labels.brand, language), style: 'brandTitle' },
+      pdfReportLogoImage(language),
       { text: pdfAr(labels.title, language), style: 'reportTitle' },
       { text: pdfAr(order.orderNumber, language), style: 'orderNumber' }
     ]
@@ -183,7 +184,7 @@ export function buildOrderReportPdf(
   for (const line of order.details) {
     productBody.push([
       pdfLatinCell(formatProductLabel(line.productNameEn, line.productNameAr), language),
-      pdfLatinCell(String(line.quantity), language),
+      pdfNumberCell(line.quantity, language),
       pdfMoneyCell(line.unitPrice, language),
       pdfMoneyCell(line.lineTotal, language)
     ]);

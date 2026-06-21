@@ -178,6 +178,7 @@
               <th>{{ 'INVENTORY.TABLE.BATCH_COUNT' | translate }}</th>
               <th>{{ 'INVENTORY.TABLE.NEAREST_EXPIRY' | translate }}</th>
               <th>{{ 'INVENTORY.TABLE.STATUS' | translate }}</th>
+              <th>{{ 'PRODUCT.COMPLETENESS.TITLE' | translate }}</th>
               <th>{{ 'INVENTORY.TABLE.ACTIONS' | translate }}</th>
             </tr>
           </thead>
@@ -187,18 +188,21 @@
                 class="inventory-table__row"
                 [class.inventory-table__row--expanded]="isExpanded(row.product.productInventoryId)"
               >
-                <td>{{ row.product.productCode }}</td>
+                <td>{{ row.product.productCode | provallNumericText }}</td>
                 <td>{{ row.product.productNameEn || '—' }}</td>
                 <td>{{ row.product.productNameAr }}</td>
                 <td>{{ rowProductTypeName(row) }}</td>
-                <td>{{ row.product.unit || '—' }}</td>
-                <td>{{ row.product.totalStock | number: '1.0-2' }}</td>
-                <td>{{ row.batchCount }}</td>
+                <td>{{ (row.product.unit | provallUnit) || '—' }}</td>
+                <td>{{ row.product.totalStock | provallNumber: '1.0-2' }}</td>
+                <td>{{ row.batchCount | provallNumber }}</td>
                 <td>{{ formatExpiry(row.nearestExpiryMonth, row.nearestExpiryYear) }}</td>
                 <td>
                   <span class="status-badge status-badge--{{ row.status.toLowerCase() }}">
                     {{ statusKey(row.status) | translate }}
                   </span>
+                </td>
+                <td>
+                  <app-product-completeness-badge [complete]="isProductComplete(row.product)" />
                 </td>
                 <td>
                   <div class="inventory-table__actions">
@@ -235,7 +239,7 @@
                           <p class="product-details-panel__subtitle">
                             {{ row.product.productNameEn || row.product.productNameAr }}
                             <span class="product-details-panel__unit">
-                              · {{ 'INVENTORY.TABLE.UNIT' | translate }}: {{ row.product.unit || '—' }}
+                              · {{ 'INVENTORY.TABLE.UNIT' | translate }}: {{ (row.product.unit | provallUnit) || '—' }}
                             </span>
                           </p>
                         </div>
@@ -268,11 +272,11 @@
                         <dl class="product-details-panel__info-grid">
                           <div>
                             <dt>{{ 'INVENTORY.TABLE.PRODUCT_CODE' | translate }}</dt>
-                            <dd>{{ row.product.productCode }}</dd>
+                            <dd>{{ row.product.productCode | provallNumericText }}</dd>
                           </div>
                           <div>
                             <dt>{{ 'INVENTORY.TABLE.UNIT' | translate }}</dt>
-                            <dd>{{ row.product.unit || '—' }}</dd>
+                            <dd>{{ (row.product.unit | provallUnit) || '—' }}</dd>
                           </div>
                           <div>
                             <dt>{{ 'INVENTORY.TABLE.PRODUCT_TYPE' | translate }}</dt>
@@ -280,7 +284,7 @@
                           </div>
                           <div>
                             <dt>{{ 'INVENTORY.TABLE.TOTAL_QUANTITY' | translate }}</dt>
-                            <dd>{{ row.product.totalStock | number: '1.0-2' }}</dd>
+                            <dd>{{ row.product.totalStock | provallNumber: '1.0-2' }}</dd>
                           </div>
                           <div>
                             <dt>{{ 'INVENTORY.MODAL.PRODUCT.PRODUCTION_COMPANY_EN' | translate }}</dt>
@@ -326,9 +330,9 @@
                                 @for (batch of row.batches; track batch.productBatchId) {
                                   <tr>
                                     <td>{{ batch.batchNumber }}</td>
-                                    <td>{{ batch.quantity | number: '1.0-2' }}</td>
-                                    <td>{{ batch.purchasePrice | number: '1.2-2' }}</td>
-                                    <td>{{ batch.sellingPrice | number: '1.2-2' }}</td>
+                                    <td>{{ batch.quantity | provallNumber: '1.0-2' }}</td>
+                                    <td>{{ batch.purchasePrice | provallNumber: '1.2-2' }}</td>
+                                    <td>{{ batch.sellingPrice | provallNumber: '1.2-2' }}</td>
                                     <td>{{ formatExpiry(batch.productionMonthNumber, batch.productionYear) }}</td>
                                     <td>{{ formatExpiry(batch.expiryMonthNumber, batch.expiryYear) }}</td>
                                     <td>{{ supplierLabel(batch) }}</td>
@@ -374,7 +378,7 @@
                                   <tr>
                                     <td>{{ formatDate(tx.createdAt) }}</td>
                                     <td>{{ tx.transactionType }}</td>
-                                    <td>{{ tx.quantity | number: '1.0-2' }}</td>
+                                    <td>{{ tx.quantity | provallNumber: '1.0-2' }}</td>
                                     <td>{{ tx.userName || '—' }}</td>
                                     <td>{{ tx.notes || '—' }}</td>
                                   </tr>

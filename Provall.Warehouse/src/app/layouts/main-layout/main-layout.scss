@@ -5,4 +5,9 @@
 
 .main-layout__content {
   min-height: 100dvh;
+  padding-top: calc(var(--provall-mobile-header-height, 100px) + var(--provall-header-page-gap));
+}
+
+.main-layout__page {
+  min-height: 0;
 }

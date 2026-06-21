@@ -1,3 +1,4 @@
+import { pdfReportLogoImage } from '../../../shared/utils/pdf-report-brand.util';
 import type { Content, TableCell, TDocumentDefinitions } from 'pdfmake/interfaces';
 
 import { Client } from '../models/clients.models';
@@ -25,8 +26,7 @@ function buildHeader(title: string, exportedAt: Date, language: PdfExportLanguag
 
   const brandStack = {
     stack: [
-      { image: 'assets/branding/provall-logo.png', width: 110, alignment: isRtl ? 'right' : 'left' },
-      { text: pdfAr(labels.brand, language), style: 'brandTitle' },
+      pdfReportLogoImage(language),
       { text: pdfAr(title, language), style: 'reportTitle' }
     ]
   };

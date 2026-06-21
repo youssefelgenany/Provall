@@ -4,7 +4,7 @@ import { Observable, map } from 'rxjs';
 import { ApiResponse } from '../../../core/models/api-response.model';
 import { ApiService } from '../../../core/services/api.service';
 import { WarehouseClient } from '../../inventory/models/inventory.models';
-import { WarehouseOrder, CreateWarehouseOrderRequest } from '../models/orders.models';
+import { CreateWarehouseOrderRequest, WarehouseOrder } from '../models/orders.models';
 
 @Injectable({ providedIn: 'root' })
 export class OrdersDataService {
@@ -28,6 +28,10 @@ export class OrdersDataService {
     return this.api.get<WarehouseClient[]>('clients').pipe(map((r) => this.unwrap(r)));
   }
 
+  getClient(clientId: number): Observable<WarehouseClient> {
+    return this.api.get<WarehouseClient>(`clients/${clientId}`).pipe(map((r) => this.unwrap(r)));
+  }
+
   createClient(request: {
     clientNameEn: string;
     clientNameAr: string;
@@ -43,6 +47,7 @@ export class OrdersDataService {
     if (!response.success || response.data === null || response.data === undefined) {
       throw new Error(response.message?.trim() || 'Request failed.');
     }
+
     return response.data;
   }
 }

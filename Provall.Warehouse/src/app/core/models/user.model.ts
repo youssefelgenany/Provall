@@ -5,4 +5,5 @@ export interface User {
   email: string;
   role: AppRole | string;
   displayName?: string;
+  lastLoginAt?: string | null;
 }

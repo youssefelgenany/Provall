@@ -1,3 +1,4 @@
+import { pdfReportLogoImage } from '../../../shared/utils/pdf-report-brand.util';
 import type { Content, ContentText, TableCell, TDocumentDefinitions } from 'pdfmake/interfaces';
 
 import { Client } from '../models/clients.models';
@@ -336,8 +337,7 @@ export function buildClientReportPdf(
 
   const brandStack = {
     stack: [
-      { image: 'assets/branding/provall-logo.png', width: 110, alignment: isRtl ? 'right' : 'left' },
-      { text: pdfAr(labels.brand, language), style: 'brandTitle' },
+      pdfReportLogoImage(language),
       { text: pdfAr(labels.title, language), style: 'reportTitle' },
       {
         ...(pdfMixedClientName(client.clientNameAr || '—', client.clientNameEn || '—', '—') as object),

@@ -17,6 +17,9 @@ public class WarehouseCreateProductBatchDtoValidator : AbstractValidator<Warehou
         RuleFor(x => x.Quantity)
             .GreaterThan(0).WithMessage("Quantity must be greater than 0.");
 
+        RuleFor(x => x.PurchasePrice)
+            .GreaterThanOrEqualTo(0).WithMessage("PurchasePrice must be greater than or equal to 0.");
+
         RuleFor(x => x.SellingPrice)
             .GreaterThanOrEqualTo(0).WithMessage("SellingPrice must be greater than or equal to 0.");
     }

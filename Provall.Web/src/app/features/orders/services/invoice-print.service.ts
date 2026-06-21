@@ -1,22 +1,22 @@
 import { Injectable } from '@angular/core';
 
-import { InvoiceLang } from '../utils/invoice-labels.util';
+export type OrderPrintDocumentType = 'ar' | 'receipt';
 
 @Injectable({
   providedIn: 'root'
 })
 export class InvoicePrintService {
-  openInvoice(orderId: number, lang: InvoiceLang, autoPrint = false): void {
+  openDocument(orderId: number, type: OrderPrintDocumentType, autoPrint = false): void {
     const query = autoPrint ? '?print=1' : '';
-    const url = `/orders/${orderId}/invoice/${lang}${query}`;
+    const url = `/orders/${orderId}/invoice/${type}${query}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   }
 
-  printEnglish(orderId: number): void {
-    this.openInvoice(orderId, 'en', true);
+  printArabic(orderId: number): void {
+    this.openDocument(orderId, 'ar', true);
   }
 
-  printArabic(orderId: number): void {
-    this.openInvoice(orderId, 'ar', true);
+  printGoodsReceipt(orderId: number): void {
+    this.openDocument(orderId, 'receipt', true);
   }
 }

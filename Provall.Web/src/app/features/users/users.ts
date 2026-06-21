@@ -14,6 +14,8 @@ import { finalize } from 'rxjs';
 
 import { MANAGEABLE_ROLES } from '../../core/constants/app-roles';
 import { AuthService } from '../../core/services/auth.service';
+import { LanguageService } from '../../core/services/language.service';
+import { formatLocalizedNumber } from '../../shared/utils/arabic-numeric.util';
 import { ResetPasswordDialog } from './components/reset-password-dialog/reset-password-dialog';
 import { UserFormDialog } from './components/user-form-dialog/user-form-dialog';
 import {
@@ -57,6 +59,7 @@ interface SummaryCard {
 export class Users {
   private readonly usersService = inject(UsersService);
   private readonly authService = inject(AuthService);
+  private readonly languageService = inject(LanguageService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);
@@ -105,30 +108,32 @@ export class Users {
       return [];
     }
 
+    const lang = this.languageService.currentLanguage();
+
     return [
       {
         key: 'total',
         labelKey: 'USERS.SUMMARY.TOTAL_USERS',
         icon: 'groups',
-        value: data.totalUsers.toLocaleString()
+        value: formatLocalizedNumber(data.totalUsers, lang)
       },
       {
         key: 'active',
         labelKey: 'USERS.SUMMARY.ACTIVE_USERS',
         icon: 'person_check',
-        value: data.activeUsers.toLocaleString()
+        value: formatLocalizedNumber(data.activeUsers, lang)
       },
       {
         key: 'disabled',
         labelKey: 'USERS.SUMMARY.DISABLED_USERS',
         icon: 'person_off',
-        value: data.disabledUsers.toLocaleString()
+        value: formatLocalizedNumber(data.disabledUsers, lang)
       },
       {
         key: 'admins',
         labelKey: 'USERS.SUMMARY.ADMINS',
         icon: 'admin_panel_settings',
-        value: data.adminUsers.toLocaleString()
+        value: formatLocalizedNumber(data.adminUsers, lang)
       }
     ];
   });

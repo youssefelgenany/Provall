@@ -1,6 +1,8 @@
 import {
+  InventoryDisplayStatus,
   InventoryListItem,
   ProductInventory,
+  WarehouseClient,
   WarehouseProductBatch,
   WarehouseSupplier
 } from '../models/inventory.models';
@@ -10,6 +12,7 @@ import {
   isBatchExpiringWithinDays,
   LOW_STOCK_THRESHOLD
 } from './inventory-status.util';
+import { isInventoryProductComplete } from './product-completeness.util';
 
 export function formatProductName(product: Pick<ProductInventory, 'productNameEn' | 'productNameAr'>): string {
   const en = product.productNameEn?.trim();
@@ -29,6 +32,19 @@ export function formatSupplierLabel(supplier: Pick<WarehouseSupplier, 'supplierN
   }
 
   return en || ar || '—';
+}
+
+export function formatClientLabel(
+  client: Pick<WarehouseClient, 'clientNameEn' | 'clientNameAr' | 'clientName'>
+): string {
+  const en = client.clientNameEn?.trim() || '';
+  const ar = client.clientNameAr?.trim() || '';
+
+  if (en && ar) {
+    return `${en} - ${ar}`;
+  }
+
+  return en || ar || client.clientName?.trim() || '—';
 }
 
 export function deriveSellingPrice(batches: WarehouseProductBatch[]): number | null {
@@ -59,11 +75,51 @@ export function buildInventoryListItems(
       ...product,
       sellingPrice: deriveSellingPrice(productBatches),
       status: getProductInventoryStatus(product.totalStock, productBatches),
+      displayStatus: getInventoryDisplayStatus(product, productBatches),
+      batchCount: activeBatches.length,
       hasExpiringBatch: activeBatches.some(
         (batch) => batch.quantity > 0 && isBatchExpiringWithinDays(batch, EXPIRING_WITHIN_DAYS)
       )
     };
   });
+}
+
+export function getInventoryDisplayStatus(
+  product: ProductInventory,
+  batches: WarehouseProductBatch[],
+  utcNow = new Date()
+): InventoryDisplayStatus {
+  if (!isInventoryProductComplete(product)) {
+    return 'INCOMPLETE';
+  }
+
+  const activeBatches = getActiveBatches(batches);
+  const hasExpiringBatch = activeBatches.some(
+    (batch) => batch.quantity > 0 && isBatchExpiringWithinDays(batch, EXPIRING_WITHIN_DAYS, utcNow)
+  );
+
+  if (hasExpiringBatch) {
+    return 'EXPIRING_SOON';
+  }
+
+  if (product.totalStock <= LOW_STOCK_THRESHOLD) {
+    return 'LOW_STOCK';
+  }
+
+  return 'AVAILABLE';
+}
+
+export function inventoryDisplayStatusLabel(status: InventoryDisplayStatus): string {
+  switch (status) {
+    case 'AVAILABLE':
+      return 'In Stock';
+    case 'LOW_STOCK':
+      return 'Low Stock';
+    case 'EXPIRING_SOON':
+      return 'Expiring Soon';
+    case 'INCOMPLETE':
+      return 'Incomplete';
+  }
 }
 
 function getProductInventoryStatus(

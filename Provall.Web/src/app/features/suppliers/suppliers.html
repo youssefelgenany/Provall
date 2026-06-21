@@ -94,14 +94,14 @@
           <tbody>
             @for (supplier of filteredSuppliers(); track supplier.supplierId) {
               <tr>
-                <td>{{ supplier.supplierId }}</td>
+                <td>{{ supplier.supplierId | provallNumericText }}</td>
                 <td>
                   <div class="suppliers-table__name-stack">
                     <span class="suppliers-table__name-en">{{ supplier.supplierNameEn || '—' }}</span>
                     <span class="suppliers-table__name-ar">{{ supplier.supplierNameAr || '—' }}</span>
                   </div>
                 </td>
-                <td>{{ supplier.phoneNumber || '—' }}</td>
+                <td>{{ (supplier.phoneNumber | provallNumericText) || '—' }}</td>
                 <td>
                   <span class="suppliers-table__amount suppliers-table__amount--debt">
                     {{ formatMoney(supplier.currentDebt) }}

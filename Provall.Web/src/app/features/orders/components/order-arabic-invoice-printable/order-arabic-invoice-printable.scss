@@ -1,0 +1,308 @@
+:host {
+  display: block;
+}
+
+$invoice-navy: #1a4276;
+$invoice-grey: #b8bcc6;
+$invoice-header-grey: #d9dde3;
+
+$invoice-content-padding-x: 10mm;
+
+.arabic-invoice {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  min-height: 297mm;
+  margin: 0;
+  padding: 8mm 0 0;
+  overflow: hidden;
+  color: #111111;
+  font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  background: #ffffff;
+}
+
+.arabic-invoice__decor {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  line-height: 0;
+}
+
+.arabic-invoice__decor-image {
+  display: block;
+}
+
+.arabic-invoice__decor--top-right {
+  top: 0;
+  right: 0;
+}
+
+.arabic-invoice__decor-image--upper {
+  width: auto;
+  height: auto;
+  max-width: none;
+}
+
+.arabic-invoice__decor--bottom {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+
+.arabic-invoice__decor-image--bottom {
+  width: 100%;
+  height: auto;
+}
+
+.arabic-invoice__header {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 8mm;
+  padding-inline: $invoice-content-padding-x;
+}
+
+.arabic-invoice__logo-block {
+  margin-bottom: 7mm;
+  direction: ltr;
+  text-align: left;
+}
+
+.arabic-invoice__logo {
+  display: block;
+  width: 200px;
+  max-width: 48%;
+  height: auto;
+}
+
+.arabic-invoice__title-block {
+  text-align: center;
+}
+
+.arabic-invoice__title {
+  margin: 0 0 4mm;
+  padding: 0;
+  border: 0;
+  color: #111111;
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.arabic-invoice__title-line {
+  width: 100%;
+  height: 3px;
+  background: #111111;
+}
+
+.arabic-invoice__meta {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 9mm;
+  padding-inline: $invoice-content-padding-x;
+}
+
+.arabic-invoice__meta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 6px;
+  direction: ltr;
+}
+
+.arabic-invoice__meta-row {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.arabic-invoice__meta-row--date {
+  text-align: left;
+}
+
+.arabic-invoice__meta-row--order {
+  text-align: right;
+}
+
+.arabic-invoice__meta-row--client {
+  text-align: right;
+}
+
+.arabic-invoice__meta-label {
+  margin-inline-end: 6px;
+}
+
+.arabic-invoice__meta-value {
+  font-weight: 800;
+}
+
+.arabic-invoice__table-area {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  margin-bottom: 0;
+  padding-inline: $invoice-content-padding-x;
+}
+
+.arabic-invoice__watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: 60%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    opacity: 0.1;
+  }
+}
+
+.arabic-invoice__table {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+
+  th,
+  td {
+    padding: 6px 5px;
+    border: 1px solid #111111;
+    vertical-align: middle;
+    word-break: break-word;
+  }
+
+  th {
+    background: $invoice-header-grey;
+    color: #111111;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  td {
+    min-height: 32px;
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  th:nth-child(1),
+  td:nth-child(1) {
+    width: 6%;
+  }
+
+  th:nth-child(2),
+  td:nth-child(2) {
+    width: 36%;
+  }
+
+  th:nth-child(3),
+  td:nth-child(3) {
+    width: 11%;
+  }
+
+  th:nth-child(4),
+  td:nth-child(4) {
+    width: 11%;
+  }
+
+  th:nth-child(5),
+  td:nth-child(5) {
+    width: 18%;
+  }
+
+  th:nth-child(6),
+  td:nth-child(6) {
+    width: 18%;
+  }
+}
+
+.arabic-invoice__cell-center {
+  text-align: center;
+}
+
+.arabic-invoice__grand-total {
+  position: relative;
+  z-index: 1;
+  margin: 8mm 0 0;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: left;
+}
+
+.arabic-invoice__grand-total-label {
+  margin-inline-end: 8px;
+}
+
+.arabic-invoice__footer {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding-top: 48mm;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  :host {
+    display: block !important;
+  }
+
+  .arabic-invoice {
+    width: 210mm;
+    max-width: none;
+    min-height: 297mm;
+    margin: 0;
+    padding: 8mm 0 0;
+    box-shadow: none;
+  }
+
+  .arabic-invoice__decor--top-right,
+  .arabic-invoice__decor--bottom {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .arabic-invoice__table {
+    page-break-inside: auto;
+
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .arabic-invoice__meta-top {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .arabic-invoice__meta-row--date,
+  .arabic-invoice__meta-row--order,
+  .arabic-invoice__meta-row--client {
+    text-align: right;
+  }
+  .arabic-invoice__meta-row--order {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  .arabic-invoice__title {
+    font-size: 30px;
+  }
+}

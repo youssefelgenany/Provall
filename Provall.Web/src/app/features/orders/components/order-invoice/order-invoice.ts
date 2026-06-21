@@ -1,4 +1,5 @@
-import { DecimalPipe } from '@angular/common';
+import { PrintableReportBrand } from '../../../../shared/components/printable-report-brand/printable-report-brand';
+import { ProvallNumberPipe } from '../../../../shared/pipes/provall-number.pipe';
 import { AfterViewInit, Component, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -12,15 +13,13 @@ import { formatProductLabel } from '../../utils/order-status.util';
 
 @Component({
   selector: 'app-order-invoice',
-  imports: [DecimalPipe, TranslatePipe],
+  imports: [PrintableReportBrand, ProvallNumberPipe, TranslatePipe],
   templateUrl: './order-invoice.html',
   styleUrl: './order-invoice.scss'
 })
 export class OrderInvoice implements AfterViewInit {
   readonly order = input.required<Order>();
   readonly autoPrint = input(false);
-
-  protected readonly brandName = 'Provall';
 
   ngAfterViewInit(): void {
     if (this.autoPrint()) {

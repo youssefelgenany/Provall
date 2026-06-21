@@ -1,3 +1,4 @@
+import { pdfReportLogoImage } from '../../../shared/utils/pdf-report-brand.util';
 import type { Content, TableCell, TDocumentDefinitions } from 'pdfmake/interfaces';
 
 import { PdfExportLanguage, isArabicPdf, pdfFontFamily } from '../../clients/models/pdf-export.models';
@@ -9,6 +10,8 @@ import {
   pdfArabicCell,
   pdfLatinCell,
   pdfMoneyCell,
+  pdfNumberCell,
+  pdfUnitCell,
   pdfNumericAlign,
   pdfTextAlign
 } from '../../clients/utils/pdf-format.util';
@@ -54,8 +57,7 @@ function buildHeader(
 
   const brandStack = {
     stack: [
-      { image: 'assets/branding/provall-logo.png', width: 110, alignment: isRtl ? 'right' : 'left' },
-      { text: pdfAr(labels.brand, language), style: 'brandTitle' },
+      pdfReportLogoImage(language),
       { text: pdfAr(labels.title, language), style: 'reportTitle' },
       {
         text: pdfAr(product.productNameEn || product.productNameAr, language),
@@ -131,19 +133,30 @@ export function buildInventoryReportPdf(
     product.unit || labels.empty,
     product.productionCompanyEn || labels.empty,
     product.productionCompanyAr || labels.empty,
-    String(product.totalStock),
-    String(batchCount),
+    product.totalStock,
+    batchCount,
     inventoryStatusLabel(status, language)
   ];
 
-  const infoRows: TableCell[][] = labels.productInfo.map((label, index) => [
-    { text: pdfAr(label, language), style: 'infoLabel', alignment: textAlign },
-    index <= 2 || index === 6
-      ? index === 2
-        ? pdfArabicCell(productValues[index], language)
-        : pdfLatinCell(productValues[index], language)
-      : pdfLatinCell(productValues[index], language)
-  ]);
+  const infoRows: TableCell[][] = labels.productInfo.map((label, index) => {
+    const value = productValues[index];
+
+    let valueCell: TableCell;
+    if (index === 4) {
+      valueCell = pdfUnitCell(String(value), language);
+    } else if (index === 7 || index === 8) {
+      valueCell = pdfNumberCell(Number(value), language);
+    } else if (index === 2) {
+      valueCell = pdfArabicCell(String(value), language);
+    } else {
+      valueCell = pdfLatinCell(String(value), language);
+    }
+
+    return [
+      { text: pdfAr(label, language), style: 'infoLabel', alignment: textAlign },
+      valueCell
+    ];
+  });
 
   const batchBody: TableCell[][] = [
     labels.batchColumns.map((column, index) => ({
@@ -168,7 +181,7 @@ export function buildInventoryReportPdf(
       const batchStatus = getBatchStatus(batch);
       batchBody.push([
         pdfLatinCell(batch.batchNumber, language),
-        pdfLatinCell(String(batch.quantity), language),
+        pdfNumberCell(batch.quantity, language),
         pdfMoneyCell(batch.purchasePrice, language),
         pdfMoneyCell(batch.sellingPrice, language),
         pdfLatinCell(
@@ -206,7 +219,7 @@ export function buildInventoryReportPdf(
       historyBody.push([
         pdfLatinCell(formatPdfDate(tx.createdAt, language), language),
         pdfLatinCell(tx.transactionType, language),
-        pdfLatinCell(String(tx.quantity), language),
+        pdfNumberCell(tx.quantity, language),
         pdfLatinCell(tx.productCode, language),
         pdfLatinCell(tx.userName || labels.empty, language),
         pdfLatinCell(tx.notes || labels.empty, language)

@@ -2,6 +2,7 @@ using AutoMapper;
 using Proval.API.Constants;
 using Proval.API.DTOs.Audit;
 using Proval.API.DTOs.Auth;
+using Proval.API.DTOs.Warehouse;
 using Proval.API.Helpers;
 using Proval.API.Models;
 using Proval.API.Repositories.Interfaces;
@@ -118,6 +119,29 @@ public class AuthService : IAuthService
             cancellationToken);
 
         return BuildLoginResponse(user);
+    }
+
+    public async Task<WarehouseUserProfileDto> GetProfileAsync(
+        int userId,
+        CancellationToken cancellationToken = default)
+    {
+        var userRepository = _unitOfWork.Repository<User>();
+        var user = await userRepository.GetByIdAsync([userId], cancellationToken)
+            ?? throw new UnauthorizedAccessException("User not found.");
+
+        if (!user.IsActive)
+        {
+            throw new UnauthorizedAccessException(AuthMessages.AccountDisabled);
+        }
+
+        return new WarehouseUserProfileDto
+        {
+            UserId = user.UserId,
+            Email = user.Email,
+            Role = user.Role,
+            DisplayName = UserDisplayHelper.BuildDisplayName(user),
+            LastLoginAt = user.LastLoginAt
+        };
     }
 
     private LoginResponseDto BuildLoginResponse(User user)

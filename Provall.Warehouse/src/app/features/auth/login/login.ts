@@ -7,11 +7,10 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AppRoles } from '../../../core/constants/app-roles';
 import { STORAGE_KEYS } from '../../../core/config/api.config';
 import { AuthService } from '../../../core/services/auth.service';
-import { ProvallInput } from '../../../shared/components/provall-input/provall-input';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, ProvallInput, MatSnackBarModule],
+  imports: [ReactiveFormsModule, MatSnackBarModule],
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })
@@ -24,6 +23,7 @@ export class Login implements OnInit {
 
   protected readonly loading = signal(false);
   protected readonly adminBlocked = signal(false);
+  protected readonly showPassword = signal(false);
 
   protected readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -39,6 +39,40 @@ export class Login implements OnInit {
     }
   }
 
+  protected togglePassword(): void {
+    this.showPassword.update((visible) => !visible);
+  }
+
+  protected emailError(): string | null {
+    const control = this.form.controls.email;
+    if (!control.touched) {
+      return null;
+    }
+
+    if (control.hasError('required')) {
+      return 'Email is required';
+    }
+
+    if (control.hasError('email')) {
+      return 'Enter a valid email';
+    }
+
+    return null;
+  }
+
+  protected passwordError(): string | null {
+    const control = this.form.controls.password;
+    if (!control.touched) {
+      return null;
+    }
+
+    if (control.hasError('required')) {
+      return 'Password is required';
+    }
+
+    return null;
+  }
+
   submit(): void {
     if (this.form.invalid || this.loading()) {
       this.form.markAllAsTouched();
@@ -50,24 +84,29 @@ export class Login implements OnInit {
     this.adminBlocked.set(false);
 
     this.authService.login({ email, password }).subscribe({
-      next: async (response) => {
-        this.loading.set(false);
-
+      next: (response) => {
         if (response.role === AppRoles.Admin) {
-          await this.authService.logout();
-          this.adminBlocked.set(true);
-          this.openSnackBar('Please use the Admin System.');
+          void this.authService.logout().then(() => {
+            this.loading.set(false);
+            this.adminBlocked.set(true);
+            this.openSnackBar('Please use the Admin System.');
+          });
           return;
         }
 
         if (response.role !== AppRoles.WarehouseManager) {
-          await this.authService.logout();
-          this.openSnackBar('This account is not authorized for the Warehouse app.');
+          void this.authService.logout().then(() => {
+            this.loading.set(false);
+            this.openSnackBar('This account is not authorized for the Warehouse app.');
+          });
           return;
         }
 
         localStorage.setItem(STORAGE_KEYS.rememberEmail, email);
-        void this.router.navigate(['/dashboard']);
+
+        void this.router.navigateByUrl('/dashboard', { replaceUrl: true }).finally(() => {
+          this.loading.set(false);
+        });
       },
       error: (error: HttpErrorResponse | Error) => {
         this.loading.set(false);

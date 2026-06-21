@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 
+import { PrintableReportBrand } from '../../../../shared/components/printable-report-brand/printable-report-brand';
 import { PrintLang, printLangToPdfLanguage } from '../../../clients/utils/print-lang.util';
 import { formatPrintDateTime, formatPrintMoney } from '../../../clients/utils/print-report-format.util';
 import { Client } from '../../models/clients.models';
@@ -7,6 +8,7 @@ import { getClientsListLabels } from '../../utils/pdf-labels.util';
 
 @Component({
   selector: 'app-clients-list-printable',
+  imports: [PrintableReportBrand],
   templateUrl: './clients-list-printable.html',
   styleUrl: './clients-list-printable.scss'
 })

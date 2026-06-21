@@ -1,4 +1,5 @@
-import { DecimalPipe } from '@angular/common';
+import { ProvallNumberPipe } from '../../../../shared/pipes/provall-number.pipe';
+import { PrintableReportBrand } from '../../../../shared/components/printable-report-brand/printable-report-brand';
 import { Component, computed, input } from '@angular/core';
 
 import { Order, OrderStatus } from '../../models/orders.models';
@@ -26,7 +27,7 @@ interface RefundedLineDisplay {
 
 @Component({
   selector: 'app-order-printable-invoice',
-  imports: [DecimalPipe],
+  imports: [PrintableReportBrand, ProvallNumberPipe],
   templateUrl: './order-printable-invoice.html',
   styleUrl: './order-printable-invoice.scss'
 })

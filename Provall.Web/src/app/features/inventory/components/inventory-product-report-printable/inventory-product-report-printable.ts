@@ -1,3 +1,4 @@
+import { PrintableReportBrand } from '../../../../shared/components/printable-report-brand/printable-report-brand';
 import { Component, input } from '@angular/core';
 
 import { PrintLang, printLangToPdfLanguage } from '../../../clients/utils/print-lang.util';
@@ -12,9 +13,11 @@ import {
   formatPrintDateTime,
   formatPrintMoney
 } from '../../../clients/utils/print-report-format.util';
+import { formatLocalizedProductUnit } from '../../../../shared/utils/product-unit.util';
 
 @Component({
   selector: 'app-inventory-product-report-printable',
+  imports: [PrintableReportBrand],
   templateUrl: './inventory-product-report-printable.html',
   styleUrl: './inventory-product-report-printable.scss'
 })
@@ -38,7 +41,12 @@ export class InventoryProductReportPrintable {
   }
 
   formatMonth(month: number, year: number): string {
-    return formatMonthYear(month, year);
+    return formatMonthYear(month, year, this.lang());
+  }
+
+  formatUnit(unit: string | null | undefined): string {
+    const formatted = formatLocalizedProductUnit(unit, this.lang());
+    return formatted || this.labels.empty;
   }
 
   formatDate(value: string): string {

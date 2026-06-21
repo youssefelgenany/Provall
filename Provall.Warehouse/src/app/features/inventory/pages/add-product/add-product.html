@@ -1,0 +1,37 @@
+<section class="provall-page provall-page--no-nav">
+  <div class="provall-back-row">
+    <button class="provall-back-button" type="button" (click)="goBack()">← Back</button>
+  </div>
+
+  @if (loading()) {
+    <app-page-state kind="loading" />
+  } @else if (failureKind()) {
+    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+  } @else {
+    <form class="batch-form" [formGroup]="form" (submit)="$event.preventDefault(); save()">
+      <app-provall-input label="English Product Name" formControlName="productNameEn" />
+      <app-provall-input label="Arabic Product Name" formControlName="productNameAr" />
+      <app-provall-input label="English Production Company" formControlName="productionCompanyEn" />
+      <app-provall-input label="Arabic Production Company" formControlName="productionCompanyAr" />
+      <app-provall-input label="Unit" placeholder="e.g. Box, Bottle" formControlName="unit" />
+
+      <label class="batch-form__field">
+        <span>Product Type</span>
+        <select formControlName="productTypeId">
+          <option value="">Select product type</option>
+          @for (type of productTypes(); track type.productTypeId) {
+            <option [value]="type.productTypeId">{{ type.typeNameEn || type.typeNameAr }}</option>
+          }
+        </select>
+      </label>
+
+      @if (saveError()) {
+        <p class="batch-form__error">{{ saveError() }}</p>
+      }
+
+      <button class="batch-form__submit" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Creating...' : 'Create Product' }}
+      </button>
+    </form>
+  }
+</section>

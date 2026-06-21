@@ -1,3 +1,4 @@
+import { PrintableReportBrand } from '../../../../shared/components/printable-report-brand/printable-report-brand';
 import { Component, input } from '@angular/core';
 
 import { getLocalizedProductName } from '../../../../core/utils/localized-name.util';
@@ -17,6 +18,7 @@ import {
 
 @Component({
   selector: 'app-supplier-report-printable',
+  imports: [PrintableReportBrand],
   templateUrl: './supplier-report-printable.html',
   styleUrl: './supplier-report-printable.scss'
 })

@@ -1,105 +1,100 @@
-<section class="provall-page">
-  <app-page-header title="Inventory" />
-
-  @if (loading()) {
-    <app-page-state kind="loading" />
-  } @else if (failureKind()) {
-    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
-  } @else {
-    <div class="provall-search-bar">
-      <app-provall-input
-        type="search"
-        placeholder="Search by English, Arabic, or code"
-        [formControl]="searchControl" />
-    </div>
-
-    <div class="inventory-filters">
-      <div class="inventory-filters__chips">
-        <button
-          type="button"
-          class="inventory-filters__chip"
-          [class.inventory-filters__chip--active]="activeFilter() === 'ALL'"
-          (click)="setFilter('ALL')">
-          All
-        </button>
-        <button
-          type="button"
-          class="inventory-filters__chip"
-          [class.inventory-filters__chip--active]="activeFilter() === 'LOW_STOCK'"
-          (click)="setFilter('LOW_STOCK')">
-          Low Stock
-        </button>
-        <button
-          type="button"
-          class="inventory-filters__chip"
-          [class.inventory-filters__chip--active]="activeFilter() === 'EXPIRING_SOON'"
-          (click)="setFilter('EXPIRING_SOON')">
-          Expiring Soon
-        </button>
-        <button
-          type="button"
-          class="inventory-filters__chip"
-          [class.inventory-filters__chip--active]="activeFilter() === 'IN_STOCK'"
-          (click)="setFilter('IN_STOCK')">
-          In Stock
-        </button>
-        <button
-          type="button"
-          class="inventory-filters__chip"
-          [class.inventory-filters__chip--active]="activeFilter() === 'OUT_OF_STOCK'"
-          (click)="setFilter('OUT_OF_STOCK')">
-          Out Of Stock
-        </button>
+<div class="inventory-page">
+  <div class="inventory-page__content">
+    @if (loading()) {
+      <div class="inventory-page__state">
+        <app-page-state kind="loading" />
+      </div>
+    } @else if (failureKind()) {
+      <div class="inventory-page__state">
+        <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+      </div>
+    } @else {
+      <div class="inventory-search">
+        <span class="inventory-search__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+          </svg>
+        </span>
+        <input
+          class="inventory-search__input"
+          type="search"
+          placeholder="Search inventory items..."
+          [formControl]="searchControl"
+          aria-label="Search inventory items" />
       </div>
 
-      <label class="inventory-filters__type">
-        <span>Product Type</span>
-        <select (change)="setProductType($event)">
-          <option value="">All types</option>
-          @for (type of productTypes(); track type.productTypeId) {
-            <option [value]="type.productTypeId">{{ type.typeNameEn || type.typeNameAr }}</option>
-          }
-        </select>
-      </label>
-    </div>
-
-    @if (filteredProducts().length === 0) {
-      <app-page-state kind="empty" message="No products match your search or filters." />
-    } @else {
-      <ul class="provall-list">
-        @for (product of filteredProducts(); track product.productInventoryId) {
-          <li>
-            <app-provall-card [clickable]="true" (click)="openProduct(product.productInventoryId)">
-              <div class="inventory-item">
-                <div>
-                  <p class="inventory-item__code">{{ product.productCode }}</p>
-                  <p class="inventory-item__name">{{ productName(product) }}</p>
-                  <p class="inventory-item__arabic">{{ product.productNameAr }}</p>
-                </div>
-                <div class="inventory-item__grid">
-                  <span>{{ product.totalStock | number }} {{ product.unit }}</span>
-                  <span>
-                    @if (product.sellingPrice !== null) {
-                      {{ product.sellingPrice | currency }}
-                    } @else {
-                      —
-                    }
+      @if (filteredProducts().length === 0) {
+        <div class="inventory-page__state">
+          <app-page-state kind="empty" message="No products match your search." />
+        </div>
+      } @else {
+        <ul class="inventory-list">
+          @for (product of filteredProducts(); track product.productInventoryId) {
+            <li>
+              <article
+                class="inventory-card"
+                role="button"
+                tabindex="0"
+                (click)="openProduct(product.productInventoryId)"
+                (keydown.enter)="openProduct(product.productInventoryId)">
+                <div class="inventory-card__header">
+                  <h2 class="inventory-card__name">{{ productName(product) }}</h2>
+                  <span class="inventory-card__badge inventory-card__badge--{{ product.displayStatus }}">
+                    {{ statusLabel(product.displayStatus) }}
                   </span>
-                  <span>{{ productTypeName(product) }}</span>
                 </div>
-                <div class="inventory-item__meta">
-                  <button
-                    class="inventory-item__action"
-                    type="button"
-                    (click)="addBatch(product.productInventoryId, $event)">
-                    Add Batch
-                  </button>
-                </div>
-              </div>
-            </app-provall-card>
-          </li>
-        }
-      </ul>
+
+                <dl class="inventory-card__details">
+                  <div class="inventory-card__detail">
+                    <dt>Product Type</dt>
+                    <dd>{{ productTypeName(product) }}</dd>
+                  </div>
+                  <div class="inventory-card__detail">
+                    <dt>Current Stock</dt>
+                    <dd>{{ product.totalStock | number }}</dd>
+                  </div>
+                  <div class="inventory-card__detail">
+                    <dt>Unit</dt>
+                    <dd>{{ product.unit }}</dd>
+                  </div>
+                </dl>
+
+                <button
+                  class="inventory-card__add-batch"
+                  type="button"
+                  (click)="openAddBatch($event, product.productInventoryId)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+                  </svg>
+                  Add Batch
+                </button>
+              </article>
+            </li>
+          }
+        </ul>
+      }
+
+      <button
+        class="inventory-fab"
+        type="button"
+        aria-label="Create new inventory product"
+        (click)="openAddProduct()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+        </svg>
+      </button>
     }
-  }
-</section>
+  </div>
+
+  <app-add-product-sheet
+    [open]="addProductOpen()"
+    (closed)="closeAddProduct()"
+    (created)="onInventoryChanged()" />
+
+  <app-add-batch-sheet
+    [open]="addBatchOpen()"
+    [preselectedProductId]="addBatchProductId()"
+    (closed)="closeAddBatch()"
+    (created)="onInventoryChanged()" />
+</div>

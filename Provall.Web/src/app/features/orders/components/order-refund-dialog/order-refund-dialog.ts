@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { ProvallNumberPipe } from '../../../../shared/pipes/provall-number.pipe';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -39,7 +39,7 @@ interface RefundLineState {
 @Component({
   selector: 'app-order-refund-dialog',
   imports: [
-    DecimalPipe,
+    ProvallNumberPipe,
     ReactiveFormsModule,
     MatButtonModule,
     MatIconModule,

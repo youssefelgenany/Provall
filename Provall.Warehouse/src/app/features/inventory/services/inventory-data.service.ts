@@ -4,6 +4,8 @@ import { ApiResponse } from '../../../core/models/api-response.model';
 import { ApiService } from '../../../core/services/api.service';
 import { Injectable, inject } from '@angular/core';
 import {
+  CreateProductInventoryRequest,
+  CreateProductTypeRequest,
   CreateWarehouseBatchRequest,
   DashboardExpiringItem,
   DashboardLowStockItem,
@@ -63,6 +65,16 @@ export class InventoryService {
     return this.api.get<ProductInventory>(`product-inventory/${id}`).pipe(map((r) => this.unwrap(r)));
   }
 
+  createProduct(request: CreateProductInventoryRequest): Observable<ProductInventory> {
+    return this.api
+      .post<ProductInventory>('product-inventory/warehouse', request)
+      .pipe(map((r) => this.unwrap(r)));
+  }
+
+  createProductType(request: CreateProductTypeRequest): Observable<ProductType> {
+    return this.api.post<ProductType>('product-types', request).pipe(map((r) => this.unwrap(r)));
+  }
+
   getBatches(): Observable<WarehouseProductBatch[]> {
     return this.api
       .get<WarehouseProductBatch[]>('product-batches')
@@ -79,6 +91,10 @@ export class InventoryService {
 
   getSuppliers(): Observable<WarehouseSupplier[]> {
     return this.api.get<WarehouseSupplier[]>('suppliers').pipe(map((r) => this.unwrap(r)));
+  }
+
+  getSupplier(supplierId: number): Observable<WarehouseSupplier> {
+    return this.api.get<WarehouseSupplier>(`suppliers/${supplierId}`).pipe(map((r) => this.unwrap(r)));
   }
 
   createBatch(request: CreateWarehouseBatchRequest): Observable<WarehouseProductBatch> {

@@ -4,8 +4,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
+import { MobileHeaderService } from '../../../../core/services/mobile-header.service';
 import { resolveLoadFailure } from '../../../../core/utils/network.util';
-import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { PageState } from '../../../../shared/components/page-state/page-state';
 import { ProvallCard } from '../../../../shared/components/provall-card/provall-card';
 import { ProductInventory, WarehouseProductBatch } from '../../models/inventory.models';
@@ -25,7 +25,7 @@ import {
 
 @Component({
   selector: 'app-product-detail',
-  imports: [CurrencyPipe, DecimalPipe, PageHeader, PageState, ProvallCard],
+  imports: [CurrencyPipe, DecimalPipe, PageState, ProvallCard],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.scss'
 })
@@ -33,6 +33,7 @@ export class ProductDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly inventoryService = inject(InventoryService);
+  private readonly mobileHeader = inject(MobileHeaderService);
 
   protected readonly loading = signal(true);
   protected readonly failureKind = signal<'error' | 'offline' | null>(null);
@@ -97,15 +98,6 @@ export class ProductDetail implements OnInit {
     void this.router.navigate(['/inventory']);
   }
 
-  protected addBatch(): void {
-    const product = this.product();
-    if (!product) {
-      return;
-    }
-
-    void this.router.navigate(['/inventory', product.productInventoryId, 'add-batch']);
-  }
-
   protected editBatch(batchId: number): void {
     const product = this.product();
     if (!product) {
@@ -140,6 +132,7 @@ export class ProductDetail implements OnInit {
           this.product.set(product);
           this.batches.set(productBatches);
           this.sellingPrice.set(deriveSellingPrice(productBatches));
+          this.mobileHeader.setPageHeader({ title: formatProductName(product) });
         },
         error: (error) => {
           this.failureKind.set(resolveLoadFailure(error));

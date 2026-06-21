@@ -5,10 +5,21 @@
   width: 100%;
 }
 
+.provall-input--large {
+  gap: 10px;
+
+  .provall-input__label {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #585f6c;
+  }
+}
+
 .provall-input__label {
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 700;
   color: var(--provall-text);
+  letter-spacing: -0.01em;
 }
 
 .provall-input__field {
@@ -31,6 +42,43 @@
   &--error {
     border-color: var(--provall-danger);
   }
+
+  &--with-icon {
+    padding-left: 14px;
+  }
+}
+
+.provall-input--large .provall-input__field {
+  min-height: 60px;
+  padding: 0 18px;
+  background: #f8f9fc;
+  border: 1.5px solid #c8d0e0;
+
+  &:focus-within {
+    border-color: #0f1644;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(15, 22, 68, 0.14);
+  }
+
+  &.provall-input__field--with-icon {
+    padding-left: 16px;
+  }
+}
+
+.provall-input__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 12px;
+  color: #0f1644;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
 }
 
 .provall-input__control {
@@ -52,15 +100,37 @@
   }
 }
 
-.provall-input__toggle {
+.provall-input--large .provall-input__control {
+  font-size: 1.0625rem;
+  font-weight: 500;
+
+  &::placeholder {
+    color: #8b95a8;
+  }
+}
+
+.provall-input__eye {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: -8px;
+  padding: 0;
   border: none;
   background: transparent;
-  color: var(--provall-primary);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  color: #0f1644;
   cursor: pointer;
-  min-height: var(--provall-touch-min);
-  padding: 0 4px;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  &:active {
+    opacity: 0.7;
+  }
 }
 
 .provall-input__error {

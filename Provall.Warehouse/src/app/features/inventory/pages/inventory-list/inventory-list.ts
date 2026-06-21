@@ -1,60 +1,57 @@
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
 import { resolveLoadFailure } from '../../../../core/utils/network.util';
-import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { PageState } from '../../../../shared/components/page-state/page-state';
-import { ProvallCard } from '../../../../shared/components/provall-card/provall-card';
-import { ProvallInput } from '../../../../shared/components/provall-input/provall-input';
-import { InventoryFilter, InventoryListItem, ProductType } from '../../models/inventory.models';
+import { AddBatchSheet } from '../../components/add-batch-sheet/add-batch-sheet';
+import { AddProductSheet } from '../../components/add-product-sheet/add-product-sheet';
+import {
+  InventoryDisplayStatus,
+  InventoryFilter,
+  InventoryListItem
+} from '../../models/inventory.models';
 import { InventoryService } from '../../services/inventory-data.service';
-import { buildInventoryListItems, formatProductName } from '../../utils/inventory-display.util';
+import {
+  buildInventoryListItems,
+  formatProductName,
+  inventoryDisplayStatusLabel
+} from '../../utils/inventory-display.util';
 
 @Component({
   selector: 'app-inventory-list',
-  imports: [
-    CurrencyPipe,
-    DecimalPipe,
-    ReactiveFormsModule,
-    PageHeader,
-    PageState,
-    ProvallCard,
-    ProvallInput
-  ],
+  imports: [DecimalPipe, ReactiveFormsModule, PageState, AddProductSheet, AddBatchSheet],
   templateUrl: './inventory-list.html',
   styleUrl: './inventory-list.scss'
 })
 export class InventoryList implements OnInit {
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly inventoryService = inject(InventoryService);
 
   protected readonly loading = signal(true);
   protected readonly failureKind = signal<'error' | 'offline' | null>(null);
   protected readonly products = signal<InventoryListItem[]>([]);
-  protected readonly productTypes = signal<ProductType[]>([]);
   protected readonly searchControl = new FormControl('', { nonNullable: true });
   protected readonly activeFilter = signal<InventoryFilter>('ALL');
-  protected readonly selectedProductTypeId = signal<number | null>(null);
+
+  protected readonly addProductOpen = signal(false);
+  protected readonly addBatchOpen = signal(false);
+  protected readonly addBatchProductId = signal<number | null>(null);
 
   protected readonly filteredProducts = computed(() => {
     const query = this.searchControl.value.trim().toLowerCase();
     const filter = this.activeFilter();
-    const typeId = this.selectedProductTypeId();
 
     return this.products().filter((product) => {
-      if (typeId !== null && product.productTypeId !== typeId) {
+      if (filter === 'LOW_STOCK' && product.displayStatus !== 'LOW_STOCK') {
         return false;
       }
 
-      if (filter === 'LOW_STOCK' && product.status !== 'LOW_STOCK') {
-        return false;
-      }
-
-      if (filter === 'EXPIRING_SOON' && !product.hasExpiringBatch) {
+      if (filter === 'EXPIRING_SOON' && product.displayStatus !== 'EXPIRING_SOON') {
         return false;
       }
 
@@ -73,26 +70,36 @@ export class InventoryList implements OnInit {
       const english = product.productNameEn?.toLowerCase() ?? '';
       const arabic = product.productNameAr.toLowerCase();
       const code = product.productCode.toLowerCase();
+      const type = (product.productTypeNameEn || product.productTypeNameAr).toLowerCase();
 
-      return english.includes(query) || arabic.includes(query) || code.includes(query);
+      return (
+        english.includes(query) ||
+        arabic.includes(query) ||
+        code.includes(query) ||
+        type.includes(query)
+      );
     });
   });
 
   ngOnInit(): void {
+    const filter = this.route.snapshot.queryParamMap.get('filter') as InventoryFilter | null;
+    const allowed: InventoryFilter[] = [
+      'ALL',
+      'LOW_STOCK',
+      'EXPIRING_SOON',
+      'IN_STOCK',
+      'OUT_OF_STOCK'
+    ];
+
+    if (filter && allowed.includes(filter)) {
+      this.activeFilter.set(filter);
+    }
+
     this.loadData();
   }
 
   protected retry(): void {
     this.loadData();
-  }
-
-  protected setFilter(filter: InventoryFilter): void {
-    this.activeFilter.set(filter);
-  }
-
-  protected setProductType(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.selectedProductTypeId.set(value ? Number(value) : null);
   }
 
   protected productName(product: InventoryListItem): string {
@@ -103,13 +110,35 @@ export class InventoryList implements OnInit {
     return product.productTypeNameEn || product.productTypeNameAr;
   }
 
+  protected statusLabel(status: InventoryDisplayStatus): string {
+    return inventoryDisplayStatusLabel(status);
+  }
+
   protected openProduct(id: number): void {
     void this.router.navigate(['/inventory', id]);
   }
 
-  protected addBatch(id: number, event: Event): void {
+  protected openAddBatch(event: Event, productId: number): void {
     event.stopPropagation();
-    void this.router.navigate(['/inventory', id, 'add-batch']);
+    this.addBatchProductId.set(productId);
+    this.addBatchOpen.set(true);
+  }
+
+  protected openAddProduct(): void {
+    this.addProductOpen.set(true);
+  }
+
+  protected closeAddProduct(): void {
+    this.addProductOpen.set(false);
+  }
+
+  protected closeAddBatch(): void {
+    this.addBatchOpen.set(false);
+    this.addBatchProductId.set(null);
+  }
+
+  protected onInventoryChanged(): void {
+    this.loadData();
   }
 
   private loadData(): void {
@@ -118,19 +147,16 @@ export class InventoryList implements OnInit {
 
     forkJoin({
       products: this.inventoryService.getProducts(),
-      batches: this.inventoryService.getBatches(),
-      productTypes: this.inventoryService.getProductTypes()
+      batches: this.inventoryService.getBatches()
     })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: ({ products, batches, productTypes }) => {
+        next: ({ products, batches }) => {
           this.products.set(buildInventoryListItems(products, batches));
-          this.productTypes.set(productTypes);
         },
         error: (error) => {
           this.failureKind.set(resolveLoadFailure(error));
           this.products.set([]);
-          this.productTypes.set([]);
         }
       });
   }

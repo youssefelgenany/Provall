@@ -11,7 +11,7 @@
   "NAV": {
     "DASHBOARD": "Dashboard",
     "INVENTORY": "Inventory",
-    "CATALOG": "Catalog",
+    "CATALOG": "Official Website",
     "CLIENTS": "Clients",
     "SUPPLIERS": "Suppliers",
     "ORDERS": "Orders",
@@ -25,6 +25,13 @@
       "SALES": "Sales",
       "FINANCE": "Finance",
       "ADMINISTRATION": "Administration"
+    }
+  },
+  "PRODUCT": {
+    "COMPLETENESS": {
+      "TITLE": "Details",
+      "COMPLETE": "Complete",
+      "INCOMPLETE": "Details Incomplete"
     }
   },
   "LAYOUT": {
@@ -224,7 +231,8 @@
         "INITIAL_BATCH": "Initial Batch Information",
         "SUPPLIER": "Supplier",
         "PAYMENT": "Payment",
-        "DATES": "Dates"
+        "DATES": "Dates",
+        "UNIT": "Unit"
       },
       "PRODUCT": {
         "SELECT_TYPE": "Select product type",
@@ -242,7 +250,10 @@
         "MINIMUM_STOCK_LEVEL": "Minimum Stock Level",
         "PRODUCTION_COMPANY_AR": "Production Company Arabic",
         "PRODUCTION_COMPANY_EN": "Production Company English",
-        "UNIT": "Unit"
+        "UNIT": "Unit",
+        "UNIT_VALUE": "Unit Value",
+        "UNIT_TYPE": "Unit Type",
+        "SELECT_UNIT_TYPE": "Select unit type"
       },
       "BATCH": {
         "SELECT_PRODUCT": "Select product",
@@ -274,6 +285,7 @@
         "BATCH_CREATED": "Batch created successfully."
       },
       "ERRORS": {
+        "PRODUCT_NAME_REQUIRED": "Product name is required.",
         "PRODUCT_NAME_EN_REQUIRED": "Product name in English is required.",
         "PRODUCT_NAME_AR_REQUIRED": "Product name in Arabic is required.",
         "PRODUCT_TYPE_REQUIRED": "Product type is required.",
@@ -334,6 +346,7 @@
       "SUBTITLE_EDIT": "Update catalog content, tags, and visibility.",
       "SECTIONS": {
         "PRODUCT_INFORMATION": "Product Information",
+        "UNIT": "Unit",
         "CLASSIFICATION": "Classification",
         "DESCRIPTIONS": "Descriptions"
       },
@@ -345,9 +358,16 @@
       "PRODUCTION_COMPANY_EN": "Production Company English",
       "PRODUCTION_COMPANY_AR": "Production Company Arabic",
       "PRODUCT_TYPE": "Product Type",
+      "UNIT_VALUE": "Unit Value",
+      "UNIT_TYPE": "Unit Type",
+      "SELECT_UNIT_TYPE": "Select unit type",
       "TAGS": "Tags",
       "TAGS_PLACEHOLDER": "Search and select tags",
       "NO_TAGS_FOUND": "No tags found",
+      "CREATE_TAG": "Create new tag",
+      "NEW_TAG_NAME_EN": "Tag name English",
+      "NEW_TAG_NAME_AR": "Tag name Arabic",
+      "ADD_TAG": "Add tag",
       "STATUS": "Status",
       "SAVE": "Save",
       "CANCEL": "Cancel",
@@ -356,6 +376,7 @@
         "UPDATED": "Product updated successfully."
       },
       "ERRORS": {
+        "PRODUCT_NAME_REQUIRED": "Product name is required.",
         "PRODUCT_NAME_EN_REQUIRED": "Product name in English is required.",
         "PRODUCT_NAME_AR_REQUIRED": "Product name in Arabic is required.",
         "DESCRIPTION_EN_REQUIRED": "Description in English is required.",
@@ -363,8 +384,13 @@
         "PRODUCTION_COMPANY_EN_REQUIRED": "Production company in English is required.",
         "PRODUCTION_COMPANY_AR_REQUIRED": "Production company in Arabic is required.",
         "PRODUCT_TYPE_REQUIRED": "Product type is required.",
+        "UNIT_VALUE_REQUIRED": "Unit value is required.",
+        "UNIT_TYPE_REQUIRED": "Unit type is required.",
+        "NEW_TAG_NAME_EN_REQUIRED": "Tag name in English is required.",
+        "NEW_TAG_NAME_AR_REQUIRED": "Tag name in Arabic is required.",
         "TAGS_REQUIRED": "At least one tag is required.",
         "STATUS_REQUIRED": "Status is required.",
+        "PUBLISH_INCOMPLETE": "Complete product information before publishing.",
         "REQUEST_FAILED": "Request failed. Please try again."
       }
     },
@@ -514,8 +540,8 @@
       "TITLE": "Invoice",
       "VIEW": "View Invoice",
       "PRINT": "Print Invoice",
-      "PRINT_EN": "English Invoice",
-      "PRINT_AR": "Arabic Invoice",
+      "PRINT_AR": "فاتورة",
+      "PRINT_RECEIPT": "إذن استلام بضاعة",
       "INVOICE_NUMBER": "Invoice Number",
       "ORDER_DATE": "Order Date",
       "INVOICE_STATUS": "Invoice Status",

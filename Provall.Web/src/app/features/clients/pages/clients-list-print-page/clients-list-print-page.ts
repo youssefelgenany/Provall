@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
+import { PrintPageHint } from '../../../../shared/components/print-page-hint/print-page-hint';
 import { ClientsListPrintable } from '../../components/clients-list-printable/clients-list-printable';
 import { parsePrintLang, PrintLang } from '../../utils/print-lang.util';
 import { Client } from '../../models/clients.models';
@@ -13,7 +14,7 @@ import { matchesClientSearch } from '../../utils/clients-api.util';
 
 @Component({
   selector: 'app-clients-list-print-page',
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, ClientsListPrintable],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, ClientsListPrintable, PrintPageHint],
   templateUrl: './clients-list-print-page.html',
   styleUrl: './clients-list-print-page.scss'
 })

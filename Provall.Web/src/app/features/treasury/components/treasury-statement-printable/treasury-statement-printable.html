@@ -1,5 +1,6 @@
 <article class="treasury-print" [attr.dir]="language() === 'ar' ? 'rtl' : 'ltr'">
   <header class="treasury-print__header">
+    <app-printable-report-brand />
     <h1>{{ 'TREASURY.PRINT.TITLE' | translate }}</h1>
     <p>{{ 'TREASURY.PRINT.EXPORTED' | translate }}: {{ exportedAt() | date: 'medium' }}</p>
   </header>

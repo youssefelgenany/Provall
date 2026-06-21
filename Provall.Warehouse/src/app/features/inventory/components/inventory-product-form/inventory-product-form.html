@@ -1,0 +1,136 @@
+<div class="provall-form-section" [formGroup]="form()">
+  <h3 class="provall-form-section__title">Product Information</h3>
+  <div class="provall-form-grid">
+    <app-provall-form-field
+      label="Product Name (English)"
+      controlId="product-name-en"
+      [error]="nameError()">
+      <input
+        id="product-name-en"
+        class="provall-field__control"
+        [class.provall-field__control--error]="nameError()"
+        type="text"
+        formControlName="productNameEn" />
+    </app-provall-form-field>
+
+    <app-provall-form-field
+      label="Product Name (Arabic)"
+      controlId="product-name-ar"
+      [error]="nameError()">
+      <input
+        id="product-name-ar"
+        class="provall-field__control"
+        [class.provall-field__control--error]="nameError()"
+        type="text"
+        dir="rtl"
+        formControlName="productNameAr" />
+    </app-provall-form-field>
+
+    <app-provall-form-field label="Production Company (English)" controlId="company-en">
+      <input
+        id="company-en"
+        class="provall-field__control"
+        type="text"
+        formControlName="productionCompanyEn" />
+    </app-provall-form-field>
+
+    <app-provall-form-field label="Production Company (Arabic)" controlId="company-ar">
+      <input
+        id="company-ar"
+        class="provall-field__control"
+        type="text"
+        dir="rtl"
+        formControlName="productionCompanyAr" />
+    </app-provall-form-field>
+
+    <app-provall-form-field
+      label="Product Type"
+      controlId="product-type"
+      [error]="typeError()">
+      <select
+        id="product-type"
+        class="provall-field__control"
+        [class.provall-field__control--error]="typeError()"
+        formControlName="productTypeId">
+        <option value="0" disabled>Select product type</option>
+        @for (type of productTypes(); track type.productTypeId) {
+          <option [value]="type.productTypeId">{{ typeLabel(type) }}</option>
+        }
+        <option [value]="otherTypeValue">Other</option>
+      </select>
+    </app-provall-form-field>
+
+    @if (isOtherTypeSelected()) {
+      <div class="inv-other-type-fields">
+        <app-provall-form-field
+          label="New Type Name (English)"
+          controlId="new-type-en"
+          [error]="fieldError('newTypeNameEn')">
+          <input
+            id="new-type-en"
+            class="provall-field__control"
+            [class.provall-field__control--error]="fieldError('newTypeNameEn')"
+            type="text"
+            formControlName="newTypeNameEn" />
+        </app-provall-form-field>
+
+        <app-provall-form-field
+          label="New Type Name (Arabic)"
+          controlId="new-type-ar"
+          [error]="fieldError('newTypeNameAr')">
+          <input
+            id="new-type-ar"
+            class="provall-field__control"
+            [class.provall-field__control--error]="fieldError('newTypeNameAr')"
+            type="text"
+            dir="rtl"
+            formControlName="newTypeNameAr" />
+        </app-provall-form-field>
+
+        <app-provall-form-field
+          label="Code Prefix"
+          controlId="code-prefix"
+          [error]="codePrefixError()">
+          <input
+            id="code-prefix"
+            class="provall-field__control"
+            [class.provall-field__control--error]="codePrefixError()"
+            type="text"
+            maxlength="3"
+            formControlName="codePrefix"
+            (input)="onCodePrefixInput($event)" />
+        </app-provall-form-field>
+
+        @if (codePrefixAvailability() === 'available') {
+          <p class="inv-code-prefix-status inv-code-prefix-status--available">Prefix is available</p>
+        } @else if (codePrefixAvailability() === 'taken') {
+          <p class="inv-code-prefix-status inv-code-prefix-status--taken">Prefix is already in use</p>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<div class="provall-form-section" [formGroup]="form()">
+  <h3 class="provall-form-section__title">Unit</h3>
+  <div class="provall-form-grid">
+    <app-provall-form-field label="Unit Value" controlId="unit-value">
+      <input
+        id="unit-value"
+        class="provall-field__control"
+        type="number"
+        min="0"
+        step="any"
+        formControlName="unitValue" />
+    </app-provall-form-field>
+
+    <app-provall-form-field label="Unit Type" controlId="unit-type">
+      <select id="unit-type" class="provall-field__control" formControlName="unitType">
+        <option value="">Select unit type</option>
+        @for (unitType of unitTypes; track unitType) {
+          <option [value]="unitType">{{ unitType }}</option>
+        }
+      </select>
+    </app-provall-form-field>
+  </div>
+</div>

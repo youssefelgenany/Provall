@@ -11,6 +11,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
 import { LanguageService } from '../../core/services/language.service';
+import { ProvallNumericTextPipe } from '../../shared/pipes/provall-numeric-text.pipe';
 import { PdfExportLanguage } from '../clients/models/pdf-export.models';
 import { formatCurrency } from '../clients/utils/currency-format.util';
 import { SupplierViewDialog } from './components/supplier-view-dialog/supplier-view-dialog';
@@ -30,7 +31,8 @@ import { matchesSupplierSearch, supplierDisplayName } from './utils/suppliers-ap
     MatProgressBarModule,
     MatSnackBarModule,
     MatTooltipModule,
-    TranslatePipe
+    TranslatePipe,
+    ProvallNumericTextPipe
   ],
   templateUrl: './suppliers.html',
   styleUrl: './suppliers.scss'

@@ -1,7 +1,8 @@
+import { pdfReportLogoImage } from '../../../shared/utils/pdf-report-brand.util';
 import type { Content, TableCell, TDocumentDefinitions } from 'pdfmake/interfaces';
 
 import { PdfExportLanguage, isArabicPdf, pdfFontFamily } from '../../clients/models/pdf-export.models';
-import { pdfAr, pdfArabicCell, pdfDateCell, pdfLatinCell, pdfMoneyCell, pdfTextAlign } from '../../clients/utils/pdf-format.util';
+import { pdfAr, pdfArabicCell, pdfDateCell, pdfLatinCell, pdfMoneyCell, pdfNumberCell, pdfTextAlign } from '../../clients/utils/pdf-format.util';
 import { TreasurySummary, TreasuryTransaction } from '../models/treasury.models';
 
 const BRAND_COLOR = '#0f1644';
@@ -104,8 +105,7 @@ function buildHeader(labels: TreasuryStatementLabels, exportedAt: Date, language
   const isRtl = isArabicPdf(language);
   const brandStack = {
     stack: [
-      { image: 'assets/branding/provall-logo.png', width: 110, alignment: isRtl ? 'right' : 'left' },
-      { text: pdfAr(labels.brand, language), style: 'brandTitle' },
+      pdfReportLogoImage(language),
       { text: pdfAr(labels.title, language), style: 'reportTitle' }
     ]
   };
@@ -146,7 +146,7 @@ function buildSummarySection(
     ],
     [
       { text: pdfAr(labels.transactionsCount, language), style: 'infoLabel', alignment: textAlign },
-      pdfLatinCell(summary.transactionsCount.toLocaleString(), language)
+      pdfNumberCell(summary.transactionsCount, language)
     ]
   ];
 

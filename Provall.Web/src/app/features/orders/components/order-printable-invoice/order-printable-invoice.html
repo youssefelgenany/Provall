@@ -17,7 +17,7 @@
 
   <header class="printable-invoice__header">
     <div>
-      <h1 class="printable-invoice__brand">{{ labels().brand }}</h1>
+      <app-printable-report-brand />
       <p class="printable-invoice__meta">
         {{ labels().invoiceNumber }}: <strong>{{ order().orderNumber }}</strong>
       </p>
@@ -65,11 +65,11 @@
       </div>
       <div>
         <dt>{{ labels().amountPaid }}</dt>
-        <dd>{{ order().amountPaidAtPurchase | number: '1.2-2' }}</dd>
+        <dd>{{ order().amountPaidAtPurchase | provallNumber: '1.2-2' }}</dd>
       </div>
       <div>
         <dt>{{ labels().remainingBalance }}</dt>
-        <dd>{{ order().remainingBalance | number: '1.2-2' }}</dd>
+        <dd>{{ order().remainingBalance | provallNumber: '1.2-2' }}</dd>
       </div>
     </dl>
   </section>
@@ -89,9 +89,9 @@
         @for (line of order().details; track line.orderDetailId) {
           <tr>
             <td>{{ productLabel(line) }}</td>
-            <td>{{ line.quantity | number: '1.0-2' }}</td>
-            <td>{{ line.unitPrice | number: '1.2-2' }}</td>
-            <td>{{ line.lineTotal | number: '1.2-2' }}</td>
+            <td>{{ line.quantity | provallNumber: '1.0-2' }}</td>
+            <td>{{ line.unitPrice | provallNumber: '1.2-2' }}</td>
+            <td>{{ line.lineTotal | provallNumber: '1.2-2' }}</td>
           </tr>
         }
       </tbody>
@@ -112,7 +112,7 @@
           @for (line of refundedLines(); track line.productLabel) {
             <tr>
               <td>{{ line.productLabel }}</td>
-              <td>{{ line.quantity | number: '1.0-2' }}</td>
+              <td>{{ line.quantity | provallNumber: '1.0-2' }}</td>
             </tr>
           }
         </tbody>
@@ -123,19 +123,19 @@
   <section class="printable-invoice__totals">
     <div class="printable-invoice__totals-row">
       <span>{{ labels().subtotal }}</span>
-      <strong>{{ subtotal() | number: '1.2-2' }}</strong>
+      <strong>{{ subtotal() | provallNumber: '1.2-2' }}</strong>
     </div>
     <div class="printable-invoice__totals-row">
       <span>{{ labels().paidAmount }}</span>
-      <strong>{{ order().amountPaidAtPurchase | number: '1.2-2' }}</strong>
+      <strong>{{ order().amountPaidAtPurchase | provallNumber: '1.2-2' }}</strong>
     </div>
     <div class="printable-invoice__totals-row">
       <span>{{ labels().remainingBalance }}</span>
-      <strong>{{ order().remainingBalance | number: '1.2-2' }}</strong>
+      <strong>{{ order().remainingBalance | provallNumber: '1.2-2' }}</strong>
     </div>
     <div class="printable-invoice__totals-row printable-invoice__totals-row--grand">
       <span>{{ labels().grandTotal }}</span>
-      <strong>{{ order().totalAmount | number: '1.2-2' }}</strong>
+      <strong>{{ order().totalAmount | provallNumber: '1.2-2' }}</strong>
     </div>
   </section>
 

@@ -1,0 +1,180 @@
+<app-bottom-sheet [open]="open()" title="Add Batch" (closed)="close()">
+  @if (loading()) {
+    <p class="sheet-form__hint">Loading batch form…</p>
+  } @else {
+    <form class="provall-form-grid" [formGroup]="form" (submit)="$event.preventDefault(); save()">
+      @if (showProductSelector()) {
+        <app-provall-form-field
+          label="Product"
+          controlId="batch-product"
+          [error]="fieldError('productInventoryId')">
+          <select
+            id="batch-product"
+            class="provall-field__control"
+            [class.provall-field__control--error]="fieldError('productInventoryId')"
+            formControlName="productInventoryId">
+            <option value="" disabled>Select product</option>
+            @for (product of products(); track product.productInventoryId) {
+              <option [value]="product.productInventoryId">{{ productLabel(product) }}</option>
+            }
+          </select>
+        </app-provall-form-field>
+      } @else if (selectedProduct(); as product) {
+        <app-provall-form-field label="Product" controlId="batch-product-readonly">
+          <input
+            id="batch-product-readonly"
+            class="provall-field__control"
+            type="text"
+            readonly
+            [value]="productLabel(product)" />
+        </app-provall-form-field>
+      }
+
+      <div class="provall-form-section sheet-form-section--full">
+        <h3 class="provall-form-section__title">Supplier</h3>
+        <div class="provall-form-grid">
+          <app-provall-form-field label="Supplier Type" controlId="batch-supplier-mode">
+            <select
+              id="batch-supplier-mode"
+              class="provall-field__control"
+              formControlName="supplierMode">
+              <option value="existing">Existing Supplier</option>
+              <option value="new">New Supplier</option>
+            </select>
+          </app-provall-form-field>
+
+          @if (!isNewSupplierMode()) {
+            <app-provall-form-field label="Search Supplier" controlId="batch-supplier-search">
+              <input
+                id="batch-supplier-search"
+                class="provall-field__control"
+                type="search"
+                placeholder="Search suppliers..."
+                [formControl]="supplierSearchControl" />
+            </app-provall-form-field>
+
+            <app-provall-form-field
+              label="Select Supplier"
+              controlId="batch-supplier-id"
+              [error]="supplierError()">
+              <select
+                id="batch-supplier-id"
+                class="provall-field__control"
+                [class.provall-field__control--error]="supplierError()"
+                formControlName="supplierId">
+                <option [value]="0" disabled>Select supplier</option>
+                @for (supplier of filteredSuppliers(); track supplier.supplierId) {
+                  <option [value]="supplier.supplierId">{{ supplierLabel(supplier) }}</option>
+                }
+              </select>
+            </app-provall-form-field>
+          } @else {
+            <app-provall-form-field
+              label="Supplier Name (English)"
+              controlId="batch-new-supplier-en"
+              [error]="supplierError()">
+              <input
+                id="batch-new-supplier-en"
+                class="provall-field__control"
+                [class.provall-field__control--error]="supplierError()"
+                type="text"
+                formControlName="newSupplierNameEn" />
+            </app-provall-form-field>
+
+            <app-provall-form-field
+              label="Supplier Name (Arabic)"
+              controlId="batch-new-supplier-ar"
+              [error]="supplierError()">
+              <input
+                id="batch-new-supplier-ar"
+                class="provall-field__control"
+                [class.provall-field__control--error]="supplierError()"
+                type="text"
+                dir="rtl"
+                formControlName="newSupplierNameAr" />
+            </app-provall-form-field>
+
+            <app-provall-form-field label="Phone (optional)" controlId="batch-new-supplier-phone">
+              <input
+                id="batch-new-supplier-phone"
+                class="provall-field__control"
+                type="text"
+                formControlName="newSupplierPhone" />
+            </app-provall-form-field>
+
+            <app-provall-form-field label="Address (optional)" controlId="batch-new-supplier-address">
+              <input
+                id="batch-new-supplier-address"
+                class="provall-field__control"
+                type="text"
+                formControlName="newSupplierAddress" />
+            </app-provall-form-field>
+          }
+        </div>
+      </div>
+
+      <app-provall-form-field
+        label="Quantity"
+        controlId="batch-quantity"
+        [error]="fieldError('quantity')">
+        <input
+          id="batch-quantity"
+          class="provall-field__control"
+          [class.provall-field__control--error]="fieldError('quantity')"
+          type="number"
+          min="0"
+          step="any"
+          formControlName="quantity" />
+      </app-provall-form-field>
+
+      <app-provall-form-field
+        label="Production Date"
+        controlId="batch-production-date"
+        hint="MM/YYYY"
+        [error]="fieldError('productionDate')">
+        <input
+          id="batch-production-date"
+          class="provall-field__control"
+          [class.provall-field__control--error]="fieldError('productionDate')"
+          type="text"
+          placeholder="06/2026"
+          formControlName="productionDate" />
+      </app-provall-form-field>
+
+      <app-provall-form-field
+        label="Expiry Date"
+        controlId="batch-expiry-date"
+        hint="MM/YYYY"
+        [error]="fieldError('expiryDate')">
+        <input
+          id="batch-expiry-date"
+          class="provall-field__control"
+          [class.provall-field__control--error]="fieldError('expiryDate')"
+          type="text"
+          placeholder="12/2027"
+          formControlName="expiryDate" />
+      </app-provall-form-field>
+
+      <app-provall-form-field label="Notes (optional)" controlId="batch-notes">
+        <textarea
+          id="batch-notes"
+          class="provall-field__control"
+          rows="3"
+          formControlName="notes"></textarea>
+      </app-provall-form-field>
+
+      @if (saveError()) {
+        <p class="sheet-form__error sheet-form__error--full">{{ saveError() }}</p>
+      }
+
+      <div class="sheet-form__actions sheet-form__actions--full">
+        <button class="sheet-form__btn sheet-form__btn--primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Adding…' : 'Confirm Add Batch' }}
+        </button>
+        <button class="sheet-form__btn sheet-form__btn--secondary" type="button" (click)="close()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  }
+</app-bottom-sheet>

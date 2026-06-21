@@ -2,12 +2,9 @@ import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../core/services/auth.service';
-import { PageHeader } from '../../shared/components/page-header/page-header';
-import { ProvallCard } from '../../shared/components/provall-card/provall-card';
 
 @Component({
   selector: 'app-more',
-  imports: [PageHeader, ProvallCard],
   templateUrl: './more.html',
   styleUrl: './more.scss'
 })

@@ -120,13 +120,24 @@ public static class WarehouseDtoMapper
         AmountPaidAtPurchase = 0
     };
 
+    public static CreateProductInventoryDto ToCreateProductInventoryDto(
+        WarehouseCreateProductInventoryDto source) => new()
+    {
+        ProductNameAr = source.ProductNameAr,
+        ProductNameEn = source.ProductNameEn,
+        ProductionCompanyAr = source.ProductionCompanyAr,
+        ProductionCompanyEn = source.ProductionCompanyEn,
+        Unit = source.Unit,
+        ProductTypeId = source.ProductTypeId
+    };
+
     public static CreateProductBatchDto ToCreateProductBatchDto(WarehouseCreateProductBatchDto source) => new()
     {
         ProductInventoryId = source.ProductInventoryId,
         SupplierId = source.SupplierId,
         BatchNumber = source.BatchNumber,
         Quantity = source.Quantity,
-        PurchasePrice = 0,
+        PurchasePrice = source.PurchasePrice,
         SellingPrice = source.SellingPrice,
         ProductionMonthNumber = source.ProductionMonthNumber,
         ProductionYear = source.ProductionYear,

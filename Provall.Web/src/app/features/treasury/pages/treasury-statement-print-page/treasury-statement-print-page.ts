@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { forkJoin } from 'rxjs';
 
+import { PrintPageHint } from '../../../../shared/components/print-page-hint/print-page-hint';
 import { parsePrintLang, PrintLang } from '../../../clients/utils/print-lang.util';
 import { TreasurySummary, TreasuryTransaction } from '../../models/treasury.models';
 import { TreasuryService } from '../../services/treasury.service';
@@ -13,7 +14,7 @@ import { TreasuryStatementPrintable } from '../../components/treasury-statement-
 
 @Component({
   selector: 'app-treasury-statement-print-page',
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, TreasuryStatementPrintable],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, TreasuryStatementPrintable, PrintPageHint],
   templateUrl: './treasury-statement-print-page.html',
   styleUrl: './treasury-statement-print-page.scss'
 })

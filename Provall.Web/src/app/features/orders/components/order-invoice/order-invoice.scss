@@ -137,13 +137,17 @@
 }
 
 @media print {
+  @page {
+    margin: 0;
+  }
+
   :host {
     display: block !important;
   }
 
   .invoice {
     max-width: none;
-    padding: 0;
+    padding: 12mm;
     box-shadow: none;
   }
 }

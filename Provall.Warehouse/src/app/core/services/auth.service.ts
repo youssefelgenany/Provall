@@ -6,6 +6,7 @@ import { STORAGE_KEYS } from '../config/api.config';
 import { LoginRequest } from '../models/login-request.model';
 import { LoginResponse } from '../models/login-response.model';
 import { User } from '../models/user.model';
+import { UserProfile } from '../models/user-profile.model';
 import { ApiService } from './api.service';
 import { StorageService } from './storage.service';
 
@@ -77,6 +78,34 @@ export class AuthService {
 
   getCurrentUser(): User | null {
     return this.currentUserSignal();
+  }
+
+  fetchProfile(): Observable<UserProfile> {
+    return this.api.get<UserProfile>('auth/me').pipe(
+      map((response) => {
+        if (!response.success || !response.data) {
+          throw new Error(response.message || 'Failed to load profile.');
+        }
+
+        return response.data;
+      }),
+      switchMap((profile) =>
+        from(this.applyProfile(profile)).pipe(map(() => profile))
+      )
+    );
+  }
+
+  private async applyProfile(profile: UserProfile): Promise<void> {
+    const user: User = {
+      userId: profile.userId,
+      email: profile.email,
+      role: profile.role,
+      displayName: profile.displayName,
+      lastLoginAt: profile.lastLoginAt ?? null
+    };
+
+    this.currentUserSignal.set(user);
+    await this.storage.set(STORAGE_KEYS.user, JSON.stringify(user));
   }
 
   private async persistSession(data: LoginResponse): Promise<void> {

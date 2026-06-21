@@ -162,7 +162,7 @@
                   />
                   @if (availableQuantity(i) > 0) {
                     <span class="provall-field__hint">
-                      {{ 'ORDERS.MODAL.AVAILABLE' | translate }}: {{ availableQuantity(i) | number:'1.0-2' }}
+                      {{ 'ORDERS.MODAL.AVAILABLE' | translate }}: {{ availableQuantity(i) | provallNumber:'1.0-2' }}
                     </span>
                   }
                 </provall-form-field>
@@ -192,7 +192,7 @@
                     class="provall-field__control"
                     type="text"
                     readonly
-                    [value]="lineTotal(i) | number:'1.2-2'"
+                    [value]="lineTotal(i) | provallNumber:'1.2-2'"
                   />
                 </provall-form-field>
               </div>
@@ -210,15 +210,15 @@
         <h3 class="order-summary__title">{{ 'ORDERS.MODAL.ORDER_SUMMARY' | translate }}</h3>
         <div class="order-summary__row">
           <span>{{ 'ORDERS.MODAL.SUBTOTAL' | translate }}</span>
-          <strong>{{ subtotal() | number:'1.2-2' }}</strong>
+          <strong>{{ subtotal() | provallNumber:'1.2-2' }}</strong>
         </div>
         <div class="order-summary__row">
           <span>{{ 'ORDERS.MODAL.TOTAL_QUANTITY' | translate }}</span>
-          <strong>{{ totalQuantity() | number:'1.0-2' }}</strong>
+          <strong>{{ totalQuantity() | provallNumber:'1.0-2' }}</strong>
         </div>
         <div class="order-summary__row order-summary__row--total">
           <span>{{ 'ORDERS.MODAL.GRAND_TOTAL' | translate }}</span>
-          <strong>{{ grandTotal() | number:'1.2-2' }}</strong>
+          <strong>{{ grandTotal() | provallNumber:'1.2-2' }}</strong>
         </div>
       </section>
 
@@ -287,7 +287,7 @@
                   class="provall-field__control"
                   type="text"
                   readonly
-                  [value]="remainingBalance() | number:'1.2-2'"
+                  [value]="remainingBalance() | provallNumber:'1.2-2'"
                 />
               </provall-form-field>
             </provall-form-dialog-grid>

@@ -16,6 +16,8 @@ export const warehouseGuard: CanActivateFn = () => {
     return true;
   }
 
+  void authService.logout();
+
   return router.createUrlTree(['/login'], {
     queryParams: { adminBlocked: '1' }
   });

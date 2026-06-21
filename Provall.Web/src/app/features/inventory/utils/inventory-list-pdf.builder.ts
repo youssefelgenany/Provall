@@ -1,3 +1,4 @@
+import { pdfReportLogoImage } from '../../../shared/utils/pdf-report-brand.util';
 import type { Content, TableCell, TDocumentDefinitions } from 'pdfmake/interfaces';
 
 import { PdfExportLanguage, isArabicPdf, pdfFontFamily } from '../../clients/models/pdf-export.models';
@@ -7,6 +8,8 @@ import {
   pdfAr,
   pdfArabicCell,
   pdfLatinCell,
+  pdfNumberCell,
+  pdfUnitCell,
   pdfNumericAlign,
   pdfTextAlign
 } from '../../clients/utils/pdf-format.util';
@@ -25,8 +28,7 @@ function buildHeader(title: string, exportedAt: Date, language: PdfExportLanguag
 
   const brandStack = {
     stack: [
-      { image: 'assets/branding/provall-logo.png', width: 110, alignment: isRtl ? 'right' : 'left' },
-      { text: pdfAr(labels.brand, language), style: 'brandTitle' },
+      pdfReportLogoImage(language),
       { text: pdfAr(title, language), style: 'reportTitle' }
     ]
   };
@@ -110,9 +112,9 @@ export function buildInventoryListPdf(
       pdfLatinCell(row.product.productNameEn || labels.empty, language),
       pdfArabicCell(row.product.productNameAr || labels.empty, language),
       pdfLatinCell(productTypeNameFn(row), language),
-      pdfLatinCell(row.product.unit || labels.empty, language),
-      pdfLatinCell(String(row.product.totalStock), language),
-      pdfLatinCell(String(row.batchCount), language),
+      pdfUnitCell(row.product.unit || labels.empty, language),
+      pdfNumberCell(row.product.totalStock, language),
+      pdfNumberCell(row.batchCount, language),
       pdfLatinCell(expiry, language),
       pdfLatinCell(inventoryStatusLabel(row.status, language), language)
     ]);

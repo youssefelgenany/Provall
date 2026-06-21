@@ -1,21 +1,59 @@
-<section class="provall-page">
-  <app-page-header title="More" />
+<div class="more-page">
+  <div class="more-page__content">
+    <button class="more-item" type="button" (click)="navigate('/clients')">
+      <span class="more-item__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </span>
+      <span class="more-item__label">Clients</span>
+      <span class="more-item__chevron" aria-hidden="true">›</span>
+    </button>
 
-  <div class="provall-list more-menu">
-    <app-provall-card [clickable]="true" (click)="navigate('/clients')">
-      <p class="more-menu__item">Clients</p>
-    </app-provall-card>
+    <button class="more-item" type="button" (click)="navigate('/suppliers')">
+      <span class="more-item__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      </span>
+      <span class="more-item__label">Suppliers</span>
+      <span class="more-item__chevron" aria-hidden="true">›</span>
+    </button>
 
-    <app-provall-card [clickable]="true" (click)="navigate('/suppliers')">
-      <p class="more-menu__item">Suppliers</p>
-    </app-provall-card>
+    <button class="more-item" type="button" (click)="navigate('/profile')">
+      <span class="more-item__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20c1.5-4 6-6 8-6s6.5 2 8 6" stroke-linecap="round" />
+        </svg>
+      </span>
+      <span class="more-item__label">Profile</span>
+      <span class="more-item__chevron" aria-hidden="true">›</span>
+    </button>
 
-    <app-provall-card [clickable]="true" (click)="navigate('/profile')">
-      <p class="more-menu__item">Profile</p>
-    </app-provall-card>
+    <button class="more-item" type="button" (click)="navigate('/settings')">
+      <span class="more-item__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke-linecap="round" />
+        </svg>
+      </span>
+      <span class="more-item__label">Settings</span>
+      <span class="more-item__chevron" aria-hidden="true">›</span>
+    </button>
 
-    <app-provall-card [clickable]="true" (click)="logout()">
-      <p class="more-menu__item more-menu__item--danger">Logout</p>
-    </app-provall-card>
+    <button class="more-item more-item--danger" type="button" (click)="logout()">
+      <span class="more-item__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <path d="M16 17l5-5-5-5M21 12H9" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+      <span class="more-item__label">Logout</span>
+      <span class="more-item__chevron" aria-hidden="true">›</span>
+    </button>
   </div>
-</section>
+</div>

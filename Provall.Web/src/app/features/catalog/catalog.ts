@@ -9,6 +9,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
 import { LanguageService } from '../../core/services/language.service';
+import { ProductCompletenessBadge } from '../../shared/components/product-completeness-badge/product-completeness-badge';
+import { isCatalogProductComplete } from '../../shared/utils/product-completeness.util';
 import { ProductType } from '../inventory/models/inventory.models';
 import { CatalogFormDialog } from './components/catalog-form-dialog/catalog-form-dialog';
 import { CatalogImagesDialog } from './components/catalog-images-dialog/catalog-images-dialog';
@@ -32,7 +34,8 @@ import { getCatalogImageUrl } from './utils/image-url.util';
     MatProgressBarModule,
     MatSnackBarModule,
     MatTooltipModule,
-    TranslatePipe
+    TranslatePipe,
+    ProductCompletenessBadge
   ],
   templateUrl: './catalog.html',
   styleUrl: './catalog.scss'
@@ -79,6 +82,10 @@ export class Catalog implements OnInit {
 
   statusKey(catalog: ProductCatalog): string {
     return catalog.isPublished ? 'CATALOG.STATUS.ACTIVE' : 'CATALOG.STATUS.INACTIVE';
+  }
+
+  isComplete(catalog: ProductCatalog): boolean {
+    return isCatalogProductComplete(catalog);
   }
 
   primaryImage(catalog: ProductCatalog): string | null {

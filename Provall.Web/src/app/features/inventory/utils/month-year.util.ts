@@ -1,3 +1,5 @@
+import { AppLanguage, formatLocalizedMonthYear } from '../../../shared/utils/arabic-numeric.util';
+
 export function parseMonthYear(value: string | null | undefined): {
   month: number;
   year: number;
@@ -21,11 +23,14 @@ export function toMonthYearValue(month: number, year: number): string {
   return `${year}-${month.toString().padStart(2, '0')}`;
 }
 
-export function formatMonthYearDisplay(value: string | null | undefined): string {
+export function formatMonthYearDisplay(
+  value: string | null | undefined,
+  language: AppLanguage = 'en'
+): string {
   const parsed = parseMonthYear(value);
   if (!parsed) {
     return '';
   }
 
-  return `${parsed.month.toString().padStart(2, '0')}/${parsed.year}`;
+  return formatLocalizedMonthYear(parsed.month, parsed.year, language);
 }

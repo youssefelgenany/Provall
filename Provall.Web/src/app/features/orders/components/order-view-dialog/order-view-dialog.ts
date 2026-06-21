@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { ProvallNumberPipe } from '../../../../shared/pipes/provall-number.pipe';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -36,7 +36,7 @@ import { OrderRefundDialog } from '../order-refund-dialog/order-refund-dialog';
 @Component({
   selector: 'app-order-view-dialog',
   imports: [
-    DecimalPipe,
+    ProvallNumberPipe,
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
@@ -141,12 +141,12 @@ export class OrderViewDialog implements OnInit {
     return canRefundOrder(this.order);
   }
 
-  printEnglish(): void {
-    this.invoicePrint.printEnglish(this.order.orderId);
-  }
-
   printArabic(): void {
     this.invoicePrint.printArabic(this.order.orderId);
+  }
+
+  printGoodsReceipt(): void {
+    this.invoicePrint.printGoodsReceipt(this.order.orderId);
   }
 
   exportOrderPdf(language: PdfExportLanguage): void {

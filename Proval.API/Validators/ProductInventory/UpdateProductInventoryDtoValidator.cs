@@ -7,22 +7,23 @@ public class UpdateProductInventoryDtoValidator : AbstractValidator<UpdateProduc
 {
     public UpdateProductInventoryDtoValidator()
     {
+        RuleFor(x => x)
+            .Must(x => !string.IsNullOrWhiteSpace(x.ProductNameEn) || !string.IsNullOrWhiteSpace(x.ProductNameAr))
+            .WithMessage("Product name is required.");
+
         RuleFor(x => x.ProductNameAr)
-            .NotEmpty().WithMessage("ProductNameAr is required.")
             .MaximumLength(200);
 
         RuleFor(x => x.ProductNameEn)
             .MaximumLength(200);
 
         RuleFor(x => x.ProductionCompanyAr)
-            .NotEmpty().WithMessage("ProductionCompanyAr is required.")
             .MaximumLength(200);
 
         RuleFor(x => x.ProductionCompanyEn)
             .MaximumLength(200);
 
         RuleFor(x => x.Unit)
-            .NotEmpty().WithMessage("Unit is required.")
             .MaximumLength(50);
 
         RuleFor(x => x.ProductTypeId)

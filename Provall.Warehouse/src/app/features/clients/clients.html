@@ -1,6 +1,4 @@
 <section class="provall-page provall-page--no-nav">
-  <app-page-header title="Clients" />
-
   <div class="provall-search-bar">
     <app-provall-input
       type="search"
@@ -8,15 +6,23 @@
       [formControl]="searchControl" />
   </div>
 
-  <ul class="provall-list">
-    @for (client of filteredClients(); track client.id) {
-      <li>
-        <app-provall-card>
-          <p class="entity-card__title">{{ client.name }}</p>
-          <p class="entity-card__meta">{{ client.phone }}</p>
-          <p class="entity-card__meta">{{ client.address }}</p>
-        </app-provall-card>
-      </li>
-    }
-  </ul>
+  @if (loading()) {
+    <app-page-state kind="loading" />
+  } @else if (failureKind()) {
+    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+  } @else if (filteredClients().length === 0) {
+    <app-page-state kind="empty" message="No clients found." />
+  } @else {
+    <ul class="provall-list">
+      @for (client of filteredClients(); track client.clientId) {
+        <li>
+          <app-provall-card [clickable]="true" (click)="openClient(client.clientId)">
+            <p class="entity-card__title">{{ clientLabel(client) }}</p>
+            <p class="entity-card__meta">{{ client.phoneNumber || '—' }}</p>
+            <p class="entity-card__meta">{{ client.address || '—' }}</p>
+          </app-provall-card>
+        </li>
+      }
+    </ul>
+  }
 </section>

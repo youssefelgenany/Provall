@@ -1,4 +1,3 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -16,6 +15,12 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { finalize, forkJoin } from 'rxjs';
 
 import { LanguageService } from '../../core/services/language.service';
+import { ProductCompletenessBadge } from '../../shared/components/product-completeness-badge/product-completeness-badge';
+import { ProvallNumberPipe } from '../../shared/pipes/provall-number.pipe';
+import { ProvallNumericTextPipe } from '../../shared/pipes/provall-numeric-text.pipe';
+import { ProvallUnitPipe } from '../../shared/pipes/provall-unit.pipe';
+import { formatLocalizedNumber } from '../../shared/utils/arabic-numeric.util';
+import { isInventoryProductComplete } from '../../shared/utils/product-completeness.util';
 import { PdfExportLanguage } from '../clients/models/pdf-export.models';
 import { formatSupplierBilingualLabel } from '../suppliers/utils/suppliers-api.util';
 import { SuppliersService } from '../suppliers/services/suppliers.service';
@@ -55,7 +60,9 @@ interface SummaryCard {
 @Component({
   selector: 'app-inventory',
   imports: [
-    DecimalPipe,
+    ProvallNumberPipe,
+    ProvallNumericTextPipe,
+    ProvallUnitPipe,
     FormsModule,
     MatButtonModule,
     MatIconModule,
@@ -68,7 +75,8 @@ interface SummaryCard {
     MatSlideToggleModule,
     MatSnackBarModule,
     MatTooltipModule,
-    TranslatePipe
+    TranslatePipe,
+    ProductCompletenessBadge
   ],
   templateUrl: './inventory.html',
   styleUrl: './inventory.scss'
@@ -124,25 +132,27 @@ export class Inventory implements OnInit {
         key: 'products',
         labelKey: 'INVENTORY.SUMMARY.INVENTORY_PRODUCTS',
         icon: 'inventory_2',
-        value: data.inventoryProducts.toLocaleString()
+        value: formatLocalizedNumber(data.inventoryProducts, this.currentLanguage())
       },
       {
         key: 'batches',
         labelKey: 'INVENTORY.SUMMARY.PRODUCT_BATCHES',
         icon: 'layers',
-        value: data.productBatches.toLocaleString()
+        value: formatLocalizedNumber(data.productBatches, this.currentLanguage())
       },
       {
         key: 'stock',
         labelKey: 'INVENTORY.SUMMARY.STOCK_UNITS',
         icon: 'package_2',
-        value: data.stockUnits.toLocaleString(undefined, { maximumFractionDigits: 2 })
+        value: formatLocalizedNumber(data.stockUnits, this.currentLanguage(), {
+          maximumFractionDigits: 2
+        })
       },
       {
         key: 'expiring',
         labelKey: 'INVENTORY.SUMMARY.EXPIRING_SOON',
         icon: 'schedule',
-        value: data.expiringSoon.toLocaleString()
+        value: formatLocalizedNumber(data.expiringSoon, this.currentLanguage())
       }
     ];
   });
@@ -209,7 +219,7 @@ export class Inventory implements OnInit {
       return '—';
     }
 
-    return formatMonthYear(month, year);
+    return formatMonthYear(month, year, this.currentLanguage());
   }
 
   formatDate(value: string): string {
@@ -218,6 +228,10 @@ export class Inventory implements OnInit {
 
   statusKey(status: InventoryStatus): string {
     return `INVENTORY.STATUS.${status}`;
+  }
+
+  isProductComplete(product: ProductInventory): boolean {
+    return isInventoryProductComplete(product);
   }
 
   batchStatus(batch: ProductBatch): InventoryStatus {

@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { ProvallNumberPipe } from '../../../../shared/pipes/provall-number.pipe';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -65,7 +65,7 @@ function maxQuantityValidator(getMax: () => number) {
 @Component({
   selector: 'app-order-form-dialog',
   imports: [
-    DecimalPipe,
+    ProvallNumberPipe,
     ReactiveFormsModule,
     MatButtonModule,
     MatIconModule,

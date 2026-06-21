@@ -1,123 +1,150 @@
-<section class="provall-page">
-  <app-page-header title="Dashboard" />
-
+<div class="dashboard">
   @if (loading()) {
-    <app-page-state kind="loading" />
-  } @else if (failureKind()) {
-    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
-  } @else if (summary(); as data) {
-    <div class="dashboard-grid provall-card-grid">
-      <app-provall-card>
-        <p class="metric-card__label">Total Products</p>
-        <p class="metric-card__value">{{ data.totalInventoryProducts }}</p>
-      </app-provall-card>
-
-      <app-provall-card>
-        <p class="metric-card__label">Current Stock</p>
-        <p class="metric-card__value">{{ data.totalStockUnits | number }}</p>
-      </app-provall-card>
-
-      <app-provall-card [accent]="'warning'">
-        <p class="metric-card__label">Low Stock Products</p>
-        <p class="metric-card__value">{{ lowStock().length }}</p>
-      </app-provall-card>
-
-      <app-provall-card [accent]="'danger'">
-        <p class="metric-card__label">Expiring Products</p>
-        <p class="metric-card__value">{{ expiring().length }}</p>
-      </app-provall-card>
+    <div class="dashboard__state">
+      <app-page-state kind="loading" />
     </div>
+  } @else if (failureKind()) {
+    <div class="dashboard__state">
+      <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+    </div>
+  } @else if (summary(); as data) {
+    <div class="dashboard__content">
+      <article class="dash-card dash-card--hero">
+        <p class="dash-card__label">Total Stock Units</p>
+        <p class="dash-card__value dash-card__value--hero">{{ data.totalStockUnits | number }}</p>
+        <p class="dash-card__hint">Current warehouse inventory quantity</p>
+      </article>
 
-    <h2 class="provall-section-title">Low Stock</h2>
-    @if (lowStock().length === 0) {
-      <app-provall-card>
-        <p class="dashboard-empty">No low stock products right now.</p>
-      </app-provall-card>
-    } @else {
-      <div class="provall-list">
-        @for (item of lowStock(); track item.productInventoryId) {
-          <app-provall-card [clickable]="true" (click)="openProduct(item.productInventoryId)">
-            <div class="dashboard-row">
-              <div>
-                <p class="dashboard-row__title">{{ productLabel(item) }}</p>
-                <p class="dashboard-row__meta">
-                  {{ item.totalStock }} {{ item.unit }} · Threshold {{ lowStockThreshold }}
-                </p>
-              </div>
-            </div>
-          </app-provall-card>
-        }
+      <div class="dashboard__grid-2">
+        <article class="dash-card dash-card--metric" (click)="openLowStock()">
+          <div class="dash-card__icon dash-card__icon--warning" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              <path d="M3.3 7 12 12l8.7-5M12 22V12" />
+            </svg>
+          </div>
+          <p class="dash-card__label">Low Stock</p>
+          <p class="dash-card__value dash-card__value--warning">{{ lowStock().length }}</p>
+          <p class="dash-card__hint">Items</p>
+        </article>
+
+        <article class="dash-card dash-card--metric" (click)="openExpiring()">
+          <div class="dash-card__icon dash-card__icon--danger" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 6v6l4 2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <p class="dash-card__label">Expiring Soon</p>
+          <p class="dash-card__value dash-card__value--danger">{{ expiring().length }}</p>
+          <p class="dash-card__hint">Batches</p>
+        </article>
       </div>
-    }
 
-    <h2 class="provall-section-title">Expiring Products</h2>
-    @if (expiring().length === 0) {
-      <app-provall-card>
-        <p class="dashboard-empty">No expiring products in the current window.</p>
-      </app-provall-card>
-    } @else {
-      <div class="provall-list">
-        @for (item of expiring(); track item.productInventoryId + item.batchNumber) {
-          <app-provall-card [clickable]="true" (click)="openProduct(item.productInventoryId)">
-            <div class="dashboard-row">
-              <div>
-                <p class="dashboard-row__title">{{ productLabel(item) }}</p>
-                <p class="dashboard-row__meta">
-                  Batch {{ item.batchNumber }} · Expires {{ expiryLabel(item) }} ·
-                  {{ daysRemaining(item) }} days left
-                </p>
+      <article class="dash-card dash-card--metric dash-card--products" (click)="openInventory()">
+        <div class="dash-card__icon dash-card__icon--primary" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M20 7h-9" stroke-linecap="round" />
+            <path d="M14 17H5" stroke-linecap="round" />
+            <circle cx="17" cy="17" r="3" />
+            <circle cx="7" cy="7" r="3" />
+          </svg>
+        </div>
+        <div>
+          <p class="dash-card__label">Products</p>
+          <p class="dash-card__value">{{ data.totalInventoryProducts | number }}</p>
+          <p class="dash-card__hint">Active inventory products</p>
+        </div>
+      </article>
+
+      @if (lowStock().length > 0 || expiring().length > 0) {
+        <section class="dashboard__section">
+          <h2 class="dashboard__section-title">Notifications</h2>
+
+          @if (lowStock().length > 0) {
+            <article class="dash-alert dash-alert--warning" (click)="openLowStock()">
+              <div class="dash-alert__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                  <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                  <path d="M12 9v4M12 17h.01" stroke-linecap="round" />
+                </svg>
               </div>
-            </div>
-          </app-provall-card>
-        }
-      </div>
-    }
-
-    <h2 class="provall-section-title">Recent Orders</h2>
-    @if (recentOrders().length === 0) {
-      <app-provall-card>
-        <p class="dashboard-empty">No recent orders.</p>
-      </app-provall-card>
-    } @else {
-      <div class="provall-list">
-        @for (order of recentOrders(); track order.orderNumber) {
-          <app-provall-card>
-            <div class="recent-order">
-              <div>
-                <p class="recent-order__id">{{ order.orderNumber }}</p>
-                <p class="recent-order__client">{{ order.clientName }}</p>
+              <div class="dash-alert__body">
+                <p class="dash-alert__label">Low Stock Alerts</p>
+                <p class="dash-alert__value">{{ lowStock().length }} products need attention</p>
               </div>
-              <span class="recent-order__date">{{ orderDate(order) }}</span>
-            </div>
-          </app-provall-card>
-        }
-      </div>
-    }
+              <span class="dash-alert__action">Review ›</span>
+            </article>
+          }
 
-    <h2 class="provall-section-title">Recent Batches Added</h2>
-    @if (recentBatches().length === 0) {
-      <app-provall-card>
-        <p class="dashboard-empty">No batches recorded yet.</p>
-      </app-provall-card>
-    } @else {
-      <div class="provall-list">
-        @for (batch of recentBatches(); track batch.productBatchId) {
-          <app-provall-card [clickable]="true" (click)="openProduct(batch.productInventoryId)">
-            <div class="recent-order">
-              <div>
-                <p class="recent-order__id">{{ batch.batchNumber }}</p>
-                <p class="recent-order__client">
-                  Qty {{ batch.quantity }}
-                  @if (batch.unit) {
-                    {{ batch.unit }}
+          @if (expiring().length > 0) {
+            <article class="dash-alert dash-alert--danger" (click)="openExpiring()">
+              <div class="dash-alert__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                  <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke-linecap="round" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="dash-alert__body">
+                <p class="dash-alert__label">Expiring Products</p>
+                <p class="dash-alert__value">{{ expiring().length }} batches expiring soon</p>
+              </div>
+              <span class="dash-alert__action">Review ›</span>
+            </article>
+          }
+        </section>
+      }
+
+      <section class="dashboard__section">
+        <div class="dashboard__section-head">
+          <h2 class="dashboard__section-title">Recent Activity</h2>
+          <button class="dashboard__section-link" type="button" (click)="openOrders()">View All</button>
+        </div>
+
+        @if (activities().length === 0) {
+          <article class="dash-card dash-card--empty">
+            <p>No recent activity yet.</p>
+          </article>
+        } @else {
+          <div class="activity-list">
+            @for (item of activities(); track item.id) {
+              <article class="activity-item">
+                <div class="activity-item__icon" [class]="'activity-item__icon--' + item.type" aria-hidden="true">
+                  @switch (item.type) {
+                    @case ('order') {
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                        <path d="M3 6h18M16 10a4 4 0 0 1-8 0" stroke-linecap="round" />
+                      </svg>
+                    }
+                    @case ('batch') {
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                      </svg>
+                    }
+                    @case ('client') {
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                    }
                   }
-                </p>
-              </div>
-              <span class="recent-order__date">{{ batchDate(batch) }}</span>
-            </div>
-          </app-provall-card>
+                </div>
+                <div class="activity-item__body">
+                  <div class="activity-item__top">
+                    <p class="activity-item__title">{{ item.title }}</p>
+                    <span class="activity-item__badge activity-item__badge--{{ item.statusTone }}">
+                      • {{ item.statusLabel }}
+                    </span>
+                  </div>
+                  <p class="activity-item__desc">{{ item.description }}</p>
+                  <p class="activity-item__time">{{ relativeTime(item.createdAt) }}</p>
+                </div>
+              </article>
+            }
+          </div>
         }
-      </div>
-    }
+      </section>
+    </div>
   }
-</section>
+</div>

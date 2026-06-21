@@ -1,3 +1,4 @@
+import { PrintableReportBrand } from '../../../../shared/components/printable-report-brand/printable-report-brand';
 import { Component, computed, input } from '@angular/core';
 
 import { PrintLang, printLangToPdfLanguage } from '../../../clients/utils/print-lang.util';
@@ -20,6 +21,7 @@ import {
 
 @Component({
   selector: 'app-order-report-printable',
+  imports: [PrintableReportBrand],
   templateUrl: './order-report-printable.html',
   styleUrl: './order-report-printable.scss'
 })

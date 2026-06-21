@@ -4,10 +4,11 @@ import { Observable, forkJoin, map, tap } from 'rxjs';
 
 import { ApiService } from '../../../core/services/api.service';
 import { resolveApiErrorMessage } from '../../../core/utils/api-error.util';
-import { ProductType } from '../../inventory/models/inventory.models';
+import { ProductType, CreateProductTypeRequest } from '../../inventory/models/inventory.models';
 import {
   CatalogImage,
   CatalogTag,
+  CreateCatalogTagRequest,
   ProductCatalog,
   ReorderProductImagesRequest,
   SaveProductCatalogRequest
@@ -41,6 +42,14 @@ export class CatalogService {
 
   getTags(): Observable<CatalogTag[]> {
     return this.api.get<CatalogTag[]>('tags').pipe(map((r) => this.unwrap(r)));
+  }
+
+  createTag(request: CreateCatalogTagRequest): Observable<CatalogTag> {
+    return this.api.post<CatalogTag>('tags', request).pipe(map((r) => this.unwrap(r)));
+  }
+
+  createProductType(request: CreateProductTypeRequest): Observable<ProductType> {
+    return this.api.post<ProductType>('product-types', request).pipe(map((r) => this.unwrap(r)));
   }
 
   createCatalog(request: SaveProductCatalogRequest): Observable<ProductCatalog> {

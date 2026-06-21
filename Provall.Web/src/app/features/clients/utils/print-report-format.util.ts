@@ -1,21 +1,32 @@
+import {
+  AppLanguage,
+  formatLocalizedDateParts,
+  formatLocalizedDateTimeParts,
+  formatLocalizedNumber,
+  localizeNumericString
+} from '../../../shared/utils/arabic-numeric.util';
 import { PrintLang } from './print-lang.util';
 
-export function formatPrintMoneyAr(amount: number): string {
-  const formatted = amount.toLocaleString('ar-EG', {
-    minimumFractionDigits: 2,
+function toAppLanguage(lang: PrintLang): AppLanguage {
+  return lang === 'ar' ? 'ar' : 'en';
+}
+
+function formatPrintAmountValue(amount: number, language: AppLanguage): string {
+  const roundedCents = Math.round(amount * 100);
+  const hasFraction = roundedCents % 100 !== 0;
+
+  return formatLocalizedNumber(amount, language, {
+    minimumFractionDigits: hasFraction ? 2 : 0,
     maximumFractionDigits: 2
   });
+}
 
-  return `${formatted} ج.م`;
+export function formatPrintMoneyAr(amount: number): string {
+  return `${formatPrintAmountValue(amount, 'ar')} ج.م`;
 }
 
 export function formatPrintMoneyEn(amount: number): string {
-  const formatted = amount.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-
-  return `${formatted} EGP`;
+  return `${formatPrintAmountValue(amount, 'en')} EGP`;
 }
 
 export function formatPrintMoney(amount: number, lang: PrintLang): string {
@@ -24,11 +35,12 @@ export function formatPrintMoney(amount: number, lang: PrintLang): string {
 
 export function formatPrintDateAr(value: string | Date): string {
   const date = value instanceof Date ? value : new Date(value);
-  return date.toLocaleDateString('ar-EG', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  });
+  return formatLocalizedDateParts(
+    date.getDate(),
+    date.getMonth() + 1,
+    date.getFullYear(),
+    'ar'
+  );
 }
 
 export function formatPrintDateEn(value: string | Date): string {
@@ -45,10 +57,14 @@ export function formatPrintDate(value: string | Date, lang: PrintLang): string {
 }
 
 export function formatPrintDateTimeAr(value: Date): string {
-  const date = formatPrintDateAr(value);
-  const hours = String(value.getHours()).padStart(2, '0');
-  const minutes = String(value.getMinutes()).padStart(2, '0');
-  return `${date} ${hours}:${minutes}`;
+  return formatLocalizedDateTimeParts(
+    value.getDate(),
+    value.getMonth() + 1,
+    value.getFullYear(),
+    value.getHours(),
+    value.getMinutes(),
+    'ar'
+  );
 }
 
 export function formatPrintDateTimeEn(value: Date): string {
@@ -63,4 +79,19 @@ export function formatPrintDateTimeEn(value: Date): string {
 
 export function formatPrintDateTime(value: Date, lang: PrintLang): string {
   return lang === 'ar' ? formatPrintDateTimeAr(value) : formatPrintDateTimeEn(value);
+}
+
+export function formatPrintNumber(value: number, lang: PrintLang): string {
+  return formatLocalizedNumber(value, toAppLanguage(lang));
+}
+
+export function formatPrintNumericText(
+  value: string | number | null | undefined,
+  lang: PrintLang
+): string {
+  if (value === null || value === undefined || value === '') {
+    return '';
+  }
+
+  return localizeNumericString(value, toAppLanguage(lang));
 }

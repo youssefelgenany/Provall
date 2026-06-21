@@ -33,6 +33,7 @@ import { PdfExportLanguage } from '../clients/models/pdf-export.models';
 import { LanguageService } from '../../core/services/language.service';
 
 import { formatCurrency } from '../clients/utils/currency-format.util';
+import { formatLocalizedNumber } from '../../shared/utils/arabic-numeric.util';
 
 import { TreasuryDepositDialog } from './components/treasury-deposit-dialog/treasury-deposit-dialog';
 
@@ -255,7 +256,7 @@ export class Treasury implements OnInit, OnDestroy {
 
         icon: 'receipt_long',
 
-        value: data.transactionsCount.toLocaleString()
+        value: formatLocalizedNumber(data.transactionsCount, this.currentLanguage())
 
       }
 

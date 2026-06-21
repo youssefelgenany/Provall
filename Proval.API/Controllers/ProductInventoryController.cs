@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Proval.API.Constants;
 using Proval.API.DTOs.Common;
 using Proval.API.DTOs.ProductInventory;
+using Proval.API.DTOs.Warehouse;
+using Proval.API.Helpers;
 using Proval.API.Services.Interfaces;
 
 namespace Proval.API.Controllers;
@@ -54,6 +56,27 @@ public class ProductInventoryController : BaseApiController
         }
 
         var result = await _productInventoryService.CreateAsync(request, userId, cancellationToken);
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpPost("warehouse")]
+    [Authorize(Roles = AppRoles.WarehouseManager)]
+    [ProducesResponseType(typeof(ApiResponse<ProductInventoryDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<ProductInventoryDto>), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ApiResponse<ProductInventoryDto>>> CreateForWarehouse(
+        [FromBody] WarehouseCreateProductInventoryDto request,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetCurrentUserId(out var userId, out var unauthorizedResult))
+        {
+            return unauthorizedResult!;
+        }
+
+        var result = await _productInventoryService.CreateAsync(
+            WarehouseDtoMapper.ToCreateProductInventoryDto(request),
+            userId,
+            cancellationToken);
+
         return result.Success ? Ok(result) : BadRequest(result);
     }
 

@@ -18,13 +18,13 @@ import { OrderSuccessDialogData, OrderSuccessDialogResult } from '../../models/o
       <p class="order-success__subtitle">{{ data.order.orderNumber }}</p>
       <div class="order-success__actions">
         <button type="button" mat-stroked-button (click)="close()">{{ 'ORDERS.SUCCESS.CLOSE' | translate }}</button>
-        <button type="button" mat-stroked-button (click)="printEnglish()">
-          <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
-          {{ 'ORDERS.INVOICE.PRINT_EN' | translate }}
-        </button>
-        <button type="button" mat-flat-button color="primary" (click)="printArabic()">
+        <button type="button" mat-stroked-button (click)="printArabic()">
           <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
           {{ 'ORDERS.INVOICE.PRINT_AR' | translate }}
+        </button>
+        <button type="button" mat-flat-button color="primary" (click)="printGoodsReceipt()">
+          <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+          {{ 'ORDERS.INVOICE.PRINT_RECEIPT' | translate }}
         </button>
       </div>
     </div>
@@ -72,11 +72,11 @@ export class OrderSuccessDialog {
     this.dialogRef.close({ action: 'close' });
   }
 
-  printEnglish(): void {
-    this.dialogRef.close({ action: 'print-en' });
-  }
-
   printArabic(): void {
     this.dialogRef.close({ action: 'print-ar' });
+  }
+
+  printGoodsReceipt(): void {
+    this.dialogRef.close({ action: 'print-receipt' });
   }
 }

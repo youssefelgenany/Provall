@@ -4,12 +4,12 @@
       <provall-form-field
         [label]="'INVENTORY.MODAL.PRODUCT.PRODUCT_NAME_EN' | translate"
         controlId="inv-product-name-en"
-        [error]="hasError('productNameEn') ? ('INVENTORY.MODAL.ERRORS.PRODUCT_NAME_EN_REQUIRED' | translate) : null"
+        [error]="hasNameError() ? ('INVENTORY.MODAL.ERRORS.PRODUCT_NAME_REQUIRED' | translate) : null"
       >
         <input
           id="inv-product-name-en"
           class="provall-field__control"
-          [class.provall-field__control--error]="hasError('productNameEn')"
+          [class.provall-field__control--error]="hasNameError()"
           type="text"
           formControlName="productNameEn"
         />
@@ -18,12 +18,12 @@
       <provall-form-field
         [label]="'INVENTORY.MODAL.PRODUCT.PRODUCT_NAME_AR' | translate"
         controlId="inv-product-name-ar"
-        [error]="hasError('productNameAr') ? ('INVENTORY.MODAL.ERRORS.PRODUCT_NAME_AR_REQUIRED' | translate) : null"
+        [error]="hasNameError() ? ('INVENTORY.MODAL.ERRORS.PRODUCT_NAME_REQUIRED' | translate) : null"
       >
         <input
           id="inv-product-name-ar"
           class="provall-field__control"
-          [class.provall-field__control--error]="hasError('productNameAr')"
+          [class.provall-field__control--error]="hasNameError()"
           type="text"
           formControlName="productNameAr"
           dir="rtl"
@@ -33,12 +33,10 @@
       <provall-form-field
         [label]="'INVENTORY.MODAL.PRODUCT.PRODUCTION_COMPANY_EN' | translate"
         controlId="inv-company-en"
-        [error]="hasError('productionCompanyEn') ? ('INVENTORY.MODAL.ERRORS.PRODUCTION_COMPANY_EN_REQUIRED' | translate) : null"
       >
         <input
           id="inv-company-en"
           class="provall-field__control"
-          [class.provall-field__control--error]="hasError('productionCompanyEn')"
           type="text"
           formControlName="productionCompanyEn"
         />
@@ -47,12 +45,10 @@
       <provall-form-field
         [label]="'INVENTORY.MODAL.PRODUCT.PRODUCTION_COMPANY_AR' | translate"
         controlId="inv-company-ar"
-        [error]="hasError('productionCompanyAr') ? ('INVENTORY.MODAL.ERRORS.PRODUCTION_COMPANY_AR_REQUIRED' | translate) : null"
       >
         <input
           id="inv-company-ar"
           class="provall-field__control"
-          [class.provall-field__control--error]="hasError('productionCompanyAr')"
           type="text"
           formControlName="productionCompanyAr"
           dir="rtl"
@@ -77,20 +73,6 @@
           }
           <mat-option [value]="productTypeOtherValue">{{ 'INVENTORY.MODAL.PRODUCT.OTHER_TYPE' | translate }}</mat-option>
         </mat-select>
-      </provall-form-field>
-
-      <provall-form-field
-        [label]="'INVENTORY.MODAL.PRODUCT.UNIT' | translate"
-        controlId="inv-product-unit"
-        [error]="hasError('unit') ? ('INVENTORY.MODAL.ERRORS.UNIT_REQUIRED' | translate) : null"
-      >
-        <input
-          id="inv-product-unit"
-          class="provall-field__control"
-          [class.provall-field__control--error]="hasError('unit')"
-          type="text"
-          formControlName="unit"
-        />
       </provall-form-field>
 
       @if (isOtherTypeSelected()) {
@@ -164,6 +146,41 @@
           </div>
         </div>
       }
+    </provall-form-dialog-grid>
+  </provall-form-dialog-section>
+
+  <provall-form-dialog-section [title]="'INVENTORY.MODAL.SECTIONS.UNIT' | translate">
+    <provall-form-dialog-grid>
+      <provall-form-field
+        [label]="'INVENTORY.MODAL.PRODUCT.UNIT_VALUE' | translate"
+        controlId="inv-unit-value"
+      >
+        <input
+          id="inv-unit-value"
+          class="provall-field__control"
+          type="number"
+          min="0"
+          step="any"
+          formControlName="unitValue"
+          provallNumericInput
+        />
+      </provall-form-field>
+
+      <provall-form-field
+        [label]="'INVENTORY.MODAL.PRODUCT.UNIT_TYPE' | translate"
+        controlId="inv-unit-type"
+      >
+        <select
+          id="inv-unit-type"
+          class="provall-field__control"
+          formControlName="unitType"
+        >
+          <option value="">{{ 'INVENTORY.MODAL.PRODUCT.SELECT_UNIT_TYPE' | translate }}</option>
+          @for (unitType of unitTypes; track unitType) {
+            <option [value]="unitType">{{ unitTypeLabel(unitType) }}</option>
+          }
+        </select>
+      </provall-form-field>
     </provall-form-dialog-grid>
   </provall-form-dialog-section>
 </div>

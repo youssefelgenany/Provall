@@ -180,10 +180,10 @@
           <tbody>
             @for (order of filteredOrders(); track order.orderId) {
               <tr>
-                <td>{{ order.orderNumber }}</td>
+                <td>{{ order.orderNumber | provallNumericText }}</td>
                 <td>{{ order.clientName }}</td>
                 <td>{{ formatDate(order.createdAt) }}</td>
-                <td>{{ order.totalAmount | number:'1.2-2' }}</td>
+                <td>{{ order.totalAmount | provallNumber:'1.2-2' }}</td>
                 <td>
                   <span class="status-badge status-badge--{{ statusClass(order) }}">
                     {{ statusKey(order) | translate }}
@@ -210,11 +210,11 @@
                       <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
                     </button>
                     <mat-menu #printMenu="matMenu">
-                      <button mat-menu-item type="button" (click)="printInvoiceEnglish(order)">
-                        {{ 'ORDERS.INVOICE.PRINT_EN' | translate }}
-                      </button>
                       <button mat-menu-item type="button" (click)="printInvoiceArabic(order)">
                         {{ 'ORDERS.INVOICE.PRINT_AR' | translate }}
+                      </button>
+                      <button mat-menu-item type="button" (click)="printGoodsReceipt(order)">
+                        {{ 'ORDERS.INVOICE.PRINT_RECEIPT' | translate }}
                       </button>
                     </mat-menu>
                     @if (canRefund(order)) {

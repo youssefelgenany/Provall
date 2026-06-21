@@ -1,5 +1,12 @@
 import type { Content, TableCell } from 'pdfmake/interfaces';
 
+import {
+  formatLocalizedDateParts,
+  formatLocalizedDateTimeParts,
+  formatLocalizedNumber,
+  localizeNumericString
+} from '../../../shared/utils/arabic-numeric.util';
+import { formatLocalizedProductUnit } from '../../../shared/utils/product-unit.util';
 import { PdfExportLanguage } from '../models/pdf-export.models';
 import { containsArabic, formatArabicText } from './arabic-text.util';
 import { isCashRefundMethod } from './pdf-labels.util';
@@ -7,18 +14,22 @@ import { isCashRefundMethod } from './pdf-labels.util';
 const EMPTY = '—';
 const ARABIC_CURRENCY_SUFFIX = ' ج.م';
 
-const englishNumberFormat = new Intl.NumberFormat('en-US', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
-});
+function pdfLanguageToApp(language: PdfExportLanguage): 'en' | 'ar' {
+  return language === 'AR' ? 'ar' : 'en';
+}
 
-const arabicNumberFormat = new Intl.NumberFormat('ar-EG', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
-});
+function formatPdfAmountValue(amount: number, language: PdfExportLanguage): string {
+  const roundedCents = Math.round(amount * 100);
+  const hasFraction = roundedCents % 100 !== 0;
+
+  return formatLocalizedNumber(amount, pdfLanguageToApp(language), {
+    minimumFractionDigits: hasFraction ? 2 : 0,
+    maximumFractionDigits: 2
+  });
+}
 
 function formatArabicCurrency(value: number): string {
-  return `${arabicNumberFormat.format(value)}${ARABIC_CURRENCY_SUFFIX}`;
+  return `${formatPdfAmountValue(value, 'AR')}${ARABIC_CURRENCY_SUFFIX}`;
 }
 
 export function formatPdfMoney(amount: number, language: PdfExportLanguage = 'EN'): string {
@@ -26,7 +37,7 @@ export function formatPdfMoney(amount: number, language: PdfExportLanguage = 'EN
     return formatArabicCurrency(amount);
   }
 
-  return `${englishNumberFormat.format(amount)} EGP`;
+  return `${formatPdfAmountValue(amount, 'EN')} EGP`;
 }
 
 export function formatPdfDate(value: string, language: PdfExportLanguage = 'EN'): string {
@@ -37,10 +48,12 @@ export function formatPdfDate(value: string, language: PdfExportLanguage = 'EN')
   const date = new Date(value);
 
   if (language === 'AR') {
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();
-    return `${day}/${month}/${year}`;
+    return formatLocalizedDateParts(
+      date.getDate(),
+      date.getMonth() + 1,
+      date.getFullYear(),
+      'ar'
+    );
   }
 
   return date.toLocaleDateString('en-US', {
@@ -52,12 +65,14 @@ export function formatPdfDate(value: string, language: PdfExportLanguage = 'EN')
 
 export function formatPdfDateTime(date: Date, language: PdfExportLanguage = 'EN'): string {
   if (language === 'AR') {
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    return `${day}/${month}/${year} ${hours}:${minutes}`;
+    return formatLocalizedDateTimeParts(
+      date.getDate(),
+      date.getMonth() + 1,
+      date.getFullYear(),
+      date.getHours(),
+      date.getMinutes(),
+      'ar'
+    );
   }
 
   return date.toLocaleString('en-US', {
@@ -71,10 +86,14 @@ export function formatPdfDateTime(date: Date, language: PdfExportLanguage = 'EN'
 
 export function formatReportFileDate(date: Date, language: PdfExportLanguage = 'EN'): string {
   const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
 
-  return language === 'AR' ? `${day}-${month}-${year}` : `${year}-${month}-${day}`;
+  if (language === 'AR') {
+    return formatLocalizedDateParts(day, month, year, 'ar').replace(/\//g, '-');
+  }
+
+  return `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
 }
 
 export function sanitizeFileNamePart(value: string): string {
@@ -180,13 +199,40 @@ export function pdfLatinCell(
   language: PdfExportLanguage,
   extra: Partial<PdfTextCell> = {}
 ): TableCell {
+  const display =
+    language === 'AR' ? localizeNumericString(text, 'ar') : text;
+
   const cell: PdfTextCell = {
-    text,
+    text: display,
     alignment: pdfTextAlign(language),
     ...extra
   };
 
   return language === 'AR' ? withLtrDirection(cell) : asTableCell(cell);
+}
+
+export function pdfNumberCell(
+  value: number,
+  language: PdfExportLanguage,
+  extra: Partial<PdfTextCell> = {}
+): TableCell {
+  return pdfLatinCell(
+    formatLocalizedNumber(value, pdfLanguageToApp(language)),
+    language,
+    extra
+  );
+}
+
+export function pdfUnitCell(
+  unit: string,
+  language: PdfExportLanguage,
+  extra: Partial<PdfTextCell> = {}
+): TableCell {
+  return pdfLatinCell(
+    formatLocalizedProductUnit(unit, pdfLanguageToApp(language)) || EMPTY,
+    language,
+    extra
+  );
 }
 
 export function pdfArabicCell(

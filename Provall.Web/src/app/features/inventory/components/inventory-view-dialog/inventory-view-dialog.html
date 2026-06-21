@@ -11,16 +11,19 @@
       </div>
     } @else if (row(); as item) {
       <header class="inventory-view__profile-header">
-        <h2 class="inventory-view__name-en">{{ item.product.productNameEn || '—' }}</h2>
+        <div class="inventory-view__profile-heading">
+          <h2 class="inventory-view__name-en">{{ item.product.productNameEn || '—' }}</h2>
+          <app-product-completeness-badge [complete]="isProductComplete(item)" />
+        </div>
         <p class="inventory-view__name-ar">{{ item.product.productNameAr }}</p>
         <div class="inventory-view__meta">
           <span class="inventory-view__meta-item">
             <span class="inventory-view__meta-label">{{ 'INVENTORY.TABLE.PRODUCT_CODE' | translate }}:</span>
-            {{ item.product.productCode }}
+            {{ item.product.productCode | provallNumericText }}
           </span>
           <span class="inventory-view__meta-item">
             <span class="inventory-view__meta-label">{{ 'INVENTORY.TABLE.UNIT' | translate }}:</span>
-            {{ item.product.unit || '—' }}
+            {{ (item.product.unit | provallUnit) || '—' }}
           </span>
         </div>
       </header>
@@ -30,11 +33,11 @@
         <dl class="inventory-view__info-grid">
           <div class="inventory-view__info-item">
             <dt>{{ 'INVENTORY.TABLE.PRODUCT_CODE' | translate }}</dt>
-            <dd>{{ item.product.productCode }}</dd>
+            <dd>{{ item.product.productCode | provallNumericText }}</dd>
           </div>
           <div class="inventory-view__info-item">
             <dt>{{ 'INVENTORY.TABLE.UNIT' | translate }}</dt>
-            <dd>{{ item.product.unit || '—' }}</dd>
+            <dd>{{ (item.product.unit | provallUnit) || '—' }}</dd>
           </div>
           <div class="inventory-view__info-item">
             <dt>{{ 'INVENTORY.TABLE.PRODUCT_NAME_EN' | translate }}</dt>
@@ -50,7 +53,7 @@
           </div>
           <div class="inventory-view__info-item">
             <dt>{{ 'INVENTORY.TABLE.TOTAL_QUANTITY' | translate }}</dt>
-            <dd>{{ item.product.totalStock | number: '1.0-2' }}</dd>
+            <dd>{{ item.product.totalStock | provallNumber: '1.0-2' }}</dd>
           </div>
           <div class="inventory-view__info-item">
             <dt>{{ 'INVENTORY.TABLE.STATUS' | translate }}</dt>
@@ -94,9 +97,9 @@
                 @for (batch of item.batches; track batch.productBatchId) {
                   <tr>
                     <td>{{ batch.batchNumber }}</td>
-                    <td>{{ batch.quantity | number: '1.0-2' }}</td>
-                    <td>{{ batch.purchasePrice | number: '1.2-2' }}</td>
-                    <td>{{ batch.sellingPrice | number: '1.2-2' }}</td>
+                    <td>{{ batch.quantity | provallNumber: '1.0-2' }}</td>
+                    <td>{{ batch.purchasePrice | provallNumber: '1.2-2' }}</td>
+                    <td>{{ batch.sellingPrice | provallNumber: '1.2-2' }}</td>
                     <td>{{ formatExpiry(batch.productionMonthNumber, batch.productionYear) }}</td>
                     <td>{{ formatExpiry(batch.expiryMonthNumber, batch.expiryYear) }}</td>
                     <td>{{ supplierLabel(batch) }}</td>
@@ -136,7 +139,7 @@
                   <tr>
                     <td>{{ formatDate(tx.createdAt) }}</td>
                     <td>{{ tx.transactionType }}</td>
-                    <td>{{ tx.quantity | number: '1.0-2' }}</td>
+                    <td>{{ tx.quantity | provallNumber: '1.0-2' }}</td>
                     <td>{{ tx.userName || '—' }}</td>
                     <td>{{ tx.notes || '—' }}</td>
                   </tr>

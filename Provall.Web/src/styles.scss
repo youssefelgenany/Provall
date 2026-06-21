@@ -220,6 +220,16 @@ mat-icon.provall-icon-sm[fontSet='material-symbols-outlined'] {
 }
 
 @media print {
+  @page {
+    margin: 0;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
   .no-print {
     display: none !important;
   }

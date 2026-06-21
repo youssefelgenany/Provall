@@ -1,6 +1,6 @@
 <article class="printable-report" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'" id="order-report-print">
   <header class="printable-report__header">
-    <h1 class="printable-report__brand">{{ labels().brand }}</h1>
+    <app-printable-report-brand />
     <p class="printable-report__title">{{ labels().title }}</p>
     <p class="printable-report__subtitle">{{ order().orderNumber }}</p>
     <p class="printable-report__meta">{{ labels().exported }}: {{ formatExportedAt() }}</p>

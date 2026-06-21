@@ -1,0 +1,11 @@
+<span
+  class="product-completeness-badge"
+  [class.product-completeness-badge--complete]="complete()"
+  [class.product-completeness-badge--incomplete]="!complete()"
+  [matTooltip]="(complete() ? 'PRODUCT.COMPLETENESS.COMPLETE' : 'PRODUCT.COMPLETENESS.INCOMPLETE') | translate"
+>
+  <mat-icon fontSet="material-symbols-outlined">
+    {{ complete() ? 'check_circle' : 'error_outline' }}
+  </mat-icon>
+  <span>{{ (complete() ? 'PRODUCT.COMPLETENESS.COMPLETE' : 'PRODUCT.COMPLETENESS.INCOMPLETE') | translate }}</span>
+</span>

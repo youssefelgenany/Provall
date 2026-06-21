@@ -17,12 +17,18 @@ import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { finalize, map, Observable, startWith, Subscription, switchMap, throwError } from 'rxjs';
 
+import { ProvallMonthPicker } from '../../../../shared/components/form-dialog/provall-month-picker';
+import { ProductCompletenessBadge } from '../../../../shared/components/product-completeness-badge/product-completeness-badge';
+import { isInventoryProductComplete } from '../../../../shared/utils/product-completeness.util';
+import {
+  formatProductUnit,
+  parseProductUnit
+} from '../../../../shared/utils/product-unit.util';
 import { resolveApiErrorMessage } from '../../../../core/utils/api-error.util';
 import { LanguageService } from '../../../../core/services/language.service';
 import { FormDialogGrid } from '../../../../shared/components/form-dialog/form-dialog-grid';
 import { FormDialogSection } from '../../../../shared/components/form-dialog/form-dialog-section';
 import { FormField } from '../../../../shared/components/form-dialog/form-field';
-import { ProvallMonthPicker } from '../../../../shared/components/form-dialog/provall-month-picker';
 import {
   isOtherProductType,
   normalizeProductTypeId,
@@ -54,6 +60,12 @@ function productTypeRequired(control: AbstractControl): ValidationErrors | null 
   return value === 0 ? { required: true } : null;
 }
 
+function inventoryProductNameValidator(control: AbstractControl): ValidationErrors | null {
+  const en = String(control.get('productNameEn')?.value ?? '').trim();
+  const ar = String(control.get('productNameAr')?.value ?? '').trim();
+  return en || ar ? null : { productNameRequired: true };
+}
+
 @Component({
   selector: 'app-inventory-form-dialog',
   imports: [
@@ -68,7 +80,8 @@ function productTypeRequired(control: AbstractControl): ValidationErrors | null 
     FormDialogGrid,
     FormField,
     InventoryProductFields,
-    ProvallMonthPicker
+    ProvallMonthPicker,
+    ProductCompletenessBadge
   ],
   templateUrl: './inventory-form-dialog.html',
   styleUrl: './inventory-form-dialog.scss'
@@ -91,30 +104,34 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
 
   protected readonly isEditMode = this.data.mode === 'edit';
 
-  protected readonly productForm = this.fb.nonNullable.group({
-    productNameEn: ['', Validators.required],
-    productNameAr: ['', Validators.required],
-    productTypeId: [0, productTypeRequired],
-    newTypeNameEn: [''],
-    newTypeNameAr: [''],
-    codePrefix: [''],
-    productionCompanyAr: ['', Validators.required],
-    productionCompanyEn: ['', Validators.required],
-    unit: ['', Validators.required],
-    quantity: [null as number | null],
-    purchasePrice: [null as number | null],
-    sellingPrice: [null as number | null],
-    productionMonth: [''],
-    expiryMonth: [''],
-    supplierMode: ['existing' as 'existing' | 'new'],
-    supplierId: [0],
-    newSupplierNameEn: [''],
-    newSupplierNameAr: [''],
-    newSupplierPhone: [''],
-    newSupplierAddress: [''],
-    amountPaidAtCreation: [0, [Validators.min(0)]],
-    paymentMethod: ['Cash']
-  });
+  protected readonly productForm = this.fb.nonNullable.group(
+    {
+      productNameEn: [''],
+      productNameAr: [''],
+      productTypeId: [0, productTypeRequired],
+      newTypeNameEn: [''],
+      newTypeNameAr: [''],
+      codePrefix: [''],
+      productionCompanyAr: [''],
+      productionCompanyEn: [''],
+      unitValue: [null as number | null],
+      unitType: [''],
+      quantity: [null as number | null],
+      purchasePrice: [null as number | null],
+      sellingPrice: [null as number | null],
+      productionMonth: [''],
+      expiryMonth: [''],
+      supplierMode: ['existing' as 'existing' | 'new'],
+      supplierId: [0],
+      newSupplierNameEn: [''],
+      newSupplierNameAr: [''],
+      newSupplierPhone: [''],
+      newSupplierAddress: [''],
+      amountPaidAtCreation: [0, [Validators.min(0)]],
+      paymentMethod: ['Cash']
+    },
+    { validators: [inventoryProductNameValidator] }
+  );
 
   protected readonly batchForm = this.fb.nonNullable.group({
     productInventoryId: [0, [Validators.required, Validators.min(1)]],
@@ -230,6 +247,13 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
     if (this.isEditMode && this.data.product) {
       this.patchProductForm(this.data.product);
     }
+
+    this.productForm.controls.productNameEn.valueChanges.subscribe(() => {
+      this.productForm.updateValueAndValidity({ emitEvent: false });
+    });
+    this.productForm.controls.productNameAr.valueChanges.subscribe(() => {
+      this.productForm.updateValueAndValidity({ emitEvent: false });
+    });
   }
 
   ngOnDestroy(): void {
@@ -258,7 +282,7 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
   }
 
   formatMonthYearHint(value: string): string {
-    return formatMonthYearDisplay(value);
+    return formatMonthYearDisplay(value, this.currentLanguage());
   }
 
   cancel(): void {
@@ -266,7 +290,7 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
   }
 
   saveCreate(): void {
-    if (this.productForm.invalid || this.saving()) {
+    if (!this.canSaveProduct() || this.saving()) {
       this.productForm.markAllAsTouched();
       return;
     }
@@ -330,7 +354,7 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
   }
 
   saveProductEdit(): void {
-    if (this.productForm.invalid || this.saving()) {
+    if (!this.canSaveProduct() || this.saving()) {
       this.productForm.markAllAsTouched();
       return;
     }
@@ -435,6 +459,42 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
   hasProductError(controlName: string): boolean {
     const control = this.productForm.get(controlName);
     return !!control && control.invalid && control.touched;
+  }
+
+  hasProductNameError(): boolean {
+    const en = this.productForm.controls.productNameEn;
+    const ar = this.productForm.controls.productNameAr;
+    return (en.touched || ar.touched) && !!this.productForm.errors?.['productNameRequired'];
+  }
+
+  canSaveProduct(): boolean {
+    if (this.productForm.errors?.['productNameRequired']) {
+      return false;
+    }
+
+    const raw = this.productForm.getRawValue();
+
+    if (isOtherProductType(raw.productTypeId)) {
+      return (
+        !!raw.newTypeNameEn.trim() &&
+        !!raw.newTypeNameAr.trim() &&
+        this.productForm.controls.codePrefix.valid
+      );
+    }
+
+    return normalizeProductTypeId(raw.productTypeId) > 0;
+  }
+
+  productCompleteness(): boolean {
+    const raw = this.productForm.getRawValue();
+    return isInventoryProductComplete({
+      productNameEn: raw.productNameEn,
+      productNameAr: raw.productNameAr,
+      productionCompanyEn: raw.productionCompanyEn,
+      productionCompanyAr: raw.productionCompanyAr,
+      unit: formatProductUnit(raw.unitValue, raw.unitType),
+      productTypeId: normalizeProductTypeId(raw.productTypeId)
+    });
   }
 
   hasBatchError(controlName: keyof typeof this.batchForm.controls): boolean {
@@ -703,7 +763,7 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
       productNameAr: raw.productNameAr.trim(),
       productionCompanyAr: raw.productionCompanyAr.trim(),
       productionCompanyEn: raw.productionCompanyEn.trim(),
-      unit: raw.unit.trim(),
+      unit: formatProductUnit(raw.unitValue, raw.unitType),
       productTypeId
     };
 
@@ -713,13 +773,16 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
   }
 
   private patchProductForm(product: ProductInventory): void {
+    const parsedUnit = parseProductUnit(product.unit);
+
     this.productForm.patchValue({
       productNameEn: product.productNameEn ?? '',
       productNameAr: product.productNameAr,
       productTypeId: product.productTypeId,
       productionCompanyAr: product.productionCompanyAr,
       productionCompanyEn: product.productionCompanyEn ?? '',
-      unit: product.unit
+      unitValue: parsedUnit.value,
+      unitType: parsedUnit.type
     });
   }
 

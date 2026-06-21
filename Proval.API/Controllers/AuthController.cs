@@ -1,6 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Proval.API.Constants;
 using Proval.API.DTOs.Auth;
 using Proval.API.DTOs.Common;
+using Proval.API.DTOs.Warehouse;
 using Proval.API.Helpers;
 using Proval.API.Services.Interfaces;
 
@@ -40,6 +43,36 @@ public class AuthController : BaseApiController
             return StatusCode(
                 StatusCodes.Status500InternalServerError,
                 ApiResponseHelper.ErrorResponse<LoginResponseDto>("Registration failed."));
+        }
+    }
+
+    [HttpGet("me")]
+    [Authorize(Roles = AppRoles.Both)]
+    [ProducesResponseType(typeof(ApiResponse<WarehouseUserProfileDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<WarehouseUserProfileDto>), StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<ApiResponse<WarehouseUserProfileDto>>> GetProfile(
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetCurrentUserId(out var userId, out var unauthorizedResult))
+        {
+            return unauthorizedResult!;
+        }
+
+        try
+        {
+            var profile = await _authService.GetProfileAsync(userId, cancellationToken);
+            return Ok(ApiResponseHelper.SuccessResponse(profile));
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(ApiResponseHelper.ErrorResponse<WarehouseUserProfileDto>(ex.Message));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to load profile for user {UserId}", userId);
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponseHelper.ErrorResponse<WarehouseUserProfileDto>("Failed to load profile."));
         }
     }
 

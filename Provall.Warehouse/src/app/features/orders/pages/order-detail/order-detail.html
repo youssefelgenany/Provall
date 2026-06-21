@@ -3,20 +3,51 @@
     <button class="provall-back-button" type="button" (click)="goBack()">← Back</button>
   </div>
 
-  @if (order) {
-    <app-page-header [title]="order.number" [showLogo]="false" />
+  @if (loading()) {
+    <app-page-state kind="loading" />
+  } @else if (failureKind()) {
+    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+  } @else if (order(); as data) {
+    <app-provall-card>
+      <h2 class="detail-section__title">Order Information</h2>
+      <p class="detail-row"><span>Order Number</span><strong>{{ data.orderNumber }}</strong></p>
+      <p class="detail-row"><span>Date</span><strong>{{ orderDate() }}</strong></p>
+      <p class="detail-row"><span>Status</span><strong>{{ statusLabel() }}</strong></p>
+      <p class="detail-row"><span>Total Quantity</span><strong>{{ totalQuantity() | number }} units</strong></p>
+      @if (data.notes?.trim()) {
+        <p class="detail-row"><span>Notes</span><strong>{{ data.notes }}</strong></p>
+      }
+    </app-provall-card>
 
     <app-provall-card>
-      <p class="detail-row"><span>Client</span><strong>{{ order.client }}</strong></p>
-      <p class="detail-row"><span>Date</span><strong>{{ order.date }}</strong></p>
-      <p class="detail-row"><span>Status</span><strong>{{ order.status }}</strong></p>
-      <p class="detail-row"><span>Total</span><strong>{{ order.total | currency:'EGP':'symbol':'1.0-0' }}</strong></p>
+      <h2 class="detail-section__title">Client Information</h2>
+      <p class="detail-row"><span>Name</span><strong>{{ data.clientName }}</strong></p>
+      <p class="detail-row"><span>Phone</span><strong>{{ data.clientPhone || '—' }}</strong></p>
+      <p class="detail-row"><span>Address</span><strong>{{ data.clientAddress || '—' }}</strong></p>
+    </app-provall-card>
+
+    <app-provall-card>
+      <h2 class="detail-section__title">Products</h2>
+      <ul class="detail-lines">
+        @for (line of data.details; track line.orderDetailId) {
+          <li class="detail-line">
+            <span>{{ productLabel(line) }}</span>
+            <strong>{{ line.quantity | number }} units</strong>
+          </li>
+        }
+      </ul>
+    </app-provall-card>
+
+    <app-provall-card>
+      <h2 class="detail-section__title">Audit</h2>
+      <p class="detail-row"><span>Created By</span><strong>{{ data.createdByUserName }}</strong></p>
+      <p class="detail-row"><span>Created At</span><strong>{{ orderDate() }}</strong></p>
     </app-provall-card>
 
     <button class="order-detail__action" type="button" (click)="openInvoiceActions()">
       Invoice Actions
     </button>
   } @else {
-    <p class="provall-empty-state">Order not found.</p>
+    <app-page-state kind="empty" message="Order not found." />
   }
 </section>

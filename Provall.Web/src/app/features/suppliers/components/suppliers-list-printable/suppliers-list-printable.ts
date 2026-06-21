@@ -1,3 +1,4 @@
+import { PrintableReportBrand } from '../../../../shared/components/printable-report-brand/printable-report-brand';
 import { Component, input } from '@angular/core';
 
 import { PrintLang, printLangToPdfLanguage } from '../../../clients/utils/print-lang.util';
@@ -7,6 +8,7 @@ import { getSuppliersListLabels } from '../../utils/suppliers-pdf-labels.util';
 
 @Component({
   selector: 'app-suppliers-list-printable',
+  imports: [PrintableReportBrand],
   templateUrl: './suppliers-list-printable.html',
   styleUrl: './suppliers-list-printable.scss'
 })

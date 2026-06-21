@@ -15,6 +15,7 @@ import { forkJoin, of } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
 import { ProvallDatePicker } from '../../shared/components/form-dialog/provall-date-picker';
+import { formatLocalizedNumber } from '../../shared/utils/arabic-numeric.util';
 import { LanguageService } from '../../core/services/language.service';
 import { Client } from '../clients/models/clients.models';
 import { PdfExportLanguage } from '../clients/models/pdf-export.models';
@@ -131,7 +132,7 @@ export class Payments implements OnInit {
         key: 'count',
         labelKey: 'PAYMENTS.SUMMARY.PAYMENTS_COUNT',
         icon: 'receipt_long',
-        value: data.paymentsCount.toLocaleString()
+        value: formatLocalizedNumber(data.paymentsCount, this.currentLanguage())
       }
     ];
   });

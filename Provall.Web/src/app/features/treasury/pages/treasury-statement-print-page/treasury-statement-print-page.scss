@@ -1,24 +1,12 @@
-.report-print-page {
-  min-height: 100vh;
-  padding: 16px;
-}
-
-.report-print-page__loading,
-.report-print-page__error {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 240px;
-}
+@import '../../../clients/pages/clients-list-print-page/clients-list-print-page.scss';
 
 .report-print-page__actions {
-  margin-top: 16px;
-  display: flex;
   justify-content: flex-end;
 }
 
 @media print {
-  .no-print {
-    display: none !important;
+  @page {
+    size: A4;
+    margin: 0;
   }
 }

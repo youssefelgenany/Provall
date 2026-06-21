@@ -1,3 +1,4 @@
+import { PrintableReportBrand } from '../../../../shared/components/printable-report-brand/printable-report-brand';
 import { Component, input } from '@angular/core';
 
 import { Client } from '../../../clients/models/clients.models';
@@ -18,6 +19,7 @@ import {
 
 @Component({
   selector: 'app-payment-report-printable',
+  imports: [PrintableReportBrand],
   templateUrl: './payment-report-printable.html',
   styleUrl: './payment-report-printable.scss'
 })

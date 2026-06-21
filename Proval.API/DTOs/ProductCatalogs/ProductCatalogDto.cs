@@ -13,6 +13,7 @@ public class ProductCatalogDto
     public string? ProductionCompanyAr { get; set; }
     public string? ProductionCompanyEn { get; set; }
     public int ProductTypeId { get; set; }
+    public string Unit { get; set; } = string.Empty;
     public string ProductTypeNameAr { get; set; } = string.Empty;
     public string ProductTypeNameEn { get; set; } = string.Empty;
     public bool IsPublished { get; set; }

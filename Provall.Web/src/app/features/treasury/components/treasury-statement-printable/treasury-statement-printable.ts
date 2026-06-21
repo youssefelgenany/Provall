@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { PrintableReportBrand } from '../../../../shared/components/printable-report-brand/printable-report-brand';
 import { Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -8,7 +9,7 @@ import { treasuryTypeLabelKey } from '../../utils/treasury-api.util';
 
 @Component({
   selector: 'app-treasury-statement-printable',
-  imports: [DatePipe, TranslatePipe],
+  imports: [PrintableReportBrand, DatePipe, TranslatePipe],
   templateUrl: './treasury-statement-printable.html',
   styleUrl: './treasury-statement-printable.scss'
 })

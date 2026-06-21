@@ -44,13 +44,58 @@
 
   @if (dropdownOpen() && !disabled()) {
     <div class="tag-multi-select__dropdown" role="listbox">
-      @if (filteredTags().length === 0) {
-        <p class="tag-multi-select__empty">{{ 'CATALOG.MODAL.NO_TAGS_FOUND' | translate }}</p>
-      } @else {
-        @for (tag of filteredTags(); track tag.tagId) {
-          <button type="button" class="tag-multi-select__option" (click)="addTag(tag)">
-            {{ tagLabel(tag) }}
+      @if (showCreateForm()) {
+        <div class="tag-multi-select__create">
+          <p class="tag-multi-select__create-title">{{ 'CATALOG.MODAL.CREATE_TAG' | translate }}</p>
+          @if (createError()) {
+            <p class="tag-multi-select__create-error" role="alert">{{ createError() }}</p>
+          }
+          <label class="tag-multi-select__create-label">
+            <span>{{ 'CATALOG.MODAL.NEW_TAG_NAME_EN' | translate }}</span>
+            <input
+              type="text"
+              class="tag-multi-select__create-input"
+              [value]="newTagNameEn()"
+              (input)="onNewTagNameEnInput($any($event.target).value)"
+            />
+          </label>
+          <label class="tag-multi-select__create-label">
+            <span>{{ 'CATALOG.MODAL.NEW_TAG_NAME_AR' | translate }}</span>
+            <input
+              type="text"
+              class="tag-multi-select__create-input"
+              dir="rtl"
+              [value]="newTagNameAr()"
+              (input)="onNewTagNameArInput($any($event.target).value)"
+            />
+          </label>
+          <button
+            type="button"
+            class="tag-multi-select__create-btn"
+            [disabled]="savingTag()"
+            (click)="saveNewTag()"
+          >
+            @if (savingTag()) {
+              <mat-spinner diameter="16" />
+            } @else {
+              {{ 'CATALOG.MODAL.ADD_TAG' | translate }}
+            }
           </button>
+        </div>
+      } @else {
+        @if (filteredTags().length === 0 && !canCreateTag()) {
+          <p class="tag-multi-select__empty">{{ 'CATALOG.MODAL.NO_TAGS_FOUND' | translate }}</p>
+        } @else {
+          @for (tag of filteredTags(); track tag.tagId) {
+            <button type="button" class="tag-multi-select__option" (click)="addTag(tag)">
+              {{ tagLabel(tag) }}
+            </button>
+          }
+          @if (canCreateTag()) {
+            <button type="button" class="tag-multi-select__option tag-multi-select__option--create" (click)="openCreateForm()">
+              {{ 'CATALOG.MODAL.CREATE_TAG' | translate }}: {{ searchQuery() }}
+            </button>
+          }
         }
       }
     </div>

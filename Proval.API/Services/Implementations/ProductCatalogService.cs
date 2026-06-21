@@ -170,6 +170,13 @@ public class ProductCatalogService : IProductCatalogService
                 "Cannot publish an archived product catalog.");
         }
 
+        var current = await GetByIdAsync(id, cancellationToken);
+        if (!ProductCatalogPublishHelper.IsPublishable(current.Data))
+        {
+            return ApiResponseHelper.ErrorResponse<ProductCatalogDto>(
+                "Complete product information before publishing.");
+        }
+
         catalog.IsPublished = true;
         repository.Update(catalog);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

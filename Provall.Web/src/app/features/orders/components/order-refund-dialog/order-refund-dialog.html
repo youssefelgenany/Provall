@@ -33,7 +33,7 @@
           </div>
           <div class="order-refund__item">
             <dt>{{ 'ORDERS.MODAL.GRAND_TOTAL' | translate }}</dt>
-            <dd>{{ grandTotal() | number:'1.2-2' }}</dd>
+            <dd>{{ grandTotal() | provallNumber:'1.2-2' }}</dd>
           </div>
         </dl>
       </section>
@@ -51,11 +51,11 @@
           </div>
           <div class="order-refund__item">
             <dt>{{ 'ORDERS.PAYMENT.AMOUNT_PAID' | translate }}</dt>
-            <dd>{{ order.amountPaidAtPurchase | number:'1.2-2' }}</dd>
+            <dd>{{ order.amountPaidAtPurchase | provallNumber:'1.2-2' }}</dd>
           </div>
           <div class="order-refund__item">
             <dt>{{ 'ORDERS.PAYMENT.REMAINING_BALANCE' | translate }}</dt>
-            <dd>{{ order.remainingBalance | number:'1.2-2' }}</dd>
+            <dd>{{ order.remainingBalance | provallNumber:'1.2-2' }}</dd>
           </div>
         </dl>
       </section>
@@ -77,7 +77,7 @@
               @for (row of lines(); track row.detail.orderDetailId) {
                 <tr>
                   <td>{{ productLabel(row.detail) }}</td>
-                  <td>{{ row.detail.quantity | number:'1.0-2' }}</td>
+                  <td>{{ row.detail.quantity | provallNumber:'1.0-2' }}</td>
                   @if (form.controls.refundType.value === RefundType.Partial) {
                     <td>
                       <input

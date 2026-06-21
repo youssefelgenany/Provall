@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
+import { PrintPageHint } from '../../../../shared/components/print-page-hint/print-page-hint';
 import { PaymentsListPrintable } from '../../components/payments-list-printable/payments-list-printable';
 import { parsePrintLang, PrintLang } from '../../../clients/utils/print-lang.util';
 import { Payment } from '../../models/payments.models';
@@ -12,7 +13,7 @@ import { PaymentsService } from '../../services/payments.service';
 
 @Component({
   selector: 'app-payments-list-print-page',
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, PaymentsListPrintable],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, PaymentsListPrintable, PrintPageHint],
   templateUrl: './payments-list-print-page.html',
   styleUrl: './payments-list-print-page.scss'
 })

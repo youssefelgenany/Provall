@@ -1,0 +1,11 @@
+<div class="mobile-page-heading">
+  <h1 class="mobile-page-heading__title">{{ title() }}</h1>
+
+  @if (showWelcome()) {
+    <p class="mobile-page-heading__welcome">
+      Welcome back, <strong>{{ userName() }}</strong> 👋
+    </p>
+  } @else if (subtitle()) {
+    <p class="mobile-page-heading__subtitle">{{ subtitle() }}</p>
+  }
+</div>

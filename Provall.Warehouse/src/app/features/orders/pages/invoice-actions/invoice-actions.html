@@ -3,17 +3,18 @@
     <button class="provall-back-button" type="button" (click)="goBack()">← Back</button>
   </div>
 
-  <app-page-header title="Invoice Actions" [showLogo]="false" />
-
   <div class="provall-list">
-    <app-provall-card [clickable]="true">
-      <p class="invoice-action">Print Invoice</p>
+    <app-provall-card [clickable]="true" (click)="printEnglish()">
+      <p class="invoice-action">Print Invoice (English)</p>
     </app-provall-card>
-    <app-provall-card [clickable]="true">
-      <p class="invoice-action">Share Invoice</p>
+    <app-provall-card [clickable]="true" (click)="printArabic()">
+      <p class="invoice-action">Print Invoice (Arabic)</p>
     </app-provall-card>
-    <app-provall-card [clickable]="true">
-      <p class="invoice-action">Preview Invoice</p>
+    <app-provall-card [clickable]="true" (click)="previewEnglish()">
+      <p class="invoice-action">Preview Invoice (English)</p>
+    </app-provall-card>
+    <app-provall-card [clickable]="true" (click)="previewArabic()">
+      <p class="invoice-action">Preview Invoice (Arabic)</p>
     </app-provall-card>
   </div>
 </section>
