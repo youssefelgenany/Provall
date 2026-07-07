@@ -7,9 +7,11 @@ import {
   viewChild
 } from '@angular/core';
 
+import { TranslatePipe } from '../../pipes/translate.pipe';
+
 @Component({
   selector: 'app-bottom-sheet',
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './bottom-sheet.html',
   styleUrl: './bottom-sheet.scss'
 })

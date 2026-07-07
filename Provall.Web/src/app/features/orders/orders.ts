@@ -1,6 +1,7 @@
 import { ProvallNumberPipe } from '../../shared/pipes/provall-number.pipe';
 import { ProvallNumericTextPipe } from '../../shared/pipes/provall-numeric-text.pipe';
 import { formatLocalizedNumber } from '../../shared/utils/arabic-numeric.util';
+import { formatEgyptDate, getEgyptDateIso, parseApiDateTime } from '../../shared/utils/egypt-datetime.util';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,12 +11,13 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatOptionModule } from '@angular/material/core';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
+import { SnackbarService } from '../../core/services/snackbar.service';
 import { LanguageService } from '../../core/services/language.service';
+import { AuthService } from '../../core/services/auth.service';
 import { PdfExportLanguage } from '../clients/models/pdf-export.models';
 import { ProvallDatePicker } from '../../shared/components/form-dialog/provall-date-picker';
 import { ProductInventory } from '../inventory/models/inventory.models';
@@ -38,6 +40,7 @@ import { InvoicePrintService } from './services/invoice-print.service';
 import { OrdersExportService } from './services/orders-export.service';
 import { OrdersService } from './services/orders.service';
 import {
+  canEditOrder,
   canRefundOrder,
   computeOrdersSummary,
   matchesStatusFilter,
@@ -45,6 +48,8 @@ import {
   orderStatusKey,
   OrderStatusFilter
 } from './utils/order-status.util';
+import { computeRefundTotalsByOrder } from './utils/refunds-api.util';
+import { Refund } from './models/refunds.models';
 
 interface SummaryCard {
   key: string;
@@ -66,7 +71,6 @@ interface SummaryCard {
     MatOptionModule,
     MatProgressBarModule,
     MatSelectModule,
-    MatSnackBarModule,
     MatTooltipModule,
     TranslatePipe,
     ProvallDatePicker
@@ -79,9 +83,9 @@ export class Orders implements OnInit {
   private readonly ordersExportService = inject(OrdersExportService);
   private readonly invoicePrint = inject(InvoicePrintService);
   private readonly languageService = inject(LanguageService);
+  private readonly authService = inject(AuthService);
   private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly translate = inject(TranslateService);
+  private readonly snackbar = inject(SnackbarService);
 
   protected readonly OrderStatus = OrderStatus;
 
@@ -89,6 +93,7 @@ export class Orders implements OnInit {
   protected readonly exporting = signal(false);
   protected readonly loadError = signal(false);
   protected readonly orders = signal<Order[]>([]);
+  protected readonly refunds = signal<Refund[]>([]);
   protected readonly clients = signal<ClientOption[]>([]);
   protected readonly products = signal<ProductInventory[]>([]);
 
@@ -99,13 +104,18 @@ export class Orders implements OnInit {
 
   protected readonly currentLanguage = this.languageService.currentLanguage;
 
-  protected readonly summary = computed(() => computeOrdersSummary(this.orders()));
+  protected readonly summary = computed(() =>
+    computeOrdersSummary(this.orders(), computeRefundTotalsByOrder(this.refunds()))
+  );
+
+  protected readonly isSimplifiedView = computed(() => this.authService.isWarehouseManager());
 
   protected readonly summaryCards = computed<SummaryCard[]>(() => {
     const data = this.summary();
     const lang = this.currentLanguage();
+    const simplified = this.isSimplifiedView();
 
-    return [
+    const cards: SummaryCard[] = [
       {
         key: 'total',
         labelKey: 'ORDERS.SUMMARY.TOTAL_ORDERS',
@@ -123,8 +133,11 @@ export class Orders implements OnInit {
         labelKey: 'ORDERS.SUMMARY.REFUNDED_ORDERS',
         icon: 'undo',
         value: formatLocalizedNumber(data.refundedOrders, lang)
-      },
-      {
+      }
+    ];
+
+    if (!simplified) {
+      cards.push({
         key: 'revenue',
         labelKey: 'ORDERS.SUMMARY.TOTAL_REVENUE',
         icon: 'payments',
@@ -132,8 +145,10 @@ export class Orders implements OnInit {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2
         })
-      }
-    ];
+      });
+    }
+
+    return cards;
   });
 
   protected readonly filteredOrders = computed(() => {
@@ -157,14 +172,14 @@ export class Orders implements OnInit {
         }
 
         if (from) {
-          const orderDate = order.createdAt.slice(0, 10);
+          const orderDate = getEgyptDateIso(order.createdAt);
           if (orderDate < from) {
             return false;
           }
         }
 
         if (to) {
-          const orderDate = order.createdAt.slice(0, 10);
+          const orderDate = getEgyptDateIso(order.createdAt);
           if (orderDate > to) {
             return false;
           }
@@ -172,7 +187,7 @@ export class Orders implements OnInit {
 
         return true;
       })
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      .sort((a, b) => parseApiDateTime(b.createdAt).getTime() - parseApiDateTime(a.createdAt).getTime());
   });
 
   protected readonly hasActiveFilters = computed(
@@ -199,11 +214,12 @@ export class Orders implements OnInit {
     return canRefundOrder(order);
   }
 
+  canEdit(order: Order): boolean {
+    return canEditOrder(order);
+  }
+
   formatDate(value: string): string {
-    return new Date(value).toLocaleDateString(
-      this.currentLanguage() === 'ar' ? 'ar-EG' : 'en-US',
-      { year: 'numeric', month: 'short', day: 'numeric' }
-    );
+    return formatEgyptDate(value, this.currentLanguage() === 'ar' ? 'ar' : 'en');
   }
 
   onSearchInput(value: string): void {
@@ -234,9 +250,13 @@ export class Orders implements OnInit {
       data: { order }
     });
 
-    dialogRef.afterClosed().subscribe((result: { refreshed?: boolean } | undefined) => {
+    dialogRef.afterClosed().subscribe((result: { refreshed?: boolean; edit?: boolean } | undefined) => {
       if (result?.refreshed) {
         this.loadData();
+      }
+
+      if (result?.edit) {
+        this.editOrder(order);
       }
     });
   }
@@ -245,8 +265,25 @@ export class Orders implements OnInit {
     this.invoicePrint.printArabic(order.orderId);
   }
 
+  printPrintableInvoice(order: Order): void {
+    this.invoicePrint.printPrintableInvoice(order.orderId);
+  }
+
   printGoodsReceipt(order: Order): void {
     this.invoicePrint.printGoodsReceipt(order.orderId);
+  }
+
+  printOnlineGoodsReceipt(order: Order): void {
+    this.invoicePrint.printOnlineGoodsReceipt(order.orderId);
+  }
+
+  editOrder(order: Order): void {
+    if (!canEditOrder(order)) {
+      this.snackbar.show('ORDERS.ERRORS.CANNOT_EDIT_REFUNDED', undefined, { duration: 4000 });
+      return;
+    }
+
+    this.openFormDialog('edit', order);
   }
 
   refundOrder(order: Order): void {
@@ -270,18 +307,21 @@ export class Orders implements OnInit {
         return;
       }
 
-      let message = this.translate.instant('ORDERS.REFUND.SUCCESS');
-      if (
+      const usesAdjustment =
         result.refund?.refundMethod === 'AccountAdjustment' ||
-        result.refund?.refundMethod === 'ReturnToBalance'
-      ) {
-        message = this.translate.instant('ORDERS.REFUND.SUCCESS_ACCOUNT_ADJUSTMENT', {
-          debt: result.refund.clientCurrentDebt ?? 0,
-          credit: result.refund.clientCurrentCredit ?? 0
-        });
+        result.refund?.refundMethod === 'ReturnToBalance';
+      if (usesAdjustment) {
+        this.snackbar.showSuccess(
+          'ORDERS.REFUND.SUCCESS_ACCOUNT_ADJUSTMENT',
+          {
+            debt: result.refund!.clientCurrentDebt ?? 0,
+            credit: result.refund!.clientCurrentCredit ?? 0
+          },
+          { duration: 5000 }
+        );
+      } else {
+        this.snackbar.showSuccess('ORDERS.REFUND.SUCCESS', undefined, { duration: 5000 });
       }
-
-      this.snackBar.open(message, undefined, { duration: 5000 });
       this.loadData();
     });
   }
@@ -298,8 +338,9 @@ export class Orders implements OnInit {
       .pipe(finalize(() => this.exporting.set(false)))
       .subscribe({
         error: () =>
-          this.snackBar.open(this.translate.instant('ORDERS.ERRORS.EXPORT_FAILED'), 'Close', {
-            duration: 5000
+          this.snackbar.show('ORDERS.ERRORS.EXPORT_FAILED', undefined, {
+            duration: 5000,
+            withCloseAction: true
           })
       });
   }
@@ -337,8 +378,9 @@ export class Orders implements OnInit {
       .loadOrdersPageData()
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: ({ orders, clients, products }) => {
+        next: ({ orders, clients, products, refunds }) => {
           this.orders.set(orders);
+          this.refunds.set(refunds);
           this.clients.set(clients);
           this.products.set(products);
         },
@@ -358,7 +400,7 @@ export class Orders implements OnInit {
     this.loadData();
 
     if (mode === 'edit') {
-      this.snackBar.open(this.translate.instant('ORDERS.SUCCESS.UPDATED'), undefined, { duration: 3000 });
+      this.snackbar.showSuccess('ORDERS.SUCCESS.UPDATED');
       return;
     }
 
@@ -374,9 +416,13 @@ export class Orders implements OnInit {
     });
 
     successRef.afterClosed().subscribe((result) => {
-      if (result?.action === 'print-ar') {
+      if (result?.action === 'print-online-invoice') {
         this.printInvoiceArabic(order);
-      } else if (result?.action === 'print-receipt') {
+      } else if (result?.action === 'print-warehouse-invoice') {
+        this.printPrintableInvoice(order);
+      } else if (result?.action === 'print-online-receipt') {
+        this.printOnlineGoodsReceipt(order);
+      } else if (result?.action === 'print-warehouse-receipt') {
         this.printGoodsReceipt(order);
       }
     });

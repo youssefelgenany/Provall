@@ -27,26 +27,28 @@
             />
           </provall-form-field>
 
-          <provall-form-field
-            [label]="'USERS.MODAL.EMAIL' | translate"
-            controlId="user-email"
-            [error]="
-              hasError('email')
-                ? form.controls.email.hasError('email')
-                  ? ('USERS.MODAL.ERRORS.EMAIL_INVALID' | translate)
-                  : ('USERS.MODAL.ERRORS.EMAIL_REQUIRED' | translate)
-                : null
-            "
-          >
-            <input
-              id="user-email"
-              class="provall-field__control"
-              [class.provall-field__control--error]="hasError('email')"
-              type="email"
-              formControlName="email"
-              autocomplete="email"
-            />
-          </provall-form-field>
+          @if (!isWarehouseManager()) {
+            <provall-form-field
+              [label]="'USERS.MODAL.EMAIL' | translate"
+              controlId="user-email"
+              [error]="
+                hasError('email')
+                  ? form.controls.email.hasError('email')
+                    ? ('USERS.MODAL.ERRORS.EMAIL_INVALID' | translate)
+                    : ('USERS.MODAL.ERRORS.EMAIL_REQUIRED' | translate)
+                  : null
+              "
+            >
+              <input
+                id="user-email"
+                class="provall-field__control"
+                [class.provall-field__control--error]="hasError('email')"
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+              />
+            </provall-form-field>
+          }
 
           @if (!isEditMode) {
             <provall-form-field

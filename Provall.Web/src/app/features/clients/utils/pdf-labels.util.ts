@@ -145,7 +145,7 @@ const CLIENT_REPORT_AR: ClientReportPdfLabels = {
   of: 'من',
   section1: 'بيانات العميل',
   section2: 'سجل الطلبات',
-  section3: 'سجل المدفوعات',
+  section3: 'سجل السدادات',
   section4: 'سجل المرتجعات',
   section5: 'ملخص الحساب',
   clientInfo: [],
@@ -164,10 +164,10 @@ const CLIENT_REPORT_AR: ClientReportPdfLabels = {
   paymentColumns: ['تاريخ الدفع', 'المبلغ', 'طريقة الدفع', 'المرجع', 'الملاحظات'],
   refundColumns: ['تاريخ المرتجع', 'قيمة المرتجع', 'طريقة المرتجع', 'السبب', 'تم بواسطة'],
   noOrders: 'لا توجد طلبات',
-  noPayments: 'لا توجد مدفوعات',
+  noPayments: 'لا توجد سدادات',
   noRefunds: 'لا توجد مرتجعات',
   grandTotal: 'الإجمالي',
-  totalPayments: 'إجمالي المدفوعات',
+  totalPayments: 'إجمالي السدادات',
   totalRefunded: 'إجمالي المرتجعات'
 };
 

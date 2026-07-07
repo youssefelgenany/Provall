@@ -61,11 +61,26 @@ export function normalizeRefund(raw: unknown): Refund {
   };
 }
 
-export function normalizeOrderStatus(value: unknown): OrderStatus {
-  const numeric = toNumber(value, OrderStatus.Completed);
+export function computeRefundTotalsByOrder(refunds: Refund[]): Map<number, number> {
+  const totals = new Map<number, number>();
 
-  if (numeric === OrderStatus.Refunded) {
+  for (const refund of refunds) {
+    totals.set(refund.orderId, (totals.get(refund.orderId) ?? 0) + refund.refundAmount);
+  }
+
+  return totals;
+}
+
+export function normalizeOrderStatus(value: unknown): OrderStatus {
+  if (value === OrderStatus.Refunded || value === 1 || value === '1') {
     return OrderStatus.Refunded;
+  }
+
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase();
+    if (normalized === 'refunded') {
+      return OrderStatus.Refunded;
+    }
   }
 
   return OrderStatus.Completed;

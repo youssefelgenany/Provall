@@ -40,7 +40,9 @@ import {
 
   toCreateWithdrawalPayload,
 
-  toOpeningBalancePayload
+  toOpeningBalancePayload,
+
+  sortTreasuryTransactionsByCreatedAt
 
 } from '../utils/treasury-api.util';
 
@@ -112,7 +114,9 @@ export class TreasuryService {
 
         const rows = this.unwrap(response);
 
-        return Array.isArray(rows) ? rows.map(normalizeTreasuryTransaction) : [];
+        const transactions = Array.isArray(rows) ? rows.map(normalizeTreasuryTransaction) : [];
+
+        return sortTreasuryTransactionsByCreatedAt(transactions);
 
       })
 

@@ -1,5 +1,5 @@
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,9 +11,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
 import { AppRoles } from '../../core/constants/app-roles';
+import { systemPath } from '../../core/constants/app-paths';
 import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
+import { NotificationService } from '../../core/services/notification.service';
 import { LanguageSwitcher } from '../../shared/components/language-switcher/language-switcher';
+import { NotificationsDropdown } from '../../shared/components/notifications-dropdown/notifications-dropdown';
 import { SidebarPanelIcon } from '../../shared/components/sidebar-panel-icon/sidebar-panel-icon';
 
 interface NavItem {
@@ -41,16 +44,21 @@ interface NavSection {
     MatTooltipModule,
     TranslatePipe,
     LanguageSwitcher,
-    SidebarPanelIcon
+    SidebarPanelIcon,
+    NotificationsDropdown
   ],
   templateUrl: './dashboard-layout.html',
   styleUrl: './dashboard-layout.scss'
 })
-export class DashboardLayout implements OnInit {
+export class DashboardLayout implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly languageService = inject(LanguageService);
+  private readonly notificationService = inject(NotificationService);
+  private readonly host = inject(ElementRef<HTMLElement>);
+
+  private refreshTimer: ReturnType<typeof setInterval> | null = null;
 
   private readonly navSections: NavSection[] = [
     {
@@ -58,19 +66,19 @@ export class DashboardLayout implements OnInit {
       items: [
         {
           labelKey: 'NAV.DASHBOARD',
-          route: '/dashboard',
+          route: systemPath('/dashboard'),
           icon: 'space_dashboard',
           roles: [AppRoles.Admin, AppRoles.WarehouseManager]
         },
         {
           labelKey: 'NAV.INVENTORY',
-          route: '/inventory',
+          route: systemPath('/inventory'),
           icon: 'inventory_2',
           roles: [AppRoles.Admin, AppRoles.WarehouseManager]
         },
         {
           labelKey: 'NAV.CATALOG',
-          route: '/catalog',
+          route: systemPath('/catalog'),
           icon: 'category',
           roles: [AppRoles.Admin]
         }
@@ -81,25 +89,25 @@ export class DashboardLayout implements OnInit {
       items: [
         {
           labelKey: 'NAV.ORDERS',
-          route: '/orders',
+          route: systemPath('/orders'),
           icon: 'receipt_long',
           roles: [AppRoles.Admin, AppRoles.WarehouseManager]
         },
         {
           labelKey: 'NAV.PAYMENTS',
-          route: '/payments',
+          route: systemPath('/payments'),
           icon: 'payments',
-          roles: [AppRoles.Admin, AppRoles.WarehouseManager]
-        },
-        {
-          labelKey: 'NAV.CLIENTS',
-          route: '/clients',
-          icon: 'groups',
           roles: [AppRoles.Admin]
         },
         {
+          labelKey: 'NAV.CLIENTS',
+          route: systemPath('/clients'),
+          icon: 'groups',
+          roles: [AppRoles.Admin, AppRoles.WarehouseManager]
+        },
+        {
           labelKey: 'NAV.SUPPLIERS',
-          route: '/suppliers',
+          route: systemPath('/suppliers'),
           icon: 'local_shipping',
           roles: [AppRoles.Admin, AppRoles.WarehouseManager]
         }
@@ -110,7 +118,7 @@ export class DashboardLayout implements OnInit {
       items: [
         {
           labelKey: 'NAV.TREASURY',
-          route: '/treasury',
+          route: systemPath('/treasury'),
           icon: 'account_balance',
           roles: [AppRoles.Admin]
         }
@@ -121,13 +129,13 @@ export class DashboardLayout implements OnInit {
       items: [
         {
           labelKey: 'NAV.USERS_ROLES',
-          route: '/users',
+          route: systemPath('/users'),
           icon: 'manage_accounts',
           roles: [AppRoles.Admin]
         },
         {
           labelKey: 'NAV.SETTINGS',
-          route: '/settings',
+          route: systemPath('/settings'),
           icon: 'settings',
           roles: [AppRoles.Admin]
         }
@@ -141,8 +149,11 @@ export class DashboardLayout implements OnInit {
   );
 
   protected readonly sidebarExpanded = signal(true);
+  protected readonly notificationsOpen = signal(false);
   protected readonly currentUser = this.authService.currentUser;
   protected readonly direction = this.languageService.direction;
+  protected readonly unreadCount = this.notificationService.unreadCount;
+  protected readonly isAdmin = computed(() => this.currentUser()?.role === AppRoles.Admin);
   protected readonly isOverlayMode = computed(() => this.isMobileLayout());
   protected readonly showOverlayBackdrop = computed(
     () => this.isOverlayMode() && this.sidebarExpanded()
@@ -165,6 +176,42 @@ export class DashboardLayout implements OnInit {
     if (this.isMobileLayout()) {
       this.sidebarExpanded.set(false);
     }
+
+    if (this.authService.isAdmin()) {
+      void this.notificationService.refresh();
+      this.refreshTimer = setInterval(() => {
+        void this.notificationService.refresh();
+      }, 60_000);
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.refreshTimer) {
+      clearInterval(this.refreshTimer);
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.notificationsOpen()) {
+      return;
+    }
+
+    const target = event.target as Node | null;
+    if (target && this.host.nativeElement.contains(target)) {
+      return;
+    }
+
+    this.notificationsOpen.set(false);
+  }
+
+  toggleNotifications(): void {
+    const next = !this.notificationsOpen();
+    this.notificationsOpen.set(next);
+
+    if (next) {
+      void this.notificationService.refresh();
+    }
   }
 
   toggleSidebar(): void {
@@ -179,11 +226,16 @@ export class DashboardLayout implements OnInit {
 
   logout(): void {
     this.authService.logout();
-    void this.router.navigate(['/login']);
+    void this.router.navigate([systemPath()]);
   }
 
-  getUserInitials(email: string): string {
-    const localPart = email.split('@')[0] ?? email;
+  getUserInitials(email: string | null | undefined): string {
+    const normalized = (email ?? '').trim();
+    if (!normalized) {
+      return 'US';
+    }
+
+    const localPart = normalized.split('@')[0] ?? normalized;
     return localPart.slice(0, 2).toUpperCase();
   }
 }

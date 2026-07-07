@@ -10,21 +10,6 @@
   grid-column: 1 / -1;
 }
 
-.inv-code-prefix-status {
-  margin: -0.25rem 0 0;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.inv-code-prefix-status--available {
-  color: #15803d;
-}
-
-.inv-code-prefix-status--taken {
-  color: #b91c1c;
-}
-
 @keyframes inv-other-type-enter {
   from {
     opacity: 0;

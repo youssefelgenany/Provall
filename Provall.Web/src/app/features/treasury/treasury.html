@@ -12,20 +12,9 @@
           mat-stroked-button
           class="treasury-page__btn"
           [disabled]="loading() || !summary()"
-          (click)="exportExcel()"
-        >
-          <mat-icon fontSet="material-symbols-outlined">table_view</mat-icon>
-          {{ 'TREASURY.ACTIONS.EXPORT_EXCEL' | translate }}
-        </button>
-
-        <button
-          type="button"
-          mat-stroked-button
-          class="treasury-page__btn"
-          [disabled]="loading() || !summary()"
           (click)="exportPdf()"
         >
-          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
           {{ 'TREASURY.ACTIONS.EXPORT_PDF' | translate }}
         </button>
 

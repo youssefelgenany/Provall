@@ -18,6 +18,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideAnimationsAsync(),
     provideHttpClient(withInterceptors([jwtInterceptor])),
-    //provideWarehouseAppInitializer()
+    provideWarehouseAppInitializer()
   ]
 };

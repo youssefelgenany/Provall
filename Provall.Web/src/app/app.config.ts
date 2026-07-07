@@ -1,4 +1,5 @@
 import { Directionality } from '@angular/cdk/bidi';
+import { MAT_DIALOG_DEFAULT_OPTIONS } from '@angular/material/dialog';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
@@ -13,6 +14,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
+import { provideWebAppInitializer } from './core/initializers/app.initializer';
 import { TreasuryDebugErrorHandler } from './core/debug/treasury-debug-error-handler';
 import { ProvallDirectionality } from './core/services/app-directionality';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
@@ -21,6 +23,7 @@ import { jwtInterceptor } from './core/interceptors/jwt.interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     { provide: ErrorHandler, useClass: TreasuryDebugErrorHandler },
+    { provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { disableClose: true } },
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
@@ -36,6 +39,7 @@ export const appConfig: ApplicationConfig = {
       }),
       fallbackLang: 'en',
       lang: 'en'
-    })
+    }),
+    provideWebAppInitializer()
   ]
 };

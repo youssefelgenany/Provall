@@ -1,11 +1,114 @@
-.entity-card__title {
-  margin: 0 0 8px;
-  font-size: 1rem;
-  font-weight: 700;
+:host {
+  display: block;
 }
 
-.entity-card__meta {
-  margin: 0 0 4px;
-  font-size: 0.875rem;
+.clients-page {
+  min-height: 100%;
+  padding-bottom: calc(var(--provall-bottom-nav-height) + 20px);
+  background: #f3f5f9;
+}
+
+.clients-page__content {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.clients-page__state {
+  padding: 32px 0;
+}
+
+.clients-search {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.clients-search__icon {
+  position: absolute;
+  top: 50%;
+  left: 18px;
+  display: flex;
   color: var(--provall-text-secondary);
+  transform: translateY(-50%);
+  pointer-events: none;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.clients-search__input {
+  width: 100%;
+  min-height: var(--provall-input-height);
+  padding: 0 18px 0 50px;
+  border: 1px solid var(--provall-border);
+  border-radius: 999px;
+  background: var(--provall-card);
+  color: var(--provall-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  box-shadow: var(--provall-shadow-soft);
+  outline: none;
+  transition:
+    border-color var(--provall-transition),
+    box-shadow var(--provall-transition);
+
+  &::placeholder {
+    color: var(--provall-text-secondary);
+  }
+
+  &:focus {
+    border-color: rgba(15, 22, 68, 0.25);
+    box-shadow: 0 0 0 3px rgba(15, 22, 68, 0.08);
+  }
+}
+
+.clients-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clients-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--provall-border);
+  border-radius: var(--provall-radius-card);
+  background: var(--provall-card);
+  box-shadow: var(--provall-shadow-card);
+}
+
+.clients-card__details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.clients-card__detail {
+  min-width: 0;
+
+  dt {
+    margin: 0 0 4px;
+    color: var(--provall-text-secondary);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--provall-text);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    word-break: break-word;
+  }
 }

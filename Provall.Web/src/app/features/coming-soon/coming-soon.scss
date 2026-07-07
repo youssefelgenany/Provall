@@ -1,0 +1,45 @@
+.coming-soon {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+}
+
+.coming-soon__top {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1.5rem 1.5rem 0;
+}
+
+.coming-soon__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem 4rem;
+  text-align: center;
+}
+
+.coming-soon__logo {
+  width: min(100%, 320px);
+  height: auto;
+  margin-bottom: 2rem;
+}
+
+.coming-soon__title {
+  margin: 0 0 1rem;
+  color: var(--provall-primary);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.coming-soon__description {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--provall-text-secondary);
+  font-size: clamp(1rem, 2.5vw, 1.125rem);
+  line-height: 1.7;
+  white-space: pre-line;
+}

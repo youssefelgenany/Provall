@@ -1,20 +1,35 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
 
-export type InvoiceLang = 'en' | 'ar';
+export type OrderPrintDocumentType = 'ar' | 'receipt';
 
 @Injectable({ providedIn: 'root' })
 export class InvoicePrintService {
-  openInvoice(orderId: number, lang: InvoiceLang, autoPrint = false): void {
-    const query = autoPrint ? '?print=1' : '';
-    const url = `/orders/${orderId}/invoice/${lang}${query}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  }
+  private readonly router = inject(Router);
 
-  printEnglish(orderId: number): void {
-    this.openInvoice(orderId, 'en', true);
+  openDocument(orderId: number, type: OrderPrintDocumentType, autoPrint = false): void {
+    void this.router.navigate(
+      ['/orders', orderId, 'invoice', type],
+      autoPrint ? { queryParams: { print: '1' } } : undefined
+    );
   }
 
   printArabic(orderId: number): void {
-    this.openInvoice(orderId, 'ar', true);
+    this.openDocument(orderId, 'ar', true);
+  }
+
+  printGoodsReceipt(orderId: number): void {
+    this.openDocument(orderId, 'receipt', true);
+  }
+
+  openPrintableInvoice(orderId: number, autoPrint = false): void {
+    void this.router.navigate(
+      ['/orders', orderId, 'printable-invoice'],
+      autoPrint ? { queryParams: { print: '1' } } : undefined
+    );
+  }
+
+  printPrintableInvoice(orderId: number): void {
+    this.openPrintableInvoice(orderId, true);
   }
 }

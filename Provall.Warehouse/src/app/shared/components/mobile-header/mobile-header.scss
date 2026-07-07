@@ -8,13 +8,14 @@
   left: 0;
   right: 0;
   z-index: 1000;
+  overflow: visible;
 }
 
 .mobile-header__brand {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   display: grid;
-  grid-template-columns: 44px 1fr 44px;
+  grid-template-columns: 44px 1fr auto;
   align-items: center;
   gap: 12px;
   padding:
@@ -66,22 +67,64 @@
     drop-shadow(0 2px 8px rgba(255, 255, 255, 0.35));
 }
 
-.mobile-header__bell {
+.mobile-header__actions {
   position: relative;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
+}
+
+.mobile-header__lang {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #0f1644;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 8px 24px rgba(15, 22, 68, 0.1);
+  cursor: pointer;
+}
+
+.mobile-header__notifications {
+  position: relative;
+  z-index: 2;
+}
+
+.mobile-header__bell-wrap {
+  position: relative;
+}
+
+.mobile-header__bell {
+  position: relative;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
+  border: none;
   border-radius: 14px;
   background: #ffffff;
   color: #0f1644;
   box-shadow: 0 8px 24px rgba(15, 22, 68, 0.1);
-  text-decoration: none;
-  justify-self: end;
+  cursor: pointer;
 
+  &--active {
+    box-shadow:
+      0 8px 24px rgba(15, 22, 68, 0.1),
+      inset 0 0 0 2px rgba(15, 22, 68, 0.12);
+  }
+ 
   svg {
     width: 22px;
     height: 22px;
@@ -91,7 +134,7 @@
 .mobile-header__badge {
   position: absolute;
   top: 6px;
-  right: 6px;
+  inset-inline-end: 6px;
   min-width: 18px;
   height: 18px;
   padding: 0 5px;

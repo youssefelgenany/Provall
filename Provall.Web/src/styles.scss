@@ -219,6 +219,33 @@ mat-icon.provall-icon-sm[fontSet='material-symbols-outlined'] {
   color: var(--provall-danger);
 }
 
+.provall-export-group {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.provall-export-group__main {
+  border-start-start-radius: var(--provall-radius-md, 14px);
+  border-end-start-radius: var(--provall-radius-md, 14px);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  border-inline-end: none !important;
+}
+
+.provall-export-group__toggle {
+  min-width: 2rem;
+  width: 2rem;
+  padding: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-start-end-radius: var(--provall-radius-md, 14px);
+  border-end-end-radius: var(--provall-radius-md, 14px);
+
+  mat-icon {
+    margin: 0;
+  }
+}
+
 @media print {
   @page {
     margin: 0;

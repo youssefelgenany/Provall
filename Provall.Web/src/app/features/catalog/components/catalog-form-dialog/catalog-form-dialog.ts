@@ -1,4 +1,4 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { resolveLocalizedApiErrorMessage } from '../../../../core/utils/api-error.util';
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -251,9 +251,7 @@ export class CatalogFormDialog implements OnInit, OnDestroy {
           const messageKey = this.isEditMode
             ? 'CATALOG.MODAL.SUCCESS.UPDATED'
             : 'CATALOG.MODAL.SUCCESS.CREATED';
-          this.translate.get(messageKey).subscribe((message) => {
-            this.dialogRef.close({ saved: true, message });
-          });
+          this.dialogRef.close({ saved: true, messageKey });
         },
         error: (error: unknown) => this.apiError.set(this.resolveErrorMessage(error))
       });
@@ -276,6 +274,38 @@ export class CatalogFormDialog implements OnInit, OnDestroy {
   hasError(controlName: keyof typeof this.form.controls): boolean {
     const control = this.form.controls[controlName];
     return control.invalid && control.touched;
+  }
+
+  codePrefixError(): string | null {
+    if (this.codePrefixAvailability() === 'taken') {
+      return this.translate.instant('INVENTORY.MODAL.PRODUCT.CODE_PREFIX_TAKEN');
+    }
+
+    if (this.hasError('codePrefix')) {
+      const control = this.form.controls.codePrefix;
+
+      if (this.codePrefixAvailability() === 'invalid' || control.hasError('invalid')) {
+        return this.translate.instant('INVENTORY.MODAL.ERRORS.CODE_PREFIX_INVALID');
+      }
+
+      if (control.hasError('required')) {
+        return this.translate.instant('INVENTORY.MODAL.ERRORS.CODE_PREFIX_REQUIRED');
+      }
+    }
+
+    return null;
+  }
+
+  codePrefixHint(): string | null {
+    if (this.codePrefixError()) {
+      return null;
+    }
+
+    if (this.codePrefixAvailability() === 'available') {
+      return this.translate.instant('INVENTORY.MODAL.PRODUCT.CODE_PREFIX_AVAILABLE');
+    }
+
+    return null;
   }
 
   hasNameError(): boolean {
@@ -431,17 +461,6 @@ export class CatalogFormDialog implements OnInit, OnDestroy {
   }
 
   private resolveErrorMessage(error: unknown): string {
-    if (error instanceof HttpErrorResponse) {
-      const apiMessage = error.error?.message;
-      if (typeof apiMessage === 'string' && apiMessage.trim()) {
-        return apiMessage;
-      }
-    }
-
-    if (error instanceof Error && error.message) {
-      return error.message;
-    }
-
-    return this.translate.instant('CATALOG.MODAL.ERRORS.REQUEST_FAILED');
+    return resolveLocalizedApiErrorMessage(error, this.translate, 'CATALOG.MODAL.ERRORS.REQUEST_FAILED');
   }
 }

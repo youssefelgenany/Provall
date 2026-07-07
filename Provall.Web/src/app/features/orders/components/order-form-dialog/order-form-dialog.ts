@@ -20,10 +20,16 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { finalize, forkJoin } from 'rxjs';
 
+import { AuthService } from '../../../../core/services/auth.service';
+import { resolveLocalizedApiErrorMessage } from '../../../../core/utils/api-error.util';
 import { FormDialogGrid } from '../../../../shared/components/form-dialog/form-dialog-grid';
 import { FormDialogSection } from '../../../../shared/components/form-dialog/form-dialog-section';
 import { FormDialogShell } from '../../../../shared/components/form-dialog/form-dialog-shell';
 import { FormField } from '../../../../shared/components/form-dialog/form-field';
+import {
+  SearchableSelect,
+  SearchableSelectOption
+} from '../../../../shared/components/searchable-select/searchable-select';
 import { ProductInventory } from '../../../inventory/models/inventory.models';
 import {
   ClientCreateDialog,
@@ -37,12 +43,13 @@ import {
   OrderItemRequest,
   OrderPaymentType,
   PaymentMethod,
-  UpdateOrderRequest
+  UpdateOrderRequest,
+  WarehouseCreateOrderRequest
 } from '../../models/orders.models';
 import { OrdersService } from '../../services/orders.service';
 import { formatClientLabel } from '../../utils/orders-api.util';
 import { formatProductLabel } from '../../utils/order-status.util';
-import { paymentMethodKey, paymentTypeKey } from '../../utils/payment-status.util';
+import { paymentMethodKey, paymentTypeKey, derivePaymentType } from '../../utils/payment-status.util';
 
 function todayIsoDate(): string {
   const now = new Date();
@@ -76,7 +83,8 @@ function maxQuantityValidator(getMax: () => number) {
     FormDialogShell,
     FormDialogSection,
     FormDialogGrid,
-    FormField
+    FormField,
+    SearchableSelect
   ],
   templateUrl: './order-form-dialog.html',
   styleUrl: './order-form-dialog.scss'
@@ -87,14 +95,16 @@ export class OrderFormDialog implements OnInit {
   private readonly nestedDialog = inject(MatDialog);
   private readonly ordersService = inject(OrdersService);
   private readonly translate = inject(TranslateService);
+  private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly data = inject<OrderFormDialogData>(MAT_DIALOG_DATA);
+
+  protected readonly isSimplifiedView = computed(() => this.authService.isWarehouseManager());
 
   protected readonly saving = signal(false);
   protected readonly loadingReferenceData = signal(true);
   protected readonly apiError = signal<string | null>(null);
   protected readonly clientSearch = signal('');
-  protected readonly productSearch = signal<Record<number, string>>({});
   protected readonly clients = signal<ClientOption[]>([...this.data.clients]);
   protected readonly products = signal<ProductInventory[]>([...this.data.products]);
   protected readonly summaryTick = signal(0);
@@ -137,7 +147,7 @@ export class OrderFormDialog implements OnInit {
     notes: [''],
     paymentType: [OrderPaymentType.PayLater, Validators.required],
     paymentMethod: [null as string | null],
-    amountPaid: [{ value: 0, disabled: true }],
+    amountPaid: [{ value: null as number | null, disabled: true }],
     items: this.fb.array([this.createLineGroup()])
   });
 
@@ -190,10 +200,16 @@ export class OrderFormDialog implements OnInit {
   constructor() {
     if (this.isEditMode && this.data.order) {
       const order = this.data.order;
+      const paymentType = derivePaymentType(order);
+
       this.form.patchValue({
         clientId: order.clientId,
         orderDate: order.createdAt.slice(0, 10),
-        notes: order.notes ?? ''
+        notes: order.notes ?? '',
+        paymentType,
+        paymentMethod: order.paymentMethod ?? null,
+        amountPaid:
+          paymentType === OrderPaymentType.PartialPayment ? order.amountPaidAtPurchase : null
       });
 
       this.items.clear();
@@ -238,6 +254,8 @@ export class OrderFormDialog implements OnInit {
 
     if (!this.isEditMode) {
       this.attachQuantityValidator(this.items.at(0), 0);
+    } else {
+      this.onPaymentTypeChange(this.form.get('paymentType')!.value as OrderPaymentType);
     }
 
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
@@ -258,28 +276,17 @@ export class OrderFormDialog implements OnInit {
       this.summaryTick.update((value) => value + 1);
     });
 
-    if (!this.isEditMode) {
-      this.onPaymentTypeChange(this.form.get('paymentType')!.value as OrderPaymentType);
-      this.form.get('paymentType')!.valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((value) => this.onPaymentTypeChange(value as OrderPaymentType));
-    }
+    this.onPaymentTypeChange(this.form.get('paymentType')!.value as OrderPaymentType);
+    this.form.get('paymentType')!.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => this.onPaymentTypeChange(value as OrderPaymentType));
   }
 
   get items(): FormArray<FormGroup> {
     return this.form.get('items') as FormArray<FormGroup>;
   }
 
-  productSearchFor(index: number): string {
-    return this.productSearch()[index] ?? '';
-  }
-
-  setProductSearch(index: number, value: string): void {
-    this.productSearch.update((current) => ({ ...current, [index]: value }));
-  }
-
-  filteredProducts(index: number): ProductInventory[] {
-    const query = this.productSearchFor(index).trim().toLowerCase();
+  productOptionsFor(index: number): SearchableSelectOption<number>[] {
     const selectedId = Number(this.items.at(index).get('productInventoryId')?.value ?? 0);
     let products = this.activeProducts();
 
@@ -290,14 +297,10 @@ export class OrderFormDialog implements OnInit {
       }
     }
 
-    if (!query) {
-      return products;
-    }
-
-    return products.filter((product) => {
-      const label = formatProductLabel(product.productNameEn, product.productNameAr).toLowerCase();
-      return label.includes(query) || product.productCode.toLowerCase().includes(query);
-    });
+    return products.map((product) => ({
+      value: product.productInventoryId,
+      label: this.productLabel(product)
+    }));
   }
 
   availableQuantity(index: number): number {
@@ -358,7 +361,7 @@ export class OrderFormDialog implements OnInit {
     );
 
     dialogRef.afterClosed().subscribe((result) => {
-      if (!result?.created || !result.client) {
+      if (!result?.saved || !result.client) {
         return;
       }
 
@@ -432,38 +435,50 @@ export class OrderFormDialog implements OnInit {
       unitPrice: Number(group.get('unitPrice')!.value)
     }));
 
-    const paymentType = this.form.get('paymentType')!.value as OrderPaymentType;
-    const amountPaid =
-      paymentType === OrderPaymentType.PayNow
+    this.saving.set(true);
+
+    if (this.isSimplifiedView() && !this.isEditMode) {
+      const warehousePayload: WarehouseCreateOrderRequest = {
+        clientId: Number(this.form.get('clientId')!.value),
+        orderDate: this.form.get('orderDate')!.value,
+        notes: this.form.get('notes')!.value?.trim() || null,
+        items
+      };
+
+      this.ordersService
+        .createWarehouseOrder(warehousePayload)
+        .pipe(finalize(() => this.saving.set(false)))
+        .subscribe({
+          next: (order) => this.dialogRef.close({ saved: true, order }),
+          error: (error: unknown) => this.handleSaveError(error)
+        });
+
+      return;
+    }
+
+    const paymentType = this.isSimplifiedView()
+      ? OrderPaymentType.PayLater
+      : (this.form.get('paymentType')!.value as OrderPaymentType);
+    const amountPaid = this.isSimplifiedView()
+      ? 0
+      : paymentType === OrderPaymentType.PayNow
         ? this.grandTotal()
         : paymentType === OrderPaymentType.PartialPayment
           ? Number(this.form.get('amountPaid')!.value)
           : 0;
 
-    const payload: CreateOrderRequest | UpdateOrderRequest =
-      this.isEditMode && this.data.order
-        ? {
-            clientId: Number(this.form.get('clientId')!.value),
-            orderDate: this.form.get('orderDate')!.value,
-            paymentType: OrderPaymentType.PayLater,
-            amountPaidAtPurchase: this.data.order.amountPaidAtPurchase,
-            notes: this.form.get('notes')!.value?.trim() || null,
-            items
-          }
-        : {
-            clientId: Number(this.form.get('clientId')!.value),
-            orderDate: this.form.get('orderDate')!.value,
-            paymentType,
-            paymentMethod:
-              paymentType === OrderPaymentType.PayLater
-                ? null
-                : (this.form.get('paymentMethod')!.value as string),
-            amountPaidAtPurchase: amountPaid,
-            notes: this.form.get('notes')!.value?.trim() || null,
-            items
-          };
-
-    this.saving.set(true);
+    const payload: CreateOrderRequest | UpdateOrderRequest = {
+      clientId: Number(this.form.get('clientId')!.value),
+      orderDate: this.form.get('orderDate')!.value,
+      paymentType,
+      paymentMethod:
+        paymentType === OrderPaymentType.PayLater
+          ? null
+          : (this.form.get('paymentMethod')!.value as string),
+      amountPaidAtPurchase: amountPaid,
+      notes: this.form.get('notes')!.value?.trim() || null,
+      items
+    };
 
     const request$ =
       this.isEditMode && this.data.order
@@ -474,19 +489,14 @@ export class OrderFormDialog implements OnInit {
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
         next: (order) => this.dialogRef.close({ saved: true, order }),
-        error: (error: unknown) => {
-          const message =
-            error instanceof HttpErrorResponse
-              ? (error.error?.message as string | undefined)
-              : error instanceof Error
-                ? error.message
-                : null;
-
-          this.apiError.set(
-            message?.trim() || this.translate.instant('ORDERS.MODAL.ERRORS.REQUEST_FAILED')
-          );
-        }
+        error: (error: unknown) => this.handleSaveError(error)
       });
+  }
+
+  private handleSaveError(error: unknown): void {
+    this.apiError.set(
+      resolveLocalizedApiErrorMessage(error, this.translate, 'ORDERS.MODAL.ERRORS.REQUEST_FAILED')
+    );
   }
 
   private createLineGroup(initial?: {
@@ -498,7 +508,7 @@ export class OrderFormDialog implements OnInit {
     return this.fb.group({
       productInventoryId: [initial?.productInventoryId ?? 0, [Validators.required, Validators.min(1)]],
       quantity: [initial?.quantity ?? 1, [Validators.required, Validators.min(0.01)]],
-      unitPrice: [initial?.unitPrice ?? 0, [Validators.required, Validators.min(0)]],
+      unitPrice: [initial?.unitPrice ?? null, [Validators.required, Validators.min(0.01)]],
       originalQuantity: [initial?.originalQuantity ?? 0]
     });
   }
@@ -552,7 +562,7 @@ export class OrderFormDialog implements OnInit {
       ]);
       paymentMethodControl.setValidators([Validators.required]);
     } else {
-      amountPaidControl.setValue(0);
+      amountPaidControl.setValue(null);
       amountPaidControl.disable({ emitEvent: false });
       amountPaidControl.clearValidators();
       paymentMethodControl.clearValidators();
@@ -562,5 +572,19 @@ export class OrderFormDialog implements OnInit {
     amountPaidControl.updateValueAndValidity({ emitEvent: false });
     paymentMethodControl.updateValueAndValidity({ emitEvent: false });
     this.summaryTick.update((value) => value + 1);
+  }
+
+  protected clearZeroOnFocus(controlName: string, index?: number): void {
+    const control =
+      index === undefined ? this.form.get(controlName) : this.items.at(index).get(controlName);
+
+    if (!control || control.disabled) {
+      return;
+    }
+
+    const value = control.value;
+    if (value === 0 || value === '0') {
+      control.setValue(null);
+    }
   }
 }

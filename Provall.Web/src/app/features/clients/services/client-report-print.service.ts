@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 
+import { systemPath } from '../../../core/constants/app-paths';
 import { PdfExportLanguage } from '../models/pdf-export.models';
 import { toPrintLang } from '../utils/print-lang.util';
 import { Client } from '../models/clients.models';
@@ -12,7 +13,7 @@ const CLIENTS_LIST_PRINT_KEY = 'provall-clients-list-print';
 export class ClientReportPrintService {
   printClientReport(clientId: number, language: PdfExportLanguage = 'AR'): void {
     window.open(
-      `/clients/${clientId}/report/${toPrintLang(language)}?print=1`,
+      systemPath(`/clients/${clientId}/report/${toPrintLang(language)}?print=1`),
       '_blank',
       'noopener,noreferrer'
     );
@@ -26,7 +27,7 @@ export class ClientReportPrintService {
         exportedAt: new Date().toISOString()
       })
     );
-    window.open(`/clients/export/${toPrintLang(language)}?print=1`, '_blank', 'noopener,noreferrer');
+    window.open(systemPath(`/clients/export/${toPrintLang(language)}?print=1`), '_blank', 'noopener,noreferrer');
   }
 
   readClientsListPrintPayload(): { clients: Client[]; exportedAt: string } | null {

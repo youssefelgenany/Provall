@@ -1,28 +1,61 @@
-<section class="provall-page provall-page--no-nav">
-  <div class="provall-search-bar">
-    <app-provall-input
-      type="search"
-      placeholder="Search suppliers..."
-      [formControl]="searchControl" />
-  </div>
+<div class="suppliers-page">
+  <div class="suppliers-page__content">
+    <div class="provall-back-row">
+      <button class="provall-back-button" type="button" (click)="goBack()">{{ 'common.back' | translate }}</button>
+    </div>
 
-  @if (loading()) {
-    <app-page-state kind="loading" />
-  } @else if (failureKind()) {
-    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
-  } @else if (filteredSuppliers().length === 0) {
-    <app-page-state kind="empty" message="No suppliers found." />
-  } @else {
-    <ul class="provall-list">
-      @for (supplier of filteredSuppliers(); track supplier.supplierId) {
-        <li>
-          <app-provall-card [clickable]="true" (click)="openSupplier(supplier.supplierId)">
-            <p class="entity-card__title">{{ supplierLabel(supplier) }}</p>
-            <p class="entity-card__meta">{{ supplier.phoneNumber || '—' }}</p>
-            <p class="entity-card__meta">{{ supplier.address || '—' }}</p>
-          </app-provall-card>
-        </li>
+    @if (loading()) {
+      <div class="suppliers-page__state">
+        <app-page-state kind="loading" />
+      </div>
+    } @else if (failureKind()) {
+      <div class="suppliers-page__state">
+        <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+      </div>
+    } @else {
+      <div class="suppliers-search">
+        <span class="suppliers-search__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+          </svg>
+        </span>
+        <input
+          class="suppliers-search__input"
+          type="search"
+          [placeholder]="'suppliers.search.placeholder' | translate"
+          [formControl]="searchControl"
+          [attr.aria-label]="'suppliers.search.ariaLabel' | translate" />
+      </div>
+
+      @if (filteredSuppliers().length === 0) {
+        <div class="suppliers-page__state">
+          <app-page-state kind="empty" [messageKey]="'suppliers.empty'" />
+        </div>
+      } @else {
+        <ul class="suppliers-list">
+          @for (supplier of filteredSuppliers(); track supplier.supplierId) {
+            <li>
+              <article class="suppliers-card">
+                <dl class="suppliers-card__details">
+                  <div class="suppliers-card__detail">
+                    <dt>{{ 'suppliers.card.englishName' | translate }}</dt>
+                    <dd>{{ supplier.supplierNameEn || ('common.emptyValue' | translate) }}</dd>
+                  </div>
+                  <div class="suppliers-card__detail">
+                    <dt>{{ 'suppliers.card.arabicName' | translate }}</dt>
+                    <dd>{{ supplier.supplierNameAr || ('common.emptyValue' | translate) }}</dd>
+                  </div>
+                  <div class="suppliers-card__detail">
+                    <dt>{{ 'suppliers.card.phone' | translate }}</dt>
+                    <dd>{{ supplier.phoneNumber || ('common.emptyValue' | translate) }}</dd>
+                  </div>
+                </dl>
+              </article>
+            </li>
+          }
+        </ul>
       }
-    </ul>
-  }
-</section>
+    }
+  </div>
+</div>

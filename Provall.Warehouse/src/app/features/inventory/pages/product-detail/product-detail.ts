@@ -1,18 +1,22 @@
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
+import { formatLocalizedDateTime } from '../../../../core/i18n/arabic-numeric.util';
+import { TranslationService } from '../../../../core/i18n/translation.service';
 import { MobileHeaderService } from '../../../../core/services/mobile-header.service';
 import { resolveLoadFailure } from '../../../../core/utils/network.util';
 import { PageState } from '../../../../shared/components/page-state/page-state';
 import { ProvallCard } from '../../../../shared/components/provall-card/provall-card';
+import { LocalizeCurrencyPipe } from '../../../../shared/pipes/localize-currency.pipe';
+import { LocalizeNumberPipe } from '../../../../shared/pipes/localize-number.pipe';
+import { LocalizeUnitPipe } from '../../../../shared/pipes/localize-unit.pipe';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { ProductInventory, WarehouseProductBatch } from '../../models/inventory.models';
 import { InventoryService } from '../../services/inventory-data.service';
 import {
   deriveSellingPrice,
-  formatDateTime,
   formatProductName,
   formatSupplierLabel
 } from '../../utils/inventory-display.util';
@@ -25,7 +29,7 @@ import {
 
 @Component({
   selector: 'app-product-detail',
-  imports: [CurrencyPipe, DecimalPipe, PageState, ProvallCard],
+  imports: [PageState, ProvallCard, TranslatePipe, LocalizeNumberPipe, LocalizeCurrencyPipe, LocalizeUnitPipe],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.scss'
 })
@@ -34,6 +38,7 @@ export class ProductDetail implements OnInit {
   private readonly router = inject(Router);
   private readonly inventoryService = inject(InventoryService);
   private readonly mobileHeader = inject(MobileHeaderService);
+  private readonly i18n = inject(TranslationService);
 
   protected readonly loading = signal(true);
   protected readonly failureKind = signal<'error' | 'offline' | null>(null);
@@ -51,13 +56,13 @@ export class ProductDetail implements OnInit {
 
   protected title(): string {
     const product = this.product();
-    return product ? formatProductName(product) : 'Product';
+    return product ? formatProductName(product) : this.i18n.t('header.title.product');
   }
 
   protected productTypeName(): string {
     const product = this.product();
     if (!product) {
-      return '—';
+      return this.i18n.t('common.emptyValue');
     }
 
     return product.productTypeNameEn || product.productTypeNameAr;
@@ -87,11 +92,11 @@ export class ProductDetail implements OnInit {
   }
 
   protected createdAt(batch: WarehouseProductBatch): string {
-    return formatDateTime(batch.createdAt);
+    return formatLocalizedDateTime(batch.createdAt, this.i18n.language());
   }
 
   protected createdBy(batch: WarehouseProductBatch): string {
-    return batch.createdByUserName?.trim() || '—';
+    return batch.createdByUserName?.trim() || this.i18n.t('common.emptyValue');
   }
 
   protected goBack(): void {

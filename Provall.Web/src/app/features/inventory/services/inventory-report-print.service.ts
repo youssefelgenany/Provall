@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 
+import { systemPath } from '../../../core/constants/app-paths';
 import { PdfExportLanguage } from '../../clients/models/pdf-export.models';
 import { toPrintLang } from '../../clients/utils/print-lang.util';
 import { InventoryRow } from '../models/inventory.models';
@@ -41,7 +42,7 @@ export class InventoryReportPrintService {
         exportedAt: new Date().toISOString()
       } satisfies InventoryListPrintPayload)
     );
-    window.open(`/inventory/export/${toPrintLang(language)}?print=1`, '_blank', 'noopener,noreferrer');
+    window.open(systemPath(`/inventory/export/${toPrintLang(language)}?print=1`), '_blank', 'noopener,noreferrer');
   }
 
   printProductReport(
@@ -58,7 +59,7 @@ export class InventoryReportPrintService {
       } satisfies InventoryProductPrintPayload)
     );
     window.open(
-      `/inventory/${row.product.productInventoryId}/report/${toPrintLang(language)}?print=1`,
+      systemPath(`/inventory/${row.product.productInventoryId}/report/${toPrintLang(language)}?print=1`),
       '_blank',
       'noopener,noreferrer'
     );

@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { ProvallCard } from '../../../../shared/components/provall-card/provall-card';
 import { InvoicePrintService } from '../../services/invoice-print.service';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-invoice-actions',
-  imports: [ProvallCard],
+  imports: [TranslatePipe],
   templateUrl: './invoice-actions.html',
   styleUrl: './invoice-actions.scss'
 })
@@ -21,19 +21,27 @@ export class InvoiceActions {
     void this.router.navigate(['/orders', this.orderId]);
   }
 
-  protected printEnglish(): void {
-    this.invoicePrint.printEnglish(this.orderId);
-  }
-
   protected printArabic(): void {
     this.invoicePrint.printArabic(this.orderId);
   }
 
-  protected previewEnglish(): void {
-    this.invoicePrint.openInvoice(this.orderId, 'en', false);
+  protected printPrintableInvoice(): void {
+    this.invoicePrint.printPrintableInvoice(this.orderId);
+  }
+
+  protected printGoodsReceipt(): void {
+    this.invoicePrint.printGoodsReceipt(this.orderId);
   }
 
   protected previewArabic(): void {
-    this.invoicePrint.openInvoice(this.orderId, 'ar', false);
+    this.invoicePrint.openDocument(this.orderId, 'ar', false);
+  }
+
+  protected previewPrintableInvoice(): void {
+    this.invoicePrint.openPrintableInvoice(this.orderId, false);
+  }
+
+  protected previewGoodsReceipt(): void {
+    this.invoicePrint.openDocument(this.orderId, 'receipt', false);
   }
 }

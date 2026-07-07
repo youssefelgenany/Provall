@@ -1,4 +1,3 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -6,6 +5,7 @@ import { forkJoin } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
 import { resolveLoadFailure } from '../../../../core/utils/network.util';
+import { TranslationService } from '../../../../core/i18n/translation.service';
 import { WarehouseClient, WarehouseProductBatch } from '../../../inventory/models/inventory.models';
 import { InventoryService } from '../../../inventory/services/inventory-data.service';
 import {
@@ -16,6 +16,10 @@ import {
 import { PageState } from '../../../../shared/components/page-state/page-state';
 import { ProvallCard } from '../../../../shared/components/provall-card/provall-card';
 import { ProvallInput } from '../../../../shared/components/provall-input/provall-input';
+import { LocalizeCurrencyPipe } from '../../../../shared/pipes/localize-currency.pipe';
+import { LocalizeNumberPipe } from '../../../../shared/pipes/localize-number.pipe';
+import { LocalizeUnitPipe } from '../../../../shared/pipes/localize-unit.pipe';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { WarehouseOrder } from '../../models/orders.models';
 import { InvoicePrintService } from '../../services/invoice-print.service';
 import { OrdersDataService } from '../../services/orders-data.service';
@@ -36,11 +40,14 @@ interface DraftLine {
 @Component({
   selector: 'app-create-order',
   imports: [
-    DecimalPipe,
     ReactiveFormsModule,
     PageState,
     ProvallCard,
-    ProvallInput
+    ProvallInput,
+    TranslatePipe,
+    LocalizeNumberPipe,
+    LocalizeCurrencyPipe,
+    LocalizeUnitPipe
   ],
   templateUrl: './create-order.html',
   styleUrl: './create-order.scss'
@@ -51,6 +58,7 @@ export class CreateOrder implements OnInit {
   private readonly inventoryService = inject(InventoryService);
   private readonly invoicePrint = inject(InvoicePrintService);
   private readonly fb = inject(FormBuilder);
+  private readonly i18n = inject(TranslationService);
 
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
@@ -76,8 +84,13 @@ export class CreateOrder implements OnInit {
 
   protected readonly addLineForm = this.fb.group({
     productInventoryId: ['', Validators.required],
-    quantity: ['1', [Validators.required, Validators.min(0.01)]]
+    quantity: ['1', [Validators.required, Validators.min(0.01)]],
+    unitPrice: ['', [Validators.required, Validators.min(0.01)]]
   });
+
+  protected readonly draftTotal = computed(() =>
+    this.lines().reduce((sum, line) => sum + line.quantity * line.unitPrice, 0)
+  );
 
   private productOptions = signal<
     Array<{
@@ -166,7 +179,8 @@ export class CreateOrder implements OnInit {
           this.newClientForm.reset();
           this.selectClient(client);
         },
-        error: (error) => this.saveError.set(error?.message ?? 'Failed to create client.')
+        error: (error) =>
+          this.saveError.set(error?.message ?? this.i18n.t('orders.create.error.createClientFailed'))
       });
   }
 
@@ -180,15 +194,26 @@ export class CreateOrder implements OnInit {
 
     const productId = Number(this.addLineForm.controls.productInventoryId.value);
     const quantity = Number(this.addLineForm.controls.quantity.value);
+    const unitPrice = Number(this.addLineForm.controls.unitPrice.value);
     const product = this.productOptions().find((p) => p.productInventoryId === productId);
 
     if (!product) {
-      this.saveError.set('Select a product.');
+      this.saveError.set(this.i18n.t('orders.create.error.selectProduct'));
       return;
     }
 
     if (quantity > product.stock) {
-      this.saveError.set(`Only ${product.stock} units available for ${product.label}.`);
+      this.saveError.set(
+        this.i18n.t('orders.create.error.stockLimit', {
+          count: product.stock,
+          product: product.label
+        })
+      );
+      return;
+    }
+
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+      this.saveError.set(this.i18n.t('orders.create.error.invalidPrice'));
       return;
     }
 
@@ -196,13 +221,20 @@ export class CreateOrder implements OnInit {
     if (existing) {
       const nextQty = existing.quantity + quantity;
       if (nextQty > product.stock) {
-        this.saveError.set(`Only ${product.stock} units available for ${product.label}.`);
+        this.saveError.set(
+        this.i18n.t('orders.create.error.stockLimit', {
+          count: product.stock,
+          product: product.label
+        })
+      );
         return;
       }
 
       this.lines.update((list) =>
         list.map((line) =>
-          line.productInventoryId === productId ? { ...line, quantity: nextQty } : line
+          line.productInventoryId === productId
+            ? { ...line, quantity: nextQty, unitPrice }
+            : line
         )
       );
     } else {
@@ -214,14 +246,37 @@ export class CreateOrder implements OnInit {
           productName: product.label,
           unit: product.unit,
           quantity,
-          unitPrice: product.unitPrice,
+          unitPrice,
           maxStock: product.stock
         }
       ]);
     }
 
-    this.addLineForm.patchValue({ productInventoryId: '', quantity: '1' });
+    this.addLineForm.patchValue({ productInventoryId: '', quantity: '1', unitPrice: '' });
     this.productSearch.setValue('');
+  }
+
+  protected onProductSelected(): void {
+    const productId = Number(this.addLineForm.controls.productInventoryId.value);
+    const product = this.productOptions().find((p) => p.productInventoryId === productId);
+    if (product && product.unitPrice > 0) {
+      this.addLineForm.patchValue({ unitPrice: String(product.unitPrice) });
+    }
+  }
+
+  protected updateLinePrice(productInventoryId: number, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const unitPrice = Number(input.value);
+
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+      return;
+    }
+
+    this.lines.update((list) =>
+      list.map((line) =>
+        line.productInventoryId === productInventoryId ? { ...line, unitPrice } : line
+      )
+    );
   }
 
   protected removeLine(productInventoryId: number): void {
@@ -230,13 +285,13 @@ export class CreateOrder implements OnInit {
 
   protected goToReview(): void {
     if (!this.selectedClient()) {
-      this.saveError.set('Select a client first.');
+      this.saveError.set(this.i18n.t('orders.create.error.selectClientFirst'));
       this.step.set('client');
       return;
     }
 
     if (this.lines().length === 0) {
-      this.saveError.set('Add at least one product.');
+      this.saveError.set(this.i18n.t('orders.create.error.addProduct'));
       return;
     }
 
@@ -271,21 +326,29 @@ export class CreateOrder implements OnInit {
           this.createdOrder.set(order);
           this.step.set('success');
         },
-        error: (error) => this.saveError.set(error?.message ?? 'Failed to create order.')
+        error: (error) =>
+          this.saveError.set(error?.message ?? this.i18n.t('orders.create.error.createOrderFailed'))
       });
-  }
-
-  protected printEnglish(): void {
-    const order = this.createdOrder();
-    if (order) {
-      this.invoicePrint.printEnglish(order.orderId);
-    }
   }
 
   protected printArabic(): void {
     const order = this.createdOrder();
     if (order) {
       this.invoicePrint.printArabic(order.orderId);
+    }
+  }
+
+  protected printPrintableInvoice(): void {
+    const order = this.createdOrder();
+    if (order) {
+      this.invoicePrint.printPrintableInvoice(order.orderId);
+    }
+  }
+
+  protected printGoodsReceipt(): void {
+    const order = this.createdOrder();
+    if (order) {
+      this.invoicePrint.printGoodsReceipt(order.orderId);
     }
   }
 

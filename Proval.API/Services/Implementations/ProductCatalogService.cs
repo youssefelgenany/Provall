@@ -1,4 +1,6 @@
 using AutoMapper;
+using Proval.API.Configurations;
+using Proval.API.Constants;
 using Proval.API.DTOs.Animals;
 using Proval.API.DTOs.Common;
 using Proval.API.DTOs.ProductCatalogs;
@@ -16,16 +18,22 @@ public class ProductCatalogService : IProductCatalogService
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IConfiguration _configuration;
     private readonly IWebHostEnvironment _environment;
+    private readonly IAdminNotificationService _notificationService;
 
     public ProductCatalogService(
         IUnitOfWork unitOfWork,
         IMapper mapper,
-        IWebHostEnvironment environment)
+        IConfiguration configuration,
+        IWebHostEnvironment environment,
+        IAdminNotificationService notificationService)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
+        _configuration = configuration;
         _environment = environment;
+        _notificationService = notificationService;
     }
 
     public async Task<ApiResponse<IReadOnlyList<ProductCatalogDto>>> GetAllAsync(
@@ -57,6 +65,7 @@ public class ProductCatalogService : IProductCatalogService
 
     public async Task<ApiResponse<ProductCatalogDto>> CreateAsync(
         CreateProductCatalogDto request,
+        int userId,
         CancellationToken cancellationToken = default)
     {
         var validationError = await ValidateReferencesAsync(
@@ -82,6 +91,19 @@ public class ProductCatalogService : IProductCatalogService
         await SyncProductTagsAsync(catalog.ProductCatalogId, request.TagIds, cancellationToken);
         await SyncProductAnimalsAsync(catalog.ProductCatalogId, request.AnimalIds, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var actorName = await UserDisplayHelper.ResolveUserNameAsync(_unitOfWork, userId, cancellationToken);
+        var productName = AdminNotificationContentHelper.PreferEnglishName(
+            catalog.ProductNameEn,
+            catalog.ProductNameAr);
+        var (title, message) = AdminNotificationContentHelper.CatalogProductCreated(actorName, productName);
+        await _notificationService.NotifyAdminsAsync(
+            userId,
+            actorName,
+            AdminNotificationTypes.CatalogProductCreated,
+            title,
+            message,
+            cancellationToken);
 
         var result = await GetByIdAsync(catalog.ProductCatalogId, cancellationToken);
         return ApiResponseHelper.SuccessResponse(result.Data!, "Product catalog created successfully.");
@@ -154,6 +176,7 @@ public class ProductCatalogService : IProductCatalogService
 
     public async Task<ApiResponse<ProductCatalogDto>> PublishAsync(
         int id,
+        int userId,
         CancellationToken cancellationToken = default)
     {
         var repository = _unitOfWork.Repository<ProductCatalog>();
@@ -181,12 +204,26 @@ public class ProductCatalogService : IProductCatalogService
         repository.Update(catalog);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+        var actorName = await UserDisplayHelper.ResolveUserNameAsync(_unitOfWork, userId, cancellationToken);
+        var productName = AdminNotificationContentHelper.PreferEnglishName(
+            catalog.ProductNameEn,
+            catalog.ProductNameAr);
+        var (title, message) = AdminNotificationContentHelper.ProductPublished(actorName, productName);
+        await _notificationService.NotifyAdminsAsync(
+            userId,
+            actorName,
+            AdminNotificationTypes.ProductPublished,
+            title,
+            message,
+            cancellationToken);
+
         var result = await GetByIdAsync(id, cancellationToken);
         return ApiResponseHelper.SuccessResponse(result.Data!, "Product catalog published successfully.");
     }
 
     public async Task<ApiResponse<ProductCatalogDto>> UnpublishAsync(
         int id,
+        int userId,
         CancellationToken cancellationToken = default)
     {
         var repository = _unitOfWork.Repository<ProductCatalog>();
@@ -200,6 +237,19 @@ public class ProductCatalogService : IProductCatalogService
         catalog.IsPublished = false;
         repository.Update(catalog);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var actorName = await UserDisplayHelper.ResolveUserNameAsync(_unitOfWork, userId, cancellationToken);
+        var productName = AdminNotificationContentHelper.PreferEnglishName(
+            catalog.ProductNameEn,
+            catalog.ProductNameAr);
+        var (title, message) = AdminNotificationContentHelper.ProductUnpublished(actorName, productName);
+        await _notificationService.NotifyAdminsAsync(
+            userId,
+            actorName,
+            AdminNotificationTypes.ProductUnpublished,
+            title,
+            message,
+            cancellationToken);
 
         var result = await GetByIdAsync(id, cancellationToken);
         return ApiResponseHelper.SuccessResponse(result.Data!, "Product catalog unpublished successfully.");
@@ -261,7 +311,8 @@ public class ProductCatalogService : IProductCatalogService
         var extension = Path.GetExtension(file!.FileName).ToLowerInvariant();
         var uniqueFileName = $"{Guid.NewGuid():N}{extension}";
         var relativePath = Path.Combine(ProductImagesFolder, uniqueFileName).Replace('\\', '/');
-        var absolutePath = Path.Combine(_environment.ContentRootPath, ProductImagesFolder);
+        var uploadsRoot = StorageConfig.ResolveUploadsRootPath(_configuration, _environment);
+        var absolutePath = Path.Combine(uploadsRoot, "products");
 
         Directory.CreateDirectory(absolutePath);
 
@@ -308,7 +359,8 @@ public class ProductCatalogService : IProductCatalogService
             return ApiResponseHelper.ErrorResponse<object?>("Product image not found.");
         }
 
-        var fullFilePath = Path.Combine(_environment.ContentRootPath, productImage.ImagePath);
+        var uploadsRoot = StorageConfig.ResolveUploadsRootPath(_configuration, _environment);
+        var fullFilePath = StorageConfig.ResolveUploadsFilePath(uploadsRoot, productImage.ImagePath);
         if (File.Exists(fullFilePath))
         {
             File.Delete(fullFilePath);

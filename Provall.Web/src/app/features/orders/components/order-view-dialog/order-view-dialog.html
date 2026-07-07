@@ -166,7 +166,11 @@
     <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="close()">
       {{ 'ORDERS.MODAL.CANCEL' | translate }}
     </button>
-    @if (canRefund()) {
+    @if (canEdit()) {
+      <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="openEdit()">
+        <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+        {{ 'ORDERS.ACTIONS.EDIT' | translate }}
+      </button>
       <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="openRefund()">
         <mat-icon fontSet="material-symbols-outlined">undo</mat-icon>
         {{ 'ORDERS.ACTIONS.REFUND' | translate }}
@@ -174,11 +178,19 @@
     }
     <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="printArabic()">
       <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
-      {{ 'ORDERS.INVOICE.PRINT_AR' | translate }}
+      {{ 'ORDERS.INVOICE.PRINT_ONLINE_INVOICE' | translate }}
+    </button>
+    <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="printPrintableInvoice()">
+      <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+      {{ 'ORDERS.INVOICE.PRINT_WAREHOUSE_INVOICE' | translate }}
+    </button>
+    <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="printOnlineGoodsReceipt()">
+      <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+      {{ 'ORDERS.INVOICE.PRINT_ONLINE_RECEIPT' | translate }}
     </button>
     <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="printGoodsReceipt()">
       <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
-      {{ 'ORDERS.INVOICE.PRINT_RECEIPT' | translate }}
+      {{ 'ORDERS.INVOICE.PRINT_WAREHOUSE_RECEIPT' | translate }}
     </button>
     <div class="order-view__export-group">
       <button

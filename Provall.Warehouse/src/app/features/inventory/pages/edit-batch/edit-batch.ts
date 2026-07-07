@@ -5,9 +5,11 @@ import { forkJoin } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
 import { MobileHeaderService } from '../../../../core/services/mobile-header.service';
+import { TranslationService } from '../../../../core/i18n/translation.service';
 import { resolveLoadFailure } from '../../../../core/utils/network.util';
 import { PageState } from '../../../../shared/components/page-state/page-state';
 import { ProvallInput } from '../../../../shared/components/provall-input/provall-input';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { WarehouseProductBatch, WarehouseSupplier } from '../../models/inventory.models';
 import { InventoryService } from '../../services/inventory-data.service';
 import { formatSupplierLabel } from '../../utils/inventory-display.util';
@@ -15,7 +17,7 @@ import { formatMonthYear, parseMonthYear } from '../../utils/inventory-status.ut
 
 @Component({
   selector: 'app-edit-batch',
-  imports: [ReactiveFormsModule, PageState, ProvallInput],
+  imports: [ReactiveFormsModule, PageState, ProvallInput, TranslatePipe],
   templateUrl: './edit-batch.html',
   styleUrl: '../add-batch/batch-form.scss'
 })
@@ -25,6 +27,7 @@ export class EditBatch implements OnInit {
   private readonly inventoryService = inject(InventoryService);
   private readonly mobileHeader = inject(MobileHeaderService);
   private readonly fb = inject(FormBuilder);
+  private readonly i18n = inject(TranslationService);
 
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
@@ -77,7 +80,7 @@ export class EditBatch implements OnInit {
     const raw = this.form.getRawValue();
     const expiry = parseMonthYear(raw.expiryDate ?? '');
     if (!expiry) {
-      this.saveError.set('Use MM/YYYY for expiry date.');
+      this.saveError.set(this.i18n.t('inventory.batch.expiryFormatError'));
       return;
     }
 
@@ -99,7 +102,7 @@ export class EditBatch implements OnInit {
         next: () => this.goBack(),
         error: (error) => {
           this.saveError.set(
-            error instanceof Error ? error.message : 'Unable to update batch. Please try again.'
+            error instanceof Error ? error.message : this.i18n.t('inventory.batch.updateError')
           );
         }
       });
@@ -137,7 +140,7 @@ export class EditBatch implements OnInit {
             supplierId: this.findSupplierId(suppliers, batch)
           });
           this.mobileHeader.setPageHeader({
-            title: 'Edit Batch',
+            title: this.i18n.t('inventory.batch.editTitle'),
             subtitle: batch.batchNumber
           });
         },

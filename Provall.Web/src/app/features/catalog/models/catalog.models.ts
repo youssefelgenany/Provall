@@ -66,7 +66,7 @@ export interface CatalogFormDialogData {
 
 export interface CatalogFormDialogResult {
   saved: boolean;
-  message: string;
+  messageKey?: string;
 }
 
 export interface CatalogImagesDialogData {

@@ -3,10 +3,45 @@
     "NAME": "Provall",
     "SUBTITLE": "Inventory Management"
   },
+  "COMING_SOON": {
+    "TITLE": "Coming Soon",
+    "DESCRIPTION": "We're building a better experience for our clients.\nThe Provall Client Dashboard will be available soon."
+  },
   "LANGUAGE": {
     "EN": "English",
     "AR": "العربية",
     "SWITCH": "Change language"
+  },
+  "COMMON": {
+    "ACTIONS": {
+      "CLOSE": "Close"
+    },
+    "ERRORS": {
+      "REQUEST_FAILED": "Request failed. Please try again."
+    },
+    "API_ERRORS": {
+      "CLIENT_NOT_FOUND": "Client not found.",
+      "SUPPLIER_NOT_FOUND": "Supplier not found.",
+      "ORDER_NOT_FOUND": "Order not found.",
+      "USER_NOT_FOUND": "User not found.",
+      "PAYMENT_NOT_FOUND": "Payment not found.",
+      "PRODUCT_CATALOG_NOT_FOUND": "Product catalog not found.",
+      "PRODUCT_INVENTORY_NOT_FOUND": "Product inventory item not found.",
+      "PRODUCT_BATCH_NOT_FOUND": "Product batch not found.",
+      "PRODUCT_IMAGE_NOT_FOUND": "Product image not found.",
+      "PRODUCT_TYPE_NOT_FOUND": "Product type not found.",
+      "TAG_NOT_FOUND": "Tag not found.",
+      "NOTIFICATION_NOT_FOUND": "Notification not found.",
+      "AUDIT_LOG_NOT_FOUND": "Audit log entry not found.",
+      "CLIENT_HAS_ORDERS": "Cannot delete client because it has associated orders.",
+      "CLIENT_HAS_PAYMENTS": "Cannot delete client because it has associated payments.",
+      "SUPPLIER_HAS_BATCHES": "Cannot delete supplier with related inventory batches.",
+      "CATALOG_ALREADY_ARCHIVED": "Product catalog is already archived.",
+      "INVENTORY_ALREADY_ARCHIVED": "Product inventory item is already archived.",
+      "TAGS_NOT_FOUND": "One or more tags were not found.",
+      "ANIMALS_NOT_FOUND": "One or more animals were not found.",
+      "ENDPOINT_NOT_FOUND": "The requested API endpoint was not found. Restart the API server if endpoints were recently added."
+    }
   },
   "NAV": {
     "DASHBOARD": "Dashboard",
@@ -40,13 +75,69 @@
     "LOGOUT": "Logout",
     "TOGGLE_NAV": "Toggle navigation"
   },
+  "NOTIFICATIONS": {
+    "TITLE": "Notifications",
+    "ARIA_LABEL": "Notifications panel",
+    "MARK_ALL_READ": "Mark all as read",
+    "EMPTY": "No notifications yet",
+    "LOADING": "Loading notifications...",
+    "TIME": {
+      "JUST_NOW": "Just now",
+      "MINUTES_AGO": "{{minutes}} minutes ago",
+      "HOURS_AGO": "{{hours}} hours ago",
+      "YESTERDAY": "Yesterday",
+      "DAYS_AGO": "{{days}} days ago"
+    },
+    "ADMIN": {
+      "InventoryProductCreated": {
+        "TITLE": "New Inventory Product",
+        "MESSAGE": "{{actorName}} added a new inventory product: {{entityName}}"
+      },
+      "BatchCreated": {
+        "TITLE": "New Batch Added",
+        "MESSAGE": "{{actorName}} added a new batch to {{entityName}}"
+      },
+      "CatalogProductCreated": {
+        "TITLE": "New Catalog Product",
+        "MESSAGE": "{{actorName}} added a new product to the catalog: {{entityName}}"
+      },
+      "ProductPublished": {
+        "TITLE": "Product Published",
+        "MESSAGE": "{{actorName}} published {{entityName}}"
+      },
+      "ProductUnpublished": {
+        "TITLE": "Product Unpublished",
+        "MESSAGE": "{{actorName}} unpublished {{entityName}}"
+      },
+      "OrderCreated": {
+        "TITLE": "New Order",
+        "MESSAGE": "{{actorName}} created a new order for {{entityName}}"
+      },
+      "ClientPaymentReceived": {
+        "TITLE": "Client Payment",
+        "MESSAGE": "{{actorName}} recorded a payment from {{entityName}}"
+      },
+      "SupplierPaymentMade": {
+        "TITLE": "Supplier Payment",
+        "MESSAGE": "{{actorName}} recorded a payment to {{entityName}}"
+      },
+      "ClientCreated": {
+        "TITLE": "New Client",
+        "MESSAGE": "{{actorName}} added a new client: {{entityName}}"
+      },
+      "SupplierCreated": {
+        "TITLE": "New Supplier",
+        "MESSAGE": "{{actorName}} added a new supplier: {{entityName}}"
+      }
+    }
+  },
   "LOGIN": {
     "HEADLINE": "Professional Veterinary Stock Management",
     "DESCRIPTION": "Empowering veterinary businesses with precise inventory control, secure operations, and efficient management.",
     "TITLE": "Welcome Back",
     "SUBTITLE": "Enter your credentials to access your dashboard.",
-    "EMAIL": "Email",
-    "EMAIL_PLACEHOLDER": "Enter your email address",
+    "IDENTIFIER": "Email or Username",
+    "IDENTIFIER_PLACEHOLDER": "Enter your email or username",
     "PASSWORD": "Password",
     "PASSWORD_PLACEHOLDER": "Enter your password",
     "REMEMBER_ME": "Remember Me",
@@ -54,12 +145,11 @@
     "SHOW_PASSWORD": "Show password",
     "HIDE_PASSWORD": "Hide password",
     "ERRORS": {
-      "EMAIL_REQUIRED": "Email is required.",
-      "EMAIL_INVALID": "Enter a valid email address.",
+      "IDENTIFIER_REQUIRED": "Email or username is required.",
       "PASSWORD_REQUIRED": "Password is required.",
       "PASSWORD_MIN_LENGTH": "Password must be at least 6 characters.",
       "LOGIN_FAILED": "Login failed. Please try again.",
-      "INVALID_CREDENTIALS": "Invalid email or password.",
+      "INVALID_CREDENTIALS": "Invalid credentials.",
       "ACCOUNT_DISABLED": "Your account has been disabled. Please contact an administrator."
     },
     "SUCCESS": "Login successful."
@@ -68,7 +158,7 @@
     "TITLE": "Dashboard",
     "SUMMARY": {
       "INVENTORY_PRODUCTS": "Inventory Products",
-      "CATALOG_PRODUCTS": "Catalog Products",
+      "CATALOG_PRODUCTS": "Official Website Products",
       "PRODUCT_BATCHES": "Product Batches",
       "STOCK_UNITS": "Stock Units"
     },
@@ -136,12 +226,12 @@
     },
     "ACTIONS": {
       "ADD_PRODUCT": "Add Product",
-      "EXPORT": "Export",
-      "EXPORTING": "Exporting…",
+      "EXPORT": "Print",
+      "EXPORTING": "Printing…",
       "EXPORT_ERROR": "Unable to export inventory report.",
       "EXPORT_ENGLISH_PDF": "Export PDF (English)",
       "EXPORT_ARABIC_PDF": "Export PDF (Arabic)",
-      "EXPORT_REPORT": "Export Report",
+      "EXPORT_REPORT": "Print",
       "EXPORT_ENGLISH_REPORT": "Export English Report",
       "EXPORT_ARABIC_REPORT": "Export Arabic Report",
       "VIEW": "View",
@@ -174,8 +264,8 @@
       "BATCH_NUMBER": "Batch Number",
       "QUANTITY": "Quantity",
       "PURCHASE_PRICE": "Purchase Price",
-      "PRODUCTION_MONTH": "Production Month",
-      "EXPIRY_MONTH": "Expiry Month",
+      "PRODUCTION_MONTH": "Production Date",
+      "EXPIRY_MONTH": "Expiry Date",
       "CREATED_BY": "Created By",
       "CREATED_AT": "Created At",
       "STATUS": "Status",
@@ -192,6 +282,13 @@
       "FILTERED": "No products match the current filters."
     },
     "LOAD_ERROR": "Unable to load inventory data. Please try again.",
+    "ERRORS": {
+      "LOAD_SUPPLIERS_FAILED": "Unable to load suppliers for batch creation."
+    },
+    "PRINT": {
+      "LIST_LOAD_ERROR": "Unable to load inventory report.",
+      "PRODUCT_LOAD_ERROR": "Unable to load warehouse product report."
+    },
     "DETAILS": {
       "TITLE": "Product Details",
       "PRODUCT_INFO": "Product Information",
@@ -243,15 +340,15 @@
         "PRODUCT_NAME_AR": "Product Name Arabic",
         "PRODUCT_TYPE": "Product Type",
         "DESCRIPTION": "Description",
-        "CODE_PREFIX": "Code Prefix",
+        "CODE_PREFIX": "Product Code",
         "CODE_PREFIX_AUTO": "Generated automatically from the English type name.",
-        "CODE_PREFIX_AVAILABLE": "✓ Prefix available",
-        "CODE_PREFIX_TAKEN": "✗ Prefix already exists",
+        "CODE_PREFIX_AVAILABLE": "✓ Code available",
+        "CODE_PREFIX_TAKEN": "✗ Code already exists",
         "MINIMUM_STOCK_LEVEL": "Minimum Stock Level",
         "PRODUCTION_COMPANY_AR": "Production Company Arabic",
         "PRODUCTION_COMPANY_EN": "Production Company English",
         "UNIT": "Unit",
-        "UNIT_VALUE": "Unit Value",
+        "UNIT_VALUE": "Unit Weight",
         "UNIT_TYPE": "Unit Type",
         "SELECT_UNIT_TYPE": "Select unit type"
       },
@@ -263,8 +360,8 @@
         "QUANTITY": "Quantity",
         "PURCHASE_PRICE": "Purchase Price",
         "SELLING_PRICE": "Selling Price",
-        "PRODUCTION_MONTH": "Production Month",
-        "EXPIRY_MONTH": "Expiry Month"
+        "PRODUCTION_MONTH": "Production Date",
+        "EXPIRY_MONTH": "Expiry Date"
       },
       "SUPPLIER": {
         "MODE_EXISTING": "Existing Supplier",
@@ -293,8 +390,8 @@
         "NEW_TYPE_NAME_AR_REQUIRED": "Product type name in Arabic is required.",
         "NEW_TYPE_NAMES_REQUIRED": "Product type name in English and Arabic are required.",
         "INVALID_PRODUCT_TYPE": "Select a valid product type or create a new one using Other.",
-        "CODE_PREFIX_REQUIRED": "A 3-letter code prefix is required.",
-        "CODE_PREFIX_INVALID": "Code prefix must be exactly 3 letters (A-Z).",
+        "CODE_PREFIX_REQUIRED": "A 3-letter product code is required.",
+        "CODE_PREFIX_INVALID": "Product code must be exactly 3 letters (A-Z).",
         "PRODUCTION_COMPANY_EN_REQUIRED": "Production company in English is required.",
         "PRODUCTION_COMPANY_AR_REQUIRED": "Production company in Arabic is required.",
         "UNIT_REQUIRED": "Unit is required.",
@@ -302,12 +399,14 @@
         "QUANTITY_REQUIRED": "Quantity must be greater than zero.",
         "PURCHASE_PRICE_REQUIRED": "Purchase price is required.",
         "SELLING_PRICE_REQUIRED": "Selling price is required.",
-        "PRODUCTION_MONTH_REQUIRED": "Production month is required.",
-        "EXPIRY_MONTH_REQUIRED": "Expiry month is required.",
+        "PRODUCTION_MONTH_REQUIRED": "Production date is required.",
+        "EXPIRY_MONTH_REQUIRED": "Expiry date is required.",
         "INVALID_MONTH_YEAR": "Enter a valid month and year.",
-        "EXPIRY_AFTER_PRODUCTION": "Expiry month must be after production month.",
+        "EXPIRY_AFTER_PRODUCTION": "Expiry date must be after production date.",
         "SUPPLIER_REQUIRED": "Supplier is required.",
         "NEW_SUPPLIER_NAMES_REQUIRED": "Supplier name in English and Arabic are required.",
+        "NEW_SUPPLIER_NAME_EN_REQUIRED": "Supplier English name is required.",
+        "NEW_SUPPLIER_NAME_AR_REQUIRED": "Supplier Arabic name is required.",
         "REQUEST_FAILED": "Request failed. Please try again."
       }
     }
@@ -358,7 +457,7 @@
       "PRODUCTION_COMPANY_EN": "Production Company English",
       "PRODUCTION_COMPANY_AR": "Production Company Arabic",
       "PRODUCT_TYPE": "Product Type",
-      "UNIT_VALUE": "Unit Value",
+      "UNIT_VALUE": "Unit Weight",
       "UNIT_TYPE": "Unit Type",
       "SELECT_UNIT_TYPE": "Select unit type",
       "TAGS": "Tags",
@@ -384,7 +483,7 @@
         "PRODUCTION_COMPANY_EN_REQUIRED": "Production company in English is required.",
         "PRODUCTION_COMPANY_AR_REQUIRED": "Production company in Arabic is required.",
         "PRODUCT_TYPE_REQUIRED": "Product type is required.",
-        "UNIT_VALUE_REQUIRED": "Unit value is required.",
+        "UNIT_VALUE_REQUIRED": "Unit weight is required.",
         "UNIT_TYPE_REQUIRED": "Unit type is required.",
         "NEW_TAG_NAME_EN_REQUIRED": "Tag name in English is required.",
         "NEW_TAG_NAME_AR_REQUIRED": "Tag name in Arabic is required.",
@@ -413,19 +512,21 @@
     "SUMMARY": {
       "TOTAL_ORDERS": "Total Orders",
       "COMPLETED_ORDERS": "Completed Orders",
-      "REFUNDED_ORDERS": "Refunded Orders",
+      "REFUNDED_ORDERS": "Returned Orders",
       "TOTAL_REVENUE": "Total Revenue"
     },
     "ACTIONS": {
       "NEW_ORDER": "New Order",
-      "EXPORT": "Export PDF",
-      "EXPORTING": "Exporting…",
+      "EXPORT": "Print",
+      "EXPORTING": "Printing…",
       "EXPORT_ENGLISH_PDF": "Export PDF (English)",
       "EXPORT_ARABIC_PDF": "Export PDF (Arabic)",
-      "EXPORT_REPORT": "Export Report",
+      "EXPORT_REPORT": "Print",
       "EXPORT_ENGLISH_REPORT": "Export English PDF",
       "EXPORT_ARABIC_REPORT": "Export Arabic PDF",
       "VIEW": "View",
+      "EDIT": "Edit",
+      "EDIT_REFUND": "Edit / Refund",
       "REFUND": "Refund"
     },
     "FILTERS": {
@@ -445,7 +546,7 @@
     },
     "STATUS": {
       "COMPLETED": "Completed",
-      "REFUNDED": "Refunded"
+      "REFUNDED": "Returned"
     },
     "EMPTY": {
       "TITLE": "No orders yet.",
@@ -493,12 +594,14 @@
       "NOTES": "Notes",
       "PRODUCT": "Product",
       "PRODUCT_SEARCH": "Search product",
+      "NO_PRODUCTS_FOUND": "No products match your search.",
       "BATCH": "Batch",
       "NO_STOCK_WARNING": "No available stock for this product.",
       "QUANTITY": "Quantity",
       "UNIT_PRICE": "Unit Price",
-      "LINE_TOTAL": "Line Total",
-      "LINE": "Line",
+      "UNIT_PRICE_PLACEHOLDER": "Enter unit price",
+      "LINE_TOTAL": "Total Amount",
+      "LINE": "Product",
       "AVAILABLE": "Available",
       "ADD_PRODUCT": "Add Product",
       "REMOVE_ROW": "Remove row",
@@ -540,8 +643,13 @@
       "TITLE": "Invoice",
       "VIEW": "View Invoice",
       "PRINT": "Print Invoice",
-      "PRINT_AR": "فاتورة",
-      "PRINT_RECEIPT": "إذن استلام بضاعة",
+      "PRINT_ONLINE_INVOICE": "Online Invoice",
+      "PRINT_WAREHOUSE_INVOICE": "Warehouse Invoice",
+      "PRINT_ONLINE_RECEIPT": "Online Goods Receipt",
+      "PRINT_WAREHOUSE_RECEIPT": "Warehouse Goods Receipt",
+      "PRINT_AR": "Online Invoice",
+      "PRINTABLE_INVOICE": "Warehouse Invoice",
+      "PRINT_RECEIPT": "Warehouse Goods Receipt",
       "INVOICE_NUMBER": "Invoice Number",
       "ORDER_DATE": "Order Date",
       "INVOICE_STATUS": "Invoice Status",
@@ -571,6 +679,7 @@
       "PAYMENT_STATUS": "Payment Status",
       "PAYMENT_METHOD": "Payment Method",
       "AMOUNT_PAID": "Amount Paid",
+      "AMOUNT_PAID_PLACEHOLDER": "Enter amount paid",
       "REMAINING_BALANCE": "Remaining Balance",
       "ERRORS": {
         "TYPE_REQUIRED": "Payment type is required.",
@@ -601,7 +710,7 @@
       "TYPE": "Refund Type",
       "TYPE_FULL": "Full Refund",
       "TYPE_PARTIAL": "Partial Refund",
-      "METHOD": "Refund Method",
+      "METHOD": "Goods Value Refund Method",
       "METHOD_ACCOUNT_ADJUSTMENT": "Account Adjustment",
       "METHOD_CASH": "Cash Refund",
       "METHOD_UNKNOWN": "Unknown",
@@ -619,7 +728,8 @@
       "HISTORY_USER": "Processed By",
       "ERRORS": {
         "REASON_REQUIRED": "Refund reason is required.",
-        "REQUEST_FAILED": "Failed to process refund. Please try again."
+        "REQUEST_FAILED": "Failed to process refund. Please try again.",
+        "ALREADY_FULLY_REFUNDED": "This order has already been fully refunded."
       }
     }
   },
@@ -700,7 +810,8 @@
       "PREVIEW_REMAINING_CREDIT": "Remaining Credit",
       "PREVIEW_EXTRA_CREDIT": "Extra Credit",
       "ERRORS": {
-        "AMOUNT_REQUIRED": "Enter an amount greater than zero."
+        "AMOUNT_REQUIRED": "Enter an amount greater than zero.",
+        "PAYMENT_DATE_REQUIRED": "Payment date is required."
       }
     },
     "LEDGER": {
@@ -732,20 +843,46 @@
     },
     "ACTIONS": {
       "VIEW": "View",
+      "EDIT": "Edit",
       "CLOSE": "Close",
       "CANCEL": "Cancel",
-      "EXPORT": "Export PDF",
-      "EXPORTING": "Exporting…",
+      "ADD_SUPPLIER": "Add Supplier",
+      "EXPORT": "Print",
+      "EXPORTING": "Printing…",
       "EXPORT_ERROR": "Unable to export suppliers report.",
       "EXPORT_ENGLISH_PDF": "Export PDF (English)",
       "EXPORT_ARABIC_PDF": "Export PDF (Arabic)",
-      "EXPORT_REPORT": "Export Report",
+      "EXPORT_REPORT": "Print",
       "EXPORT_ENGLISH_REPORT": "Export English Report",
       "EXPORT_ARABIC_REPORT": "Export Arabic Report"
     },
     "EMPTY": {
       "NO_SUPPLIERS": "No suppliers found.",
       "FILTERED": "No suppliers match the current search."
+    },
+    "MODAL": {
+      "TITLE": "Add Supplier",
+      "TITLE_EDIT": "Edit Supplier",
+      "SUBTITLE": "Create a supplier account with bilingual name and contact details.",
+      "SUBTITLE_EDIT": "Update supplier name and contact details.",
+      "SECTION": "Supplier Details",
+      "NAME_EN": "Supplier Name (English)",
+      "NAME_AR": "Supplier Name (Arabic)",
+      "PHONE": "Phone Number",
+      "ADDRESS": "Address",
+      "SAVE": "Save Supplier",
+      "SAVE_CHANGES": "Save Changes",
+      "CANCEL": "Cancel",
+      "ERRORS": {
+        "NAME_EN_REQUIRED": "English name is required.",
+        "NAME_AR_REQUIRED": "Arabic name is required.",
+        "REQUEST_FAILED": "Failed to create supplier. Please try again.",
+        "UPDATE_FAILED": "Failed to update supplier. Please try again."
+      }
+    },
+    "SUCCESS": {
+      "CREATED": "Supplier created successfully.",
+      "UPDATED": "Supplier updated successfully."
     }
   },
   "CLIENTS": {
@@ -828,21 +965,47 @@
     "ACTIONS": {
       "VIEW": "View",
       "VIEW_PROFILE": "View Profile",
-      "EXPORT": "Export",
-      "EXPORT_REPORT": "Export Report",
+      "EDIT": "Edit",
+      "ADD_CLIENT": "Add Client",
+      "EXPORT": "Print",
+      "EXPORT_REPORT": "Print",
       "EXPORT_ENGLISH_PDF": "Export English PDF",
       "EXPORT_ARABIC_PDF": "Export Arabic PDF",
       "EXPORT_ENGLISH_REPORT": "English Report",
       "EXPORT_ARABIC_REPORT": "Arabic Report",
-      "EXPORTING": "Exporting...",
+      "EXPORTING": "Printing…",
       "EXPORT_ERROR": "Unable to generate PDF report.",
-      "CLOSE": "Close",
-      "EDIT_SOON": "Edit (coming soon)"
+      "CLOSE": "Close"
+    },
+    "MODAL": {
+      "TITLE": "Add Client",
+      "TITLE_EDIT": "Edit Client",
+      "SUBTITLE": "Create a client account with bilingual name and contact details.",
+      "SUBTITLE_EDIT": "Update client name and contact details.",
+      "SECTION": "Client Details",
+      "NAME_EN": "Client Name English",
+      "NAME_AR": "Client Name Arabic",
+      "PHONE": "Phone Number",
+      "ADDRESS": "Address",
+      "SAVE": "Save Client",
+      "SAVE_CHANGES": "Save Changes",
+      "CANCEL": "Cancel",
+      "ERRORS": {
+        "NAME_EN_REQUIRED": "English name is required.",
+        "NAME_AR_REQUIRED": "Arabic name is required.",
+        "PHONE_REQUIRED": "Phone number is required.",
+        "REQUEST_FAILED": "Failed to create client. Please try again.",
+        "UPDATE_FAILED": "Failed to update client. Please try again."
+      }
     },
     "EMPTY": {
       "NO_CLIENTS": "No clients found.",
       "FILTERED": "No clients match your search.",
       "TITLE": "No clients found."
+    },
+    "SUCCESS": {
+      "CREATED": "Client created successfully.",
+      "UPDATED": "Client updated successfully."
     }
   },
   "PAYMENTS": {
@@ -855,8 +1018,8 @@
       "PAYMENTS_COUNT": "Number of Payments"
     },
     "ACTIONS": {
-      "EXPORT": "Export PDF",
-      "EXPORTING": "Exporting…",
+      "EXPORT": "Print",
+      "EXPORTING": "Printing…",
       "EXPORT_ENGLISH_PDF": "Export PDF (English)",
       "EXPORT_ARABIC_PDF": "Export PDF (Arabic)",
       "EXPORT_ENGLISH_REPORT": "Export English Report",
@@ -943,7 +1106,8 @@
       "ERRORS": {
         "CLIENT_REQUIRED": "Please select a client.",
         "AMOUNT_REQUIRED": "Enter an amount greater than zero.",
-        "METHOD_REQUIRED": "Please select a payment method."
+        "METHOD_REQUIRED": "Please select a payment method.",
+        "LOAD_CLIENTS_FAILED": "Unable to load clients."
       }
     },
     "VIEW": {
@@ -955,7 +1119,10 @@
     },
     "ERRORS": {
       "LOAD_FAILED": "Unable to load payments.",
-      "EXPORT_FAILED": "Unable to export payments report."
+      "EXPORT_FAILED": "Unable to export payments report.",
+      "REFUNDED_ORDER": "Refunded orders cannot receive payments.",
+      "ORDER_FULLY_PAID": "This order is already fully paid.",
+      "CLIENT_MISMATCH": "Payment client does not match the order client."
     }
   },
   "TREASURY": {
@@ -971,8 +1138,7 @@
     },
     "ACTIONS": {
       "REFRESH": "Refresh",
-      "EXPORT_EXCEL": "Export Excel",
-      "EXPORT_PDF": "Export PDF",
+      "EXPORT_PDF": "Print",
       "ADD_DEPOSIT": "Add Deposit",
       "ADD_WITHDRAWAL": "Add Withdrawal",
       "SET_OPENING_BALANCE": "Set Opening Balance",
@@ -1016,7 +1182,16 @@
       "DESCRIPTION": "Description",
       "REASON": "Reason",
       "NOTES": "Notes",
-      "OPENING_BALANCE": "Opening Balance"
+      "OPENING_BALANCE": "Opening Balance",
+      "ERRORS": {
+        "AMOUNT_REQUIRED": "Amount is required.",
+        "AMOUNT_MIN": "Amount must be greater than zero.",
+        "DATE_REQUIRED": "Date is required.",
+        "DESCRIPTION_REQUIRED": "Description is required.",
+        "REASON_REQUIRED": "Reason is required.",
+        "OPENING_BALANCE_REQUIRED": "Opening balance is required.",
+      "AMOUNT_EXCEEDS_BALANCE": "Withdrawal amount exceeds the current treasury balance."
+      }
     },
     "PIN": {
       "TITLE": "Treasury Access",
@@ -1057,7 +1232,9 @@
     "ERRORS": {
       "LOAD_FAILED": "Unable to load treasury data.",
       "PIN_REQUIRED": "Treasury PIN verification is required.",
-      "EXPORT_FAILED": "Failed to export treasury PDF. Please try again."
+      "EXPORT_FAILED": "Failed to export treasury PDF. Please try again.",
+      "INVALID_PIN": "Invalid treasury PIN.",
+      "CURRENT_PIN_INCORRECT": "Current PIN is incorrect."
     }
   },
   "ACTIVITY_LOG": {
@@ -1220,9 +1397,13 @@
     "ERRORS": {
       "LOAD_FAILED": "Unable to load users. Please try again.",
       "SAVE_FAILED": "Unable to save user. Please try again.",
+      "USERNAME_EXISTS": "Username already exists.",
       "DISABLE_FAILED": "Unable to disable user. Please try again.",
       "ENABLE_FAILED": "Unable to enable user. Please try again.",
-      "RESET_PASSWORD_FAILED": "Unable to reset password. Please try again."
+      "RESET_PASSWORD_FAILED": "Unable to reset password. Please try again.",
+      "ALREADY_DISABLED": "User is already disabled.",
+      "ALREADY_ACTIVE": "User is already active.",
+      "CANNOT_DISABLE_SELF": "You cannot disable your own account."
     },
     "EMPTY": {
       "NO_USERS": "No users found.",

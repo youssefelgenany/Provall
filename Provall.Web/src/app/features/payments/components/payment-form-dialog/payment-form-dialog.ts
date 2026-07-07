@@ -11,7 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatOptionModule } from '@angular/material/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
 import { FormDialogGrid } from '../../../../shared/components/form-dialog/form-dialog-grid';
@@ -22,6 +22,7 @@ import { Client } from '../../../clients/models/clients.models';
 import { ClientsService } from '../../../clients/services/clients.service';
 import { formatCurrency } from '../../../clients/utils/currency-format.util';
 import { LanguageService } from '../../../../core/services/language.service';
+import { resolveLocalizedApiErrorMessage } from '../../../../core/utils/api-error.util';
 import {
   PaymentFormDialogData,
   PaymentFormDialogResult,
@@ -54,6 +55,7 @@ export class PaymentFormDialog implements OnInit {
   private readonly paymentsService = inject(PaymentsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly languageService = inject(LanguageService);
+  private readonly translate = inject(TranslateService);
   protected readonly data = inject<PaymentFormDialogData>(MAT_DIALOG_DATA);
 
   protected readonly loadingClients = signal(true);
@@ -208,7 +210,10 @@ export class PaymentFormDialog implements OnInit {
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
         next: () => this.dialogRef.close({ saved: true }),
-        error: (error: Error) => this.apiError.set(error.message)
+        error: (error: Error) =>
+          this.apiError.set(
+            resolveLocalizedApiErrorMessage(error, this.translate, 'COMMON.ERRORS.REQUEST_FAILED')
+          )
       });
   }
 
@@ -223,7 +228,8 @@ export class PaymentFormDialog implements OnInit {
       )
       .subscribe({
         next: (rows) => this.clients.set(rows),
-        error: () => this.apiError.set('Unable to load clients.')
+        error: () =>
+          this.apiError.set(this.translate.instant('PAYMENTS.FORM.ERRORS.LOAD_CLIENTS_FAILED'))
       });
   }
 }

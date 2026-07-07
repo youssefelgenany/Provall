@@ -5,7 +5,7 @@
     </div>
   } @else if (loadError() || !row()) {
     <div class="report-print-page__error">
-      {{ lang() === 'ar' ? 'تعذر تحميل تقرير المنتج.' : 'Unable to load product report.' }}
+      {{ lang() === 'ar' ? 'تعذر تحميل تقرير منتج المخزن.' : 'Unable to load product report.' }}
     </div>
   } @else {
     <app-inventory-product-report-printable

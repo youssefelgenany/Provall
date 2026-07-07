@@ -19,14 +19,14 @@
         <input
           class="inventory-search__input"
           type="search"
-          placeholder="Search inventory items..."
+          [placeholder]="'inventory.search.placeholder' | translate"
           [formControl]="searchControl"
-          aria-label="Search inventory items" />
+          [attr.aria-label]="'inventory.search.ariaLabel' | translate" />
       </div>
 
       @if (filteredProducts().length === 0) {
         <div class="inventory-page__state">
-          <app-page-state kind="empty" message="No products match your search." />
+          <app-page-state kind="empty" [messageKey]="'inventory.empty.noMatch'" />
         </div>
       } @else {
         <ul class="inventory-list">
@@ -47,16 +47,16 @@
 
                 <dl class="inventory-card__details">
                   <div class="inventory-card__detail">
-                    <dt>Product Type</dt>
+                    <dt>{{ 'inventory.card.productType' | translate }}</dt>
                     <dd>{{ productTypeName(product) }}</dd>
                   </div>
                   <div class="inventory-card__detail">
-                    <dt>Current Stock</dt>
-                    <dd>{{ product.totalStock | number }}</dd>
+                    <dt>{{ 'inventory.card.currentStock' | translate }}</dt>
+                    <dd>{{ product.totalStock | localizeNumber }}</dd>
                   </div>
                   <div class="inventory-card__detail">
-                    <dt>Unit</dt>
-                    <dd>{{ product.unit }}</dd>
+                    <dt>{{ 'inventory.card.unit' | translate }}</dt>
+                    <dd>{{ product.unit | localizeUnit }}</dd>
                   </div>
                 </dl>
 
@@ -67,7 +67,7 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M12 5v14M5 12h14" stroke-linecap="round" />
                   </svg>
-                  Add Batch
+                  {{ 'inventory.card.addBatch' | translate }}
                 </button>
               </article>
             </li>
@@ -78,7 +78,7 @@
       <button
         class="inventory-fab"
         type="button"
-        aria-label="Create new inventory product"
+        [attr.aria-label]="'inventory.fab.ariaLabel' | translate"
         (click)="openAddProduct()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M12 5v14M5 12h14" stroke-linecap="round" />

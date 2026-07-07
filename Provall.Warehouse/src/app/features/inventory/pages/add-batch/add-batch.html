@@ -1,6 +1,6 @@
 <section class="provall-page provall-page--no-nav">
   <div class="provall-back-row">
-    <button class="provall-back-button" type="button" (click)="goBack()">← Back</button>
+    <button class="provall-back-button" type="button" (click)="goBack()">{{ 'common.back' | translate }}</button>
   </div>
 
   @if (loading()) {
@@ -10,9 +10,9 @@
   } @else if (product()) {
     <form class="batch-form" [formGroup]="form" (submit)="$event.preventDefault(); save()">
       <label class="batch-form__field">
-        <span>Supplier</span>
+        <span>{{ 'inventory.batch.supplier' | translate }}</span>
         <select formControlName="supplierId" [disabled]="showNewSupplier()">
-          <option value="">Select supplier</option>
+          <option value="">{{ 'inventory.batch.selectSupplierOption' | translate }}</option>
           @for (supplier of suppliers(); track supplier.supplierId) {
             <option [value]="supplier.supplierId">{{ supplierLabel(supplier) }}</option>
           }
@@ -20,41 +20,44 @@
       </label>
 
       <button class="batch-form__link" type="button" (click)="toggleNewSupplier()">
-        {{ showNewSupplier() ? 'Use existing supplier' : 'Create new supplier' }}
+        {{ showNewSupplier() ? ('inventory.batch.useExistingSupplier' | translate) : ('inventory.batch.createNewSupplier' | translate) }}
       </button>
 
       @if (showNewSupplier()) {
-        <app-provall-input label="Supplier English Name" formControlName="newSupplierNameEn" />
-        <app-provall-input label="Supplier Arabic Name" formControlName="newSupplierNameAr" />
-        <app-provall-input label="Phone (optional)" formControlName="newSupplierPhone" />
-        <app-provall-input label="Address (optional)" formControlName="newSupplierAddress" />
+        <app-provall-input [label]="'inventory.batch.supplierNameEn' | translate" formControlName="newSupplierNameEn" />
+        <app-provall-input [label]="'inventory.batch.supplierNameAr' | translate" formControlName="newSupplierNameAr" />
+        <app-provall-input [label]="'common.phoneOptional' | translate" formControlName="newSupplierPhone" />
+        <app-provall-input [label]="'common.addressOptional' | translate" formControlName="newSupplierAddress" />
       }
 
       <app-provall-input
-        label="Purchase Reference"
-        placeholder="Batch / purchase reference"
+        [label]="'inventory.batch.purchaseReference' | translate"
+        [placeholder]="'inventory.batch.purchaseReferencePlaceholder' | translate"
         formControlName="batchNumber" />
-      <app-provall-input label="Quantity" type="number" placeholder="100" formControlName="quantity" />
+      <app-provall-input [label]="'common.quantity' | translate" type="number" placeholder="100" formControlName="quantity" />
       <app-provall-input
-        label="Selling Price"
+        [label]="'inventory.batch.sellingPrice' | translate"
         type="number"
         placeholder="0.00"
         formControlName="sellingPrice" />
       <app-provall-input
-        label="Manufacturing Date (MM/YYYY)"
-        placeholder="06/2026"
+        [label]="'inventory.batch.manufacturingDate' | translate"
+        [placeholder]="'inventory.batch.productionDatePlaceholder' | translate"
         formControlName="productionDate" />
-      <app-provall-input label="Expiry Date (MM/YYYY)" placeholder="12/2027" formControlName="expiryDate" />
+      <app-provall-input
+        [label]="'inventory.batch.expiryDate' | translate"
+        [placeholder]="'inventory.batch.expiryDatePlaceholder' | translate"
+        formControlName="expiryDate" />
 
       @if (saveError()) {
         <p class="batch-form__error">{{ saveError() }}</p>
       }
 
       <button class="batch-form__submit" type="submit" [disabled]="saving()">
-        {{ saving() ? 'Saving…' : 'Save Batch' }}
+        {{ saving() ? ('inventory.batch.saving' | translate) : ('inventory.batch.save' | translate) }}
       </button>
     </form>
   } @else {
-    <app-page-state kind="empty" message="Product not found." />
+    <app-page-state kind="empty" [messageKey]="'inventory.product.notFound'" />
   }
 </section>

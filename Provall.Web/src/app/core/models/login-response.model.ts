@@ -1,6 +1,6 @@
 export interface LoginResponse {
   userId: number;
-  email: string;
+  email: string | null;
   role: string;
   token: string;
 }

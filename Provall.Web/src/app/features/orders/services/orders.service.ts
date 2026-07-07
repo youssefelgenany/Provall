@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { forkJoin, Observable, map } from 'rxjs';
+import { forkJoin, Observable, map, of, catchError } from 'rxjs';
 
 import { ApiService } from '../../../core/services/api.service';
 import { ProductInventory } from '../../inventory/models/inventory.models';
@@ -8,25 +8,31 @@ import {
   CreateClientRequest,
   CreateOrderRequest,
   Order,
-  UpdateOrderRequest
+  UpdateOrderRequest,
+  WarehouseCreateOrderRequest
 } from '../models/orders.models';
 import { normalizeClient, normalizeOrder } from '../utils/orders-api.util';
+import { RefundsService } from './refunds.service';
+import { Refund } from '../models/refunds.models';
 
 @Injectable({
   providedIn: 'root'
 })
 export class OrdersService {
   private readonly api = inject(ApiService);
+  private readonly refundsService = inject(RefundsService);
 
   loadOrdersPageData(): Observable<{
     orders: Order[];
     clients: ClientOption[];
     products: ProductInventory[];
+    refunds: Refund[];
   }> {
     return forkJoin({
       orders: this.getOrders(),
       clients: this.getClients(),
-      products: this.getProducts()
+      products: this.getProducts(),
+      refunds: this.refundsService.getAll().pipe(catchError(() => of([] as Refund[])))
     });
   }
 
@@ -62,6 +68,12 @@ export class OrdersService {
 
   createOrder(request: CreateOrderRequest): Observable<Order> {
     return this.api.post<unknown>('orders', request).pipe(map((r) => normalizeOrder(this.unwrap(r))));
+  }
+
+  createWarehouseOrder(request: WarehouseCreateOrderRequest): Observable<Order> {
+    return this.api
+      .post<unknown>('orders/warehouse', request)
+      .pipe(map((r) => normalizeOrder(this.unwrap(r))));
   }
 
   updateOrder(id: number, request: UpdateOrderRequest): Observable<Order> {

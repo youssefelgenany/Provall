@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 
+import { systemPath } from '../../../core/constants/app-paths';
 import { PdfExportLanguage } from '../../clients/models/pdf-export.models';
 import { toPrintLang } from '../../clients/utils/print-lang.util';
 import { TreasurySummary, TreasuryTransaction } from '../models/treasury.models';
@@ -29,7 +30,7 @@ export class TreasuryStatementPrintService {
         exportedAt: new Date().toISOString()
       } satisfies TreasuryStatementPrintPayload)
     );
-    window.open(`/treasury/export/${toPrintLang(language)}?print=1`, '_blank', 'noopener,noreferrer');
+    window.open(systemPath(`/treasury/export/${toPrintLang(language)}?print=1`), '_blank', 'noopener,noreferrer');
   }
 
   readPayload(): TreasuryStatementPrintPayload | null {

@@ -15,7 +15,8 @@ public class CreateUserDtoValidator : AbstractValidator<CreateUserDto>
         RuleFor(x => x.Email)
             .NotEmpty()
             .EmailAddress()
-            .MaximumLength(256);
+            .MaximumLength(256)
+            .When(x => string.Equals(x.Role, AppRoles.Admin, StringComparison.Ordinal));
 
         RuleFor(x => x.Password)
             .NotEmpty()

@@ -18,13 +18,21 @@ import { OrderSuccessDialogData, OrderSuccessDialogResult } from '../../models/o
       <p class="order-success__subtitle">{{ data.order.orderNumber }}</p>
       <div class="order-success__actions">
         <button type="button" mat-stroked-button (click)="close()">{{ 'ORDERS.SUCCESS.CLOSE' | translate }}</button>
-        <button type="button" mat-stroked-button (click)="printArabic()">
+        <button type="button" mat-stroked-button (click)="printOnlineInvoice()">
           <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
-          {{ 'ORDERS.INVOICE.PRINT_AR' | translate }}
+          {{ 'ORDERS.INVOICE.PRINT_ONLINE_INVOICE' | translate }}
         </button>
-        <button type="button" mat-flat-button color="primary" (click)="printGoodsReceipt()">
+        <button type="button" mat-stroked-button (click)="printWarehouseInvoice()">
           <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
-          {{ 'ORDERS.INVOICE.PRINT_RECEIPT' | translate }}
+          {{ 'ORDERS.INVOICE.PRINT_WAREHOUSE_INVOICE' | translate }}
+        </button>
+        <button type="button" mat-stroked-button (click)="printOnlineReceipt()">
+          <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+          {{ 'ORDERS.INVOICE.PRINT_ONLINE_RECEIPT' | translate }}
+        </button>
+        <button type="button" mat-flat-button color="primary" (click)="printWarehouseReceipt()">
+          <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+          {{ 'ORDERS.INVOICE.PRINT_WAREHOUSE_RECEIPT' | translate }}
         </button>
       </div>
     </div>
@@ -33,7 +41,7 @@ import { OrderSuccessDialogData, OrderSuccessDialogResult } from '../../models/o
     .order-success {
       padding: 1.75rem;
       text-align: center;
-      max-width: 480px;
+      max-width: 560px;
     }
 
     .order-success__icon-wrap mat-icon {
@@ -57,10 +65,14 @@ import { OrderSuccessDialogData, OrderSuccessDialogResult } from '../../models/o
     }
 
     .order-success__actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.5rem;
+      justify-items: stretch;
+    }
+
+    .order-success__actions button:first-child {
+      grid-column: 1 / -1;
     }
   `
 })
@@ -72,11 +84,19 @@ export class OrderSuccessDialog {
     this.dialogRef.close({ action: 'close' });
   }
 
-  printArabic(): void {
-    this.dialogRef.close({ action: 'print-ar' });
+  printOnlineInvoice(): void {
+    this.dialogRef.close({ action: 'print-online-invoice' });
   }
 
-  printGoodsReceipt(): void {
-    this.dialogRef.close({ action: 'print-receipt' });
+  printWarehouseInvoice(): void {
+    this.dialogRef.close({ action: 'print-warehouse-invoice' });
+  }
+
+  printOnlineReceipt(): void {
+    this.dialogRef.close({ action: 'print-online-receipt' });
+  }
+
+  printWarehouseReceipt(): void {
+    this.dialogRef.close({ action: 'print-warehouse-receipt' });
   }
 }

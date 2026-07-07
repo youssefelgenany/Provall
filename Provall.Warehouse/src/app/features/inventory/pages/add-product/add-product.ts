@@ -3,15 +3,17 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs/operators';
 
+import { TranslationService } from '../../../../core/i18n/translation.service';
 import { resolveLoadFailure } from '../../../../core/utils/network.util';
 import { PageState } from '../../../../shared/components/page-state/page-state';
 import { ProvallInput } from '../../../../shared/components/provall-input/provall-input';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { ProductType } from '../../models/inventory.models';
 import { InventoryService } from '../../services/inventory-data.service';
 
 @Component({
   selector: 'app-add-product',
-  imports: [ReactiveFormsModule, PageState, ProvallInput],
+  imports: [ReactiveFormsModule, PageState, ProvallInput, TranslatePipe],
   templateUrl: './add-product.html',
   styleUrl: '../add-batch/batch-form.scss'
 })
@@ -19,6 +21,7 @@ export class AddProduct implements OnInit {
   private readonly router = inject(Router);
   private readonly inventoryService = inject(InventoryService);
   private readonly fb = inject(FormBuilder);
+  private readonly i18n = inject(TranslationService);
 
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
@@ -74,7 +77,7 @@ export class AddProduct implements OnInit {
         },
         error: (error) => {
           this.saveError.set(
-            error instanceof Error ? error.message : 'Unable to create product. Please try again.'
+            error instanceof Error ? error.message : this.i18n.t('inventory.product.saveError')
           );
         }
       });

@@ -7,10 +7,10 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs/operators';
 
+import { SnackbarService } from '../../core/services/snackbar.service';
 import { ProvallDatePicker } from '../../shared/components/form-dialog/provall-date-picker';
 import {
   AUDIT_ACTION_TYPES,
@@ -33,7 +33,6 @@ import { auditActionTypeKey, auditEntityTypeKey } from './utils/activity-log-api
     MatOptionModule,
     MatProgressBarModule,
     MatSelectModule,
-    MatSnackBarModule,
     ProvallDatePicker,
     TranslatePipe
   ],
@@ -43,8 +42,7 @@ import { auditActionTypeKey, auditEntityTypeKey } from './utils/activity-log-api
 export class ActivityLog implements OnInit {
   private readonly activityLogService = inject(ActivityLogService);
   private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly translate = inject(TranslateService);
+  private readonly snackbar = inject(SnackbarService);
 
   protected readonly loading = signal(false);
   protected readonly loadError = signal(false);
@@ -143,8 +141,9 @@ export class ActivityLog implements OnInit {
     this.activityLogService.getAuditLogs(this.buildFilter()).subscribe({
       next: (logs) => this.logs.set(logs),
       error: () => {
-        this.snackBar.open(this.translate.instant('ACTIVITY_LOG.ERRORS.LOAD_FAILED'), 'Close', {
-          duration: 4000
+        this.snackbar.show('ACTIVITY_LOG.ERRORS.LOAD_FAILED', undefined, {
+          duration: 4000,
+          withCloseAction: true
         });
       }
     });

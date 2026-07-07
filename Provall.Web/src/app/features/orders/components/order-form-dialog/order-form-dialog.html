@@ -26,10 +26,12 @@
                 [value]="clientSearch()"
                 (input)="clientSearch.set($any($event.target).value)"
               />
-              <button type="button" mat-stroked-button class="client-picker__add" (click)="openCreateClient()">
-                <mat-icon fontSet="material-symbols-outlined">person_add</mat-icon>
-                {{ 'ORDERS.MODAL.ADD_NEW_CLIENT' | translate }}
-              </button>
+              @if (!isSimplifiedView()) {
+                <button type="button" mat-stroked-button class="client-picker__add" (click)="openCreateClient()">
+                  <mat-icon fontSet="material-symbols-outlined">person_add</mat-icon>
+                  {{ 'ORDERS.MODAL.ADD_NEW_CLIENT' | translate }}
+                </button>
+              }
             </div>
 
             <div class="client-picker__list" role="listbox" [attr.aria-label]="'ORDERS.MODAL.CLIENT' | translate">
@@ -125,24 +127,15 @@
                   [controlId]="'order-product-' + i"
                   [error]="lineHasError(i, 'productInventoryId') ? ('ORDERS.MODAL.ERRORS.PRODUCT_REQUIRED' | translate) : null"
                 >
-                  <input
-                    type="search"
-                    class="provall-field__control order-line__search"
+                  <provall-searchable-select
+                    [controlId]="'order-product-' + i"
                     [placeholder]="'ORDERS.MODAL.PRODUCT_SEARCH' | translate"
-                    [value]="productSearchFor(i)"
-                    (input)="setProductSearch(i, $any($event.target).value)"
-                  />
-                  <mat-select
-                    [id]="'order-product-' + i"
-                    class="provall-field__control order-line__mat-select"
-                    [class.provall-field__control--error]="lineHasError(i, 'productInventoryId')"
+                    [emptyLabel]="'ORDERS.MODAL.NO_PRODUCTS_FOUND' | translate"
+                    [hasError]="lineHasError(i, 'productInventoryId')"
+                    [options]="productOptionsFor(i)"
                     formControlName="productInventoryId"
-                    (selectionChange)="onProductChange(i)"
-                  >
-                    @for (product of filteredProducts(i); track product.productInventoryId) {
-                      <mat-option [value]="product.productInventoryId">{{ productLabel(product) }}</mat-option>
-                    }
-                  </mat-select>
+                    (selected)="onProductChange(i)"
+                  />
                 </provall-form-field>
 
                 <provall-form-field
@@ -177,9 +170,11 @@
                     class="provall-field__control"
                     [class.provall-field__control--error]="lineHasError(i, 'unitPrice')"
                     type="number"
-                    min="0"
+                    min="0.01"
                     step="0.01"
+                    [placeholder]="'ORDERS.MODAL.UNIT_PRICE_PLACEHOLDER' | translate"
                     formControlName="unitPrice"
+                    (focus)="clearZeroOnFocus('unitPrice', i)"
                   />
                 </provall-form-field>
 
@@ -222,8 +217,8 @@
         </div>
       </section>
 
-      @if (!isEditMode) {
-        <provall-form-dialog-section [title]="'ORDERS.MODAL.SECTIONS.PAYMENT' | translate">
+      @if (!isSimplifiedView()) {
+      <provall-form-dialog-section [title]="'ORDERS.MODAL.SECTIONS.PAYMENT' | translate">
           <div class="order-section-card provall-surface provall-surface--static">
             <provall-form-dialog-grid>
               <provall-form-field
@@ -273,7 +268,9 @@
                     min="0.01"
                     [max]="grandTotal() - 0.01"
                     step="0.01"
+                    [placeholder]="'ORDERS.PAYMENT.AMOUNT_PAID_PLACEHOLDER' | translate"
                     formControlName="amountPaid"
+                    (focus)="clearZeroOnFocus('amountPaid')"
                   />
                 </provall-form-field>
               }

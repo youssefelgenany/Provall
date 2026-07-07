@@ -10,9 +10,9 @@
   } @else if (summary(); as data) {
     <div class="dashboard__content">
       <article class="dash-card dash-card--hero">
-        <p class="dash-card__label">Total Stock Units</p>
-        <p class="dash-card__value dash-card__value--hero">{{ data.totalStockUnits | number }}</p>
-        <p class="dash-card__hint">Current warehouse inventory quantity</p>
+        <p class="dash-card__label">{{ 'dashboard.totalStockUnits' | translate }}</p>
+        <p class="dash-card__value dash-card__value--hero">{{ data.totalStockUnits | localizeNumber }}</p>
+        <p class="dash-card__hint">{{ 'dashboard.totalStockHint' | translate }}</p>
       </article>
 
       <div class="dashboard__grid-2">
@@ -23,9 +23,9 @@
               <path d="M3.3 7 12 12l8.7-5M12 22V12" />
             </svg>
           </div>
-          <p class="dash-card__label">Low Stock</p>
-          <p class="dash-card__value dash-card__value--warning">{{ lowStock().length }}</p>
-          <p class="dash-card__hint">Items</p>
+          <p class="dash-card__label">{{ 'dashboard.lowStock' | translate }}</p>
+          <p class="dash-card__value dash-card__value--warning">{{ lowStock().length | localizeNumber }}</p>
+          <p class="dash-card__hint">{{ 'dashboard.lowStockHint' | translate }}</p>
         </article>
 
         <article class="dash-card dash-card--metric" (click)="openExpiring()">
@@ -35,9 +35,9 @@
               <path d="M12 6v6l4 2" stroke-linecap="round" />
             </svg>
           </div>
-          <p class="dash-card__label">Expiring Soon</p>
-          <p class="dash-card__value dash-card__value--danger">{{ expiring().length }}</p>
-          <p class="dash-card__hint">Batches</p>
+          <p class="dash-card__label">{{ 'dashboard.expiringSoon' | translate }}</p>
+          <p class="dash-card__value dash-card__value--danger">{{ expiring().length | localizeNumber }}</p>
+          <p class="dash-card__hint">{{ 'dashboard.expiringHint' | translate }}</p>
         </article>
       </div>
 
@@ -51,15 +51,15 @@
           </svg>
         </div>
         <div>
-          <p class="dash-card__label">Products</p>
-          <p class="dash-card__value">{{ data.totalInventoryProducts | number }}</p>
-          <p class="dash-card__hint">Active inventory products</p>
+          <p class="dash-card__label">{{ 'dashboard.products' | translate }}</p>
+          <p class="dash-card__value">{{ data.totalInventoryProducts | localizeNumber }}</p>
+          <p class="dash-card__hint">{{ 'dashboard.productsHint' | translate }}</p>
         </div>
       </article>
 
       @if (lowStock().length > 0 || expiring().length > 0) {
         <section class="dashboard__section">
-          <h2 class="dashboard__section-title">Notifications</h2>
+          <h2 class="dashboard__section-title">{{ 'dashboard.notifications' | translate }}</h2>
 
           @if (lowStock().length > 0) {
             <article class="dash-alert dash-alert--warning" (click)="openLowStock()">
@@ -70,10 +70,12 @@
                 </svg>
               </div>
               <div class="dash-alert__body">
-                <p class="dash-alert__label">Low Stock Alerts</p>
-                <p class="dash-alert__value">{{ lowStock().length }} products need attention</p>
+                <p class="dash-alert__label">{{ 'dashboard.lowStockAlerts' | translate }}</p>
+                <p class="dash-alert__value">
+                  {{ 'dashboard.lowStockAlertCount' | translate: { count: (lowStock().length | localizeNumber) } }}
+                </p>
               </div>
-              <span class="dash-alert__action">Review ›</span>
+              <span class="dash-alert__action">{{ 'dashboard.review' | translate }}</span>
             </article>
           }
 
@@ -86,10 +88,12 @@
                 </svg>
               </div>
               <div class="dash-alert__body">
-                <p class="dash-alert__label">Expiring Products</p>
-                <p class="dash-alert__value">{{ expiring().length }} batches expiring soon</p>
+                <p class="dash-alert__label">{{ 'dashboard.expiringProducts' | translate }}</p>
+                <p class="dash-alert__value">
+                  {{ 'dashboard.expiringAlertCount' | translate: { count: (expiring().length | localizeNumber) } }}
+                </p>
               </div>
-              <span class="dash-alert__action">Review ›</span>
+              <span class="dash-alert__action">{{ 'dashboard.review' | translate }}</span>
             </article>
           }
         </section>
@@ -97,13 +101,15 @@
 
       <section class="dashboard__section">
         <div class="dashboard__section-head">
-          <h2 class="dashboard__section-title">Recent Activity</h2>
-          <button class="dashboard__section-link" type="button" (click)="openOrders()">View All</button>
+          <h2 class="dashboard__section-title">{{ 'dashboard.recentActivity' | translate }}</h2>
+          <button class="dashboard__section-link" type="button" (click)="openOrders()">
+            {{ 'dashboard.viewAll' | translate }}
+          </button>
         </div>
 
         @if (activities().length === 0) {
           <article class="dash-card dash-card--empty">
-            <p>No recent activity yet.</p>
+            <p>{{ 'dashboard.noActivity' | translate }}</p>
           </article>
         } @else {
           <div class="activity-list">
@@ -134,10 +140,10 @@
                   <div class="activity-item__top">
                     <p class="activity-item__title">{{ item.title }}</p>
                     <span class="activity-item__badge activity-item__badge--{{ item.statusTone }}">
-                      • {{ item.statusLabel }}
+                      • {{ item.statusLabelKey | translate }}
                     </span>
                   </div>
-                  <p class="activity-item__desc">{{ item.description }}</p>
+                  <p class="activity-item__desc">{{ item.descriptionKey | translate: item.descriptionParams }}</p>
                   <p class="activity-item__time">{{ relativeTime(item.createdAt) }}</p>
                 </div>
               </article>

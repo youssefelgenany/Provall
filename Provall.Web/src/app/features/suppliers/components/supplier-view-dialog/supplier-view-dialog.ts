@@ -5,12 +5,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { finalize, forkJoin } from 'rxjs';
 
+import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { LanguageService } from '../../../../core/services/language.service';
+import { AuthService } from '../../../../core/services/auth.service';
 import { getLocalizedProductName } from '../../../../core/utils/localized-name.util';
 import { FormDialogShell } from '../../../../shared/components/form-dialog/form-dialog-shell';
 import { PdfExportLanguage } from '../../../clients/models/pdf-export.models';
@@ -48,7 +49,6 @@ interface FinancialCard {
     MatMenuModule,
     MatPaginatorModule,
     MatProgressSpinnerModule,
-    MatSnackBarModule,
     MatTooltipModule,
     TranslatePipe,
     FormDialogShell
@@ -61,10 +61,12 @@ export class SupplierViewDialog implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly suppliersService = inject(SuppliersService);
   private readonly suppliersExport = inject(SuppliersExportService);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly translate = inject(TranslateService);
+  private readonly snackbar = inject(SnackbarService);
   private readonly languageService = inject(LanguageService);
+  private readonly authService = inject(AuthService);
   protected readonly data = inject<SupplierViewDialogData>(MAT_DIALOG_DATA);
+
+  protected readonly isSimplifiedView = computed(() => this.authService.isWarehouseManager());
 
   protected readonly loading = signal(true);
   protected readonly exporting = signal(false);
@@ -229,9 +231,7 @@ export class SupplierViewDialog implements OnInit {
       .afterClosed()
       .subscribe((saved) => {
         if (saved) {
-          this.snackBar.open(this.translate.instant('SUPPLIERS.PAYMENTS.SUCCESS'), 'Close', {
-            duration: 3000
-          });
+          this.snackbar.showSuccess('SUPPLIERS.PAYMENTS.SUCCESS');
           this.loadProfile();
         }
       });
@@ -250,8 +250,9 @@ export class SupplierViewDialog implements OnInit {
       .pipe(finalize(() => this.exporting.set(false)))
       .subscribe({
         error: () => {
-          this.snackBar.open(this.translate.instant('SUPPLIERS.ACTIONS.EXPORT_ERROR'), 'Close', {
-            duration: 4000
+          this.snackbar.show('SUPPLIERS.ACTIONS.EXPORT_ERROR', undefined, {
+            duration: 4000,
+            withCloseAction: true
           });
         }
       });
@@ -276,6 +277,25 @@ export class SupplierViewDialog implements OnInit {
   private loadProfile(): void {
     this.loading.set(true);
     this.loadError.set(false);
+
+    if (this.isSimplifiedView()) {
+      this.suppliersService
+        .getSupplier(this.data.supplierId)
+        .pipe(finalize(() => this.loading.set(false)))
+        .subscribe({
+          next: (supplier) => {
+            this.supplier.set(supplier);
+          },
+          error: () => {
+            this.loadError.set(true);
+            if (this.data.supplier) {
+              this.supplier.set(this.data.supplier);
+            }
+          }
+        });
+
+      return;
+    }
 
     forkJoin({
       supplier: this.suppliersService.getSupplier(this.data.supplierId),

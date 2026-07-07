@@ -9,11 +9,11 @@ import { MatOptionModule } from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { finalize, forkJoin } from 'rxjs';
 
+import { SnackbarService } from '../../core/services/snackbar.service';
 import { LanguageService } from '../../core/services/language.service';
 import { ProductCompletenessBadge } from '../../shared/components/product-completeness-badge/product-completeness-badge';
 import { ProvallNumberPipe } from '../../shared/pipes/provall-number.pipe';
@@ -73,7 +73,6 @@ interface SummaryCard {
     MatSelectModule,
     MatDialogModule,
     MatSlideToggleModule,
-    MatSnackBarModule,
     MatTooltipModule,
     TranslatePipe,
     ProductCompletenessBadge
@@ -87,8 +86,7 @@ export class Inventory implements OnInit {
   private readonly suppliersService = inject(SuppliersService);
   private readonly languageService = inject(LanguageService);
   private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly translate = inject(TranslateService);
+  private readonly snackbar = inject(SnackbarService);
 
   private allBatches = signal<ProductBatch[]>([]);
 
@@ -297,8 +295,9 @@ export class Inventory implements OnInit {
       .pipe(finalize(() => this.exporting.set(false)))
       .subscribe({
         error: () => {
-          this.snackBar.open(this.translate.instant('INVENTORY.ACTIONS.EXPORT_ERROR'), 'Close', {
-            duration: 4000
+          this.snackbar.show('INVENTORY.ACTIONS.EXPORT_ERROR', undefined, {
+            duration: 4000,
+            withCloseAction: true
           });
         }
       });
@@ -316,8 +315,9 @@ export class Inventory implements OnInit {
       .pipe(finalize(() => this.exportingProductId.set(null)))
       .subscribe({
         error: () => {
-          this.snackBar.open(this.translate.instant('INVENTORY.ACTIONS.EXPORT_ERROR'), 'Close', {
-            duration: 4000
+          this.snackbar.show('INVENTORY.ACTIONS.EXPORT_ERROR', undefined, {
+            duration: 4000,
+            withCloseAction: true
           });
         }
       });
@@ -397,14 +397,15 @@ export class Inventory implements OnInit {
 
         dialogRef.afterClosed().subscribe((result) => {
           if (result?.saved) {
-            this.snackBar.open(result.message, undefined, { duration: 3500 });
+            this.snackbar.showSuccess(result.messageKey!);
             this.loadData();
           }
         });
       },
       error: () => {
-        this.snackBar.open('Unable to load suppliers for batch creation.', 'Close', {
-          duration: 4000
+        this.snackbar.show('INVENTORY.ERRORS.LOAD_SUPPLIERS_FAILED', undefined, {
+          duration: 4000,
+          withCloseAction: true
         });
       }
     });

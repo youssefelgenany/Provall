@@ -93,6 +93,13 @@ export interface CreateOrderRequest {
 
 export interface UpdateOrderRequest extends CreateOrderRequest {}
 
+export interface WarehouseCreateOrderRequest {
+  clientId: number;
+  orderDate?: string | null;
+  notes?: string | null;
+  items: OrderItemRequest[];
+}
+
 export interface OrdersSummary {
   totalOrders: number;
   completedOrders: number;
@@ -137,5 +144,10 @@ export interface OrderSuccessDialogData {
 }
 
 export interface OrderSuccessDialogResult {
-  action: 'close' | 'print-ar' | 'print-receipt';
+  action:
+    | 'close'
+    | 'print-online-invoice'
+    | 'print-warehouse-invoice'
+    | 'print-online-receipt'
+    | 'print-warehouse-receipt';
 }

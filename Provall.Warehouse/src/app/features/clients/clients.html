@@ -1,28 +1,61 @@
-<section class="provall-page provall-page--no-nav">
-  <div class="provall-search-bar">
-    <app-provall-input
-      type="search"
-      placeholder="Search clients..."
-      [formControl]="searchControl" />
-  </div>
+<div class="clients-page">
+  <div class="clients-page__content">
+    <div class="provall-back-row">
+      <button class="provall-back-button" type="button" (click)="goBack()">{{ 'common.back' | translate }}</button>
+    </div>
 
-  @if (loading()) {
-    <app-page-state kind="loading" />
-  } @else if (failureKind()) {
-    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
-  } @else if (filteredClients().length === 0) {
-    <app-page-state kind="empty" message="No clients found." />
-  } @else {
-    <ul class="provall-list">
-      @for (client of filteredClients(); track client.clientId) {
-        <li>
-          <app-provall-card [clickable]="true" (click)="openClient(client.clientId)">
-            <p class="entity-card__title">{{ clientLabel(client) }}</p>
-            <p class="entity-card__meta">{{ client.phoneNumber || '—' }}</p>
-            <p class="entity-card__meta">{{ client.address || '—' }}</p>
-          </app-provall-card>
-        </li>
+    @if (loading()) {
+      <div class="clients-page__state">
+        <app-page-state kind="loading" />
+      </div>
+    } @else if (failureKind()) {
+      <div class="clients-page__state">
+        <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+      </div>
+    } @else {
+      <div class="clients-search">
+        <span class="clients-search__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+          </svg>
+        </span>
+        <input
+          class="clients-search__input"
+          type="search"
+          [placeholder]="'clients.search.placeholder' | translate"
+          [formControl]="searchControl"
+          [attr.aria-label]="'clients.search.ariaLabel' | translate" />
+      </div>
+
+      @if (filteredClients().length === 0) {
+        <div class="clients-page__state">
+          <app-page-state kind="empty" [messageKey]="'clients.empty'" />
+        </div>
+      } @else {
+        <ul class="clients-list">
+          @for (client of filteredClients(); track client.clientId) {
+            <li>
+              <article class="clients-card">
+                <dl class="clients-card__details">
+                  <div class="clients-card__detail">
+                    <dt>{{ 'clients.card.englishName' | translate }}</dt>
+                    <dd>{{ client.clientNameEn || ('common.emptyValue' | translate) }}</dd>
+                  </div>
+                  <div class="clients-card__detail">
+                    <dt>{{ 'clients.card.arabicName' | translate }}</dt>
+                    <dd>{{ client.clientNameAr || ('common.emptyValue' | translate) }}</dd>
+                  </div>
+                  <div class="clients-card__detail">
+                    <dt>{{ 'clients.card.phone' | translate }}</dt>
+                    <dd>{{ client.phoneNumber || ('common.emptyValue' | translate) }}</dd>
+                  </div>
+                </dl>
+              </article>
+            </li>
+          }
+        </ul>
       }
-    </ul>
-  }
-</section>
+    }
+  </div>
+</div>

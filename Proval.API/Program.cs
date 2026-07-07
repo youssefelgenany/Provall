@@ -4,6 +4,7 @@ using Microsoft.Extensions.FileProviders;
 using Proval.API.Configurations;
 using Proval.API.Data.Seeders;
 using Proval.API.Filters;
+using Proval.API.JsonConverters;
 using Proval.API.Middleware;
 using Proval.API.Repositories.Implementations;
 using Proval.API.Repositories.Interfaces;
@@ -20,6 +21,8 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
         options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        options.JsonSerializerOptions.Converters.Add(new UtcDateTimeJsonConverter());
+        options.JsonSerializerOptions.Converters.Add(new NullableUtcDateTimeJsonConverter());
     });
 
 builder.Services.AddDatabaseConfiguration(builder.Configuration);
@@ -44,7 +47,10 @@ builder.Services.AddCorsConfiguration(builder.Configuration);
 
 var app = builder.Build();
 
-await DevelopmentUserSeeder.SeedAsync(app.Services);
+if (app.Environment.IsDevelopment())
+{
+    await DevelopmentUserSeeder.SeedAsync(app.Services);
+}
 
 // --- HTTP pipeline (order matters) ---
 
@@ -54,7 +60,7 @@ app.UseMiddleware<GlobalExceptionMiddleware>();
 app.UseSwaggerConfiguration();
 app.UseHttpsRedirection();
 
-var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "uploads");
+var uploadsPath = StorageConfig.ResolveUploadsRootPath(app.Configuration, app.Environment);
 Directory.CreateDirectory(uploadsPath);
 app.UseStaticFiles(new StaticFileOptions
 {

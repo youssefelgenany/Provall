@@ -23,7 +23,7 @@ public class JwtService : IJwtService
         var claims = new List<Claim>
         {
             new("UserId", user.UserId.ToString()),
-            new(ClaimTypes.Email, user.Email),
+            new(ClaimTypes.Email, user.Email ?? string.Empty),
             new(ClaimTypes.Role, user.Role),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };

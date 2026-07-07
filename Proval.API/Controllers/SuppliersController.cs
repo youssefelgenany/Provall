@@ -104,7 +104,7 @@ public class SuppliersController : BaseApiController
     }
 
     [HttpPost]
-    [Authorize(Roles = AppRoles.Both)]
+    [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<SupplierDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<WarehouseSupplierDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<SupplierDto>), StatusCodes.Status400BadRequest)]

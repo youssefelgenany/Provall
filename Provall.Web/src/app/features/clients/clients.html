@@ -4,51 +4,84 @@
       <h1 class="clients-page__title">{{ 'CLIENTS.TITLE' | translate }}</h1>
       <p class="clients-page__subtitle">{{ 'CLIENTS.SUBTITLE' | translate }}</p>
     </div>
-    <div class="clients-page__export-group">
-      <button
-        type="button"
-        mat-stroked-button
-        class="clients-page__export-main"
-        [disabled]="exporting() || loading()"
-        (click)="exportClientsPdf('EN')"
-      >
-        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
-        {{ exporting() ? ('CLIENTS.ACTIONS.EXPORTING' | translate) : ('CLIENTS.ACTIONS.EXPORT' | translate) }}
-      </button>
-      <button
-        type="button"
-        mat-stroked-button
-        class="clients-page__export-toggle"
-        [disabled]="exporting() || loading()"
-        [matMenuTriggerFor]="clientsExportMenu"
-        [attr.aria-label]="'CLIENTS.ACTIONS.EXPORT' | translate"
-      >
-        <mat-icon fontSet="material-symbols-outlined">arrow_drop_down</mat-icon>
-      </button>
+    <div class="clients-page__header-actions">
+      @if (!isSimplifiedView()) {
+        <div class="clients-page__export-group">
+        <button
+          type="button"
+          mat-stroked-button
+          class="clients-page__export-main"
+          [disabled]="exporting() || loading()"
+          (click)="exportClientsPdf('EN')"
+        >
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          {{ exporting() ? ('CLIENTS.ACTIONS.EXPORTING' | translate) : ('CLIENTS.ACTIONS.EXPORT' | translate) }}
+        </button>
+        <button
+          type="button"
+          mat-stroked-button
+          class="clients-page__export-toggle"
+          [disabled]="exporting() || loading()"
+          [matMenuTriggerFor]="clientsExportMenu"
+          [attr.aria-label]="'CLIENTS.ACTIONS.EXPORT' | translate"
+        >
+          <mat-icon fontSet="material-symbols-outlined">arrow_drop_down</mat-icon>
+        </button>
+      </div>
+      <mat-menu #clientsExportMenu="matMenu" xPosition="before">
+        <button mat-menu-item type="button" (click)="exportClientsPdf('EN')">
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          <span>{{ 'CLIENTS.ACTIONS.EXPORT_ENGLISH_PDF' | translate }}</span>
+        </button>
+        <button mat-menu-item type="button" (click)="exportClientsPdf('AR')">
+          <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
+          <span>{{ 'CLIENTS.ACTIONS.EXPORT_ARABIC_PDF' | translate }}</span>
+        </button>
+      </mat-menu>
+      }
+
+      @if (isAdmin()) {
+        <button
+          type="button"
+          mat-flat-button
+          color="primary"
+          class="clients-page__btn clients-page__btn--primary"
+          [disabled]="loading()"
+          (click)="openCreateClient()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          {{ 'CLIENTS.ACTIONS.ADD_CLIENT' | translate }}
+        </button>
+      }
     </div>
-    <mat-menu #clientsExportMenu="matMenu" xPosition="before">
-      <button mat-menu-item type="button" (click)="exportClientsPdf('EN')">
-        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
-        <span>{{ 'CLIENTS.ACTIONS.EXPORT_ENGLISH_PDF' | translate }}</span>
-      </button>
-      <button mat-menu-item type="button" (click)="exportClientsPdf('AR')">
-        <mat-icon fontSet="material-symbols-outlined">picture_as_pdf</mat-icon>
-        <span>{{ 'CLIENTS.ACTIONS.EXPORT_ARABIC_PDF' | translate }}</span>
-      </button>
-    </mat-menu>
   </header>
 
   <section class="clients-page__filters provall-surface provall-surface--static">
-    <label class="clients-filters__search">
-      <mat-icon class="clients-filters__search-icon" fontSet="material-symbols-outlined">search</mat-icon>
-      <input
-        type="search"
-        class="clients-filters__search-input"
-        [value]="searchQuery()"
-        [placeholder]="'CLIENTS.FILTERS.SEARCH_PLACEHOLDER' | translate"
-        (input)="onSearchInput($any($event.target).value)"
-      />
-    </label>
+    @if (isSimplifiedView()) {
+      <div class="clients-filters">
+        <label class="clients-filters__search">
+          <mat-icon class="clients-filters__search-icon" fontSet="material-symbols-outlined">search</mat-icon>
+          <input
+            type="search"
+            class="clients-filters__search-input"
+            [value]="searchQuery()"
+            [placeholder]="'CLIENTS.FILTERS.SEARCH_PLACEHOLDER' | translate"
+            (input)="onSearchInput($any($event.target).value)"
+          />
+        </label>
+      </div>
+    } @else {
+      <label class="clients-filters__search clients-filters__search--compact">
+        <mat-icon class="clients-filters__search-icon" fontSet="material-symbols-outlined">search</mat-icon>
+        <input
+          type="search"
+          class="clients-filters__search-input"
+          [value]="searchQuery()"
+          [placeholder]="'CLIENTS.FILTERS.SEARCH_PLACEHOLDER' | translate"
+          (input)="onSearchInput($any($event.target).value)"
+        />
+      </label>
+    }
   </section>
 
   <section class="clients-page__table-section provall-surface provall-surface--static">
@@ -76,68 +109,97 @@
       </div>
     } @else {
       <div class="clients-table-wrap">
-        <table class="clients-table">
+        <table class="clients-table" [class.clients-table--simplified]="isSimplifiedView()">
           <colgroup>
-            <col class="clients-table__col-id" />
-            <col class="clients-table__col-name" />
-            <col class="clients-table__col-phone" />
-            <col class="clients-table__col-opening" />
-            <col class="clients-table__col-sales" />
-            <col class="clients-table__col-refunds" />
-            <col class="clients-table__col-profit" />
-            <col class="clients-table__col-paid" />
-            <col class="clients-table__col-debt" />
-            <col class="clients-table__col-credit" />
-            <col class="clients-table__col-actions" />
+            @if (isSimplifiedView()) {
+              <col class="clients-table__col-name-en" />
+              <col class="clients-table__col-name-ar" />
+              <col class="clients-table__col-phone" />
+            } @else {
+              <col class="clients-table__col-id" />
+              <col class="clients-table__col-name" />
+              <col class="clients-table__col-phone" />
+              <col class="clients-table__col-opening" />
+              <col class="clients-table__col-sales" />
+              <col class="clients-table__col-refunds" />
+              <col class="clients-table__col-profit" />
+              <col class="clients-table__col-paid" />
+              <col class="clients-table__col-debt" />
+              <col class="clients-table__col-credit" />
+              <col class="clients-table__col-actions" />
+            }
           </colgroup>
           <thead>
             <tr>
-              <th class="clients-table__col-id">{{ 'CLIENTS.TABLE.ID' | translate }}</th>
-              <th class="clients-table__col-name">{{ 'CLIENTS.TABLE.CLIENT_NAME' | translate }}</th>
-              <th class="clients-table__col-phone">{{ 'CLIENTS.TABLE.PHONE' | translate }}</th>
-              <th class="clients-table__col-opening">{{ 'CLIENTS.TABLE.OPENING_BALANCE' | translate }}</th>
-              <th class="clients-table__col-sales">{{ 'CLIENTS.TABLE.YEARLY_SALES' | translate }}</th>
-              <th class="clients-table__col-refunds">{{ 'CLIENTS.TABLE.YEARLY_REFUNDS' | translate }}</th>
-              <th class="clients-table__col-profit">{{ 'CLIENTS.TABLE.NET_PROFIT' | translate }}</th>
-              <th class="clients-table__col-paid">{{ 'CLIENTS.TABLE.TOTAL_PAID' | translate }}</th>
-              <th class="clients-table__col-debt">{{ 'CLIENTS.TABLE.CURRENT_DEBT' | translate }}</th>
-              <th class="clients-table__col-credit">{{ 'CLIENTS.TABLE.CURRENT_CREDIT' | translate }}</th>
-              <th class="clients-table__col-actions">{{ 'CLIENTS.TABLE.ACTIONS' | translate }}</th>
+              @if (isSimplifiedView()) {
+                <th class="clients-table__col-name-en">{{ 'CLIENTS.TABLE.NAME_EN' | translate }}</th>
+                <th class="clients-table__col-name-ar">{{ 'CLIENTS.TABLE.NAME_AR' | translate }}</th>
+                <th class="clients-table__col-phone">{{ 'CLIENTS.TABLE.PHONE' | translate }}</th>
+              } @else {
+                <th class="clients-table__col-id">{{ 'CLIENTS.TABLE.ID' | translate }}</th>
+                <th class="clients-table__col-name">{{ 'CLIENTS.TABLE.CLIENT_NAME' | translate }}</th>
+                <th class="clients-table__col-phone">{{ 'CLIENTS.TABLE.PHONE' | translate }}</th>
+                <th class="clients-table__col-opening">{{ 'CLIENTS.TABLE.OPENING_BALANCE' | translate }}</th>
+                <th class="clients-table__col-sales">{{ 'CLIENTS.TABLE.YEARLY_SALES' | translate }}</th>
+                <th class="clients-table__col-refunds">{{ 'CLIENTS.TABLE.YEARLY_REFUNDS' | translate }}</th>
+                <th class="clients-table__col-profit">{{ 'CLIENTS.TABLE.NET_PROFIT' | translate }}</th>
+                <th class="clients-table__col-paid">{{ 'CLIENTS.TABLE.TOTAL_PAID' | translate }}</th>
+                <th class="clients-table__col-debt">{{ 'CLIENTS.TABLE.CURRENT_DEBT' | translate }}</th>
+                <th class="clients-table__col-credit">{{ 'CLIENTS.TABLE.CURRENT_CREDIT' | translate }}</th>
+                <th class="clients-table__col-actions">{{ 'CLIENTS.TABLE.ACTIONS' | translate }}</th>
+              }
             </tr>
           </thead>
           <tbody>
             @for (client of filteredClients(); track client.clientId) {
               <tr>
-                <td class="clients-table__col-id">{{ client.clientId | provallNumericText }}</td>
-                <td class="clients-table__col-name">
-                  <div class="clients-table__name-stack">
-                    <span class="clients-table__name-en">{{ client.clientNameEn || '—' }}</span>
-                    <span class="clients-table__name-ar">{{ client.clientNameAr || '—' }}</span>
-                  </div>
-                </td>
-                <td class="clients-table__col-phone">{{ (client.phoneNumber | provallNumericText) || '—' }}</td>
-                <td class="clients-table__col-opening">{{ formatMoney(client.openingBalance) }}</td>
-                <td class="clients-table__col-sales">{{ formatMoney(client.yearlySales) }}</td>
-                <td class="clients-table__col-refunds">{{ formatMoney(client.yearlyRefunds) }}</td>
-                <td class="clients-table__col-profit">{{ formatMoney(client.netProfit) }}</td>
-                <td class="clients-table__col-paid">{{ formatMoney(client.totalPaid) }}</td>
-                <td class="clients-table__col-debt">
-                  <span class="clients-table__amount clients-table__amount--debt">{{ formatMoney(client.currentDebt) }}</span>
-                </td>
-                <td class="clients-table__col-credit">
-                  <span class="clients-table__amount clients-table__amount--credit">{{ formatMoney(client.currentBalance) }}</span>
-                </td>
-                <td class="clients-table__col-actions">
-                  <button
-                    type="button"
-                    mat-icon-button
-                    class="clients-table__action-btn"
-                    [matTooltip]="'CLIENTS.ACTIONS.VIEW' | translate"
-                    (click)="viewClient(client)"
-                  >
-                    <mat-icon fontSet="material-symbols-outlined">visibility</mat-icon>
-                  </button>
-                </td>
+                @if (isSimplifiedView()) {
+                  <td class="clients-table__col-name-en">{{ client.clientNameEn || '—' }}</td>
+                  <td class="clients-table__col-name-ar">{{ client.clientNameAr || '—' }}</td>
+                  <td class="clients-table__col-phone">{{ (client.phoneNumber | provallNumericText) || '—' }}</td>
+                } @else {
+                  <td class="clients-table__col-id">{{ client.clientId | provallNumericText }}</td>
+                  <td class="clients-table__col-name">
+                    <div class="clients-table__name-stack">
+                      <span class="clients-table__name-en">{{ client.clientNameEn || '—' }}</span>
+                      <span class="clients-table__name-ar">{{ client.clientNameAr || '—' }}</span>
+                    </div>
+                  </td>
+                  <td class="clients-table__col-phone">{{ (client.phoneNumber | provallNumericText) || '—' }}</td>
+                  <td class="clients-table__col-opening">{{ formatMoney(client.openingBalance) }}</td>
+                  <td class="clients-table__col-sales">{{ formatMoney(client.yearlySales) }}</td>
+                  <td class="clients-table__col-refunds">{{ formatMoney(client.yearlyRefunds) }}</td>
+                  <td class="clients-table__col-profit">{{ formatMoney(client.netProfit) }}</td>
+                  <td class="clients-table__col-paid">{{ formatMoney(client.totalPaid) }}</td>
+                  <td class="clients-table__col-debt">
+                    <span class="clients-table__amount clients-table__amount--debt">{{ formatMoney(client.currentDebt) }}</span>
+                  </td>
+                  <td class="clients-table__col-credit">
+                    <span class="clients-table__amount clients-table__amount--credit">{{ formatMoney(client.currentBalance) }}</span>
+                  </td>
+                  <td class="clients-table__col-actions">
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="clients-table__action-btn"
+                      [matTooltip]="'CLIENTS.ACTIONS.VIEW' | translate"
+                      (click)="viewClient(client)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">visibility</mat-icon>
+                    </button>
+                    @if (isAdmin()) {
+                      <button
+                        type="button"
+                        mat-icon-button
+                        class="clients-table__action-btn"
+                        [matTooltip]="'CLIENTS.ACTIONS.EDIT' | translate"
+                        (click)="openEditClient(client)"
+                      >
+                        <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                      </button>
+                    }
+                  </td>
+                }
               </tr>
             }
           </tbody>

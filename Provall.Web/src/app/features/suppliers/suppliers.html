@@ -5,7 +5,8 @@
       <p class="suppliers-page__subtitle">{{ 'SUPPLIERS.SUBTITLE' | translate }}</p>
     </div>
     <div class="suppliers-page__actions">
-      <div class="suppliers-page__export-group">
+      @if (!isSimplifiedView()) {
+        <div class="suppliers-page__export-group">
         <button
           type="button"
           mat-stroked-button
@@ -37,20 +38,50 @@
           <span>{{ 'SUPPLIERS.ACTIONS.EXPORT_ARABIC_PDF' | translate }}</span>
         </button>
       </mat-menu>
+      }
+
+      @if (isAdmin()) {
+        <button
+          type="button"
+          mat-flat-button
+          color="primary"
+          class="suppliers-page__btn suppliers-page__btn--primary"
+          [disabled]="loading()"
+          (click)="openCreateSupplier()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          {{ 'SUPPLIERS.ACTIONS.ADD_SUPPLIER' | translate }}
+        </button>
+      }
     </div>
   </header>
 
   <section class="suppliers-page__filters provall-surface provall-surface--static">
-    <label class="suppliers-filters__search">
-      <mat-icon class="suppliers-filters__search-icon" fontSet="material-symbols-outlined">search</mat-icon>
-      <input
-        type="search"
-        class="suppliers-filters__search-input"
-        [value]="searchQuery()"
-        [placeholder]="'SUPPLIERS.FILTERS.SEARCH_PLACEHOLDER' | translate"
-        (input)="onSearchInput($any($event.target).value)"
-      />
-    </label>
+    @if (isSimplifiedView()) {
+      <div class="suppliers-filters">
+        <label class="suppliers-filters__search">
+          <mat-icon class="suppliers-filters__search-icon" fontSet="material-symbols-outlined">search</mat-icon>
+          <input
+            type="search"
+            class="suppliers-filters__search-input"
+            [value]="searchQuery()"
+            [placeholder]="'SUPPLIERS.FILTERS.SEARCH_PLACEHOLDER' | translate"
+            (input)="onSearchInput($any($event.target).value)"
+          />
+        </label>
+      </div>
+    } @else {
+      <label class="suppliers-filters__search suppliers-filters__search--compact">
+        <mat-icon class="suppliers-filters__search-icon" fontSet="material-symbols-outlined">search</mat-icon>
+        <input
+          type="search"
+          class="suppliers-filters__search-input"
+          [value]="searchQuery()"
+          [placeholder]="'SUPPLIERS.FILTERS.SEARCH_PLACEHOLDER' | translate"
+          (input)="onSearchInput($any($event.target).value)"
+        />
+      </label>
+    }
   </section>
 
   <section class="suppliers-page__table-section provall-surface provall-surface--static">
@@ -78,52 +109,74 @@
       </div>
     } @else {
       <div class="suppliers-table-wrap">
-        <table class="suppliers-table">
+        <table class="suppliers-table" [class.suppliers-table--simplified]="isSimplifiedView()">
           <thead>
             <tr>
-              <th>{{ 'SUPPLIERS.TABLE.ID' | translate }}</th>
-              <th>{{ 'SUPPLIERS.TABLE.SUPPLIER_NAME' | translate }}</th>
-              <th>{{ 'SUPPLIERS.TABLE.PHONE' | translate }}</th>
-              <th>{{ 'SUPPLIERS.TABLE.CURRENT_DEBT' | translate }}</th>
-              <th>{{ 'SUPPLIERS.TABLE.CURRENT_CREDIT' | translate }}</th>
-              <th>{{ 'SUPPLIERS.TABLE.TOTAL_PURCHASES' | translate }}</th>
-              <th>{{ 'SUPPLIERS.TABLE.TOTAL_PAID' | translate }}</th>
-              <th>{{ 'SUPPLIERS.TABLE.ACTIONS' | translate }}</th>
+              @if (isSimplifiedView()) {
+                <th>{{ 'SUPPLIERS.TABLE.NAME_EN' | translate }}</th>
+                <th>{{ 'SUPPLIERS.TABLE.NAME_AR' | translate }}</th>
+                <th>{{ 'SUPPLIERS.TABLE.PHONE' | translate }}</th>
+              } @else {
+                <th>{{ 'SUPPLIERS.TABLE.ID' | translate }}</th>
+                <th>{{ 'SUPPLIERS.TABLE.SUPPLIER_NAME' | translate }}</th>
+                <th>{{ 'SUPPLIERS.TABLE.PHONE' | translate }}</th>
+                <th>{{ 'SUPPLIERS.TABLE.CURRENT_DEBT' | translate }}</th>
+                <th>{{ 'SUPPLIERS.TABLE.CURRENT_CREDIT' | translate }}</th>
+                <th>{{ 'SUPPLIERS.TABLE.TOTAL_PURCHASES' | translate }}</th>
+                <th>{{ 'SUPPLIERS.TABLE.TOTAL_PAID' | translate }}</th>
+                <th>{{ 'SUPPLIERS.TABLE.ACTIONS' | translate }}</th>
+              }
             </tr>
           </thead>
           <tbody>
             @for (supplier of filteredSuppliers(); track supplier.supplierId) {
               <tr>
-                <td>{{ supplier.supplierId | provallNumericText }}</td>
-                <td>
-                  <div class="suppliers-table__name-stack">
-                    <span class="suppliers-table__name-en">{{ supplier.supplierNameEn || '—' }}</span>
-                    <span class="suppliers-table__name-ar">{{ supplier.supplierNameAr || '—' }}</span>
-                  </div>
-                </td>
-                <td>{{ (supplier.phoneNumber | provallNumericText) || '—' }}</td>
-                <td>
-                  <span class="suppliers-table__amount suppliers-table__amount--debt">
-                    {{ formatMoney(supplier.currentDebt) }}
-                  </span>
-                </td>
-                <td>
-                  <span class="suppliers-table__amount suppliers-table__amount--credit">
-                    {{ formatMoney(supplier.currentCredit) }}
-                  </span>
-                </td>
-                <td>{{ formatMoney(supplier.totalPurchases) }}</td>
-                <td>{{ formatMoney(supplier.totalPaid) }}</td>
-                <td>
-                  <button
-                    type="button"
-                    mat-icon-button
-                    [matTooltip]="'SUPPLIERS.ACTIONS.VIEW' | translate"
-                    (click)="viewSupplier(supplier)"
-                  >
-                    <mat-icon fontSet="material-symbols-outlined">visibility</mat-icon>
-                  </button>
-                </td>
+                @if (isSimplifiedView()) {
+                  <td>{{ supplier.supplierNameEn || '—' }}</td>
+                  <td class="suppliers-table__name-ar">{{ supplier.supplierNameAr || '—' }}</td>
+                  <td>{{ (supplier.phoneNumber | provallNumericText) || '—' }}</td>
+                } @else {
+                  <td>{{ supplier.supplierId | provallNumericText }}</td>
+                  <td>
+                    <div class="suppliers-table__name-stack">
+                      <span class="suppliers-table__name-en">{{ supplier.supplierNameEn || '—' }}</span>
+                      <span class="suppliers-table__name-ar">{{ supplier.supplierNameAr || '—' }}</span>
+                    </div>
+                  </td>
+                  <td>{{ (supplier.phoneNumber | provallNumericText) || '—' }}</td>
+                  <td>
+                    <span class="suppliers-table__amount suppliers-table__amount--debt">
+                      {{ formatMoney(supplier.currentDebt) }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="suppliers-table__amount suppliers-table__amount--credit">
+                      {{ formatMoney(supplier.currentCredit) }}
+                    </span>
+                  </td>
+                  <td>{{ formatMoney(supplier.totalPurchases) }}</td>
+                  <td>{{ formatMoney(supplier.totalPaid) }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      mat-icon-button
+                      [matTooltip]="'SUPPLIERS.ACTIONS.VIEW' | translate"
+                      (click)="viewSupplier(supplier)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">visibility</mat-icon>
+                    </button>
+                    @if (isAdmin()) {
+                      <button
+                        type="button"
+                        mat-icon-button
+                        [matTooltip]="'SUPPLIERS.ACTIONS.EDIT' | translate"
+                        (click)="openEditSupplier(supplier)"
+                      >
+                        <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                      </button>
+                    }
+                  </td>
+                }
               </tr>
             }
           </tbody>

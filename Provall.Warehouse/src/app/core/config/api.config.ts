@@ -7,5 +7,8 @@ export const API_CONFIG = {
 export const STORAGE_KEYS = {
   token: 'provall_warehouse_token',
   user: 'provall_warehouse_user',
-  rememberEmail: 'provall_warehouse_remember_email'
+  rememberIdentifier: 'provall_warehouse_remember_identifier',
+  rememberEmail: 'provall_warehouse_remember_email',
+  locale: 'provall_warehouse_locale',
+  notifications: 'provall_warehouse_notifications'
 } as const;

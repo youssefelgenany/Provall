@@ -59,9 +59,9 @@ const PAYMENTS_LIST_EN: PaymentsListPdfLabels = {
 
 const PAYMENTS_LIST_AR: PaymentsListPdfLabels = {
   brand: 'بروفال',
-  title: 'تقرير المدفوعات',
+  title: 'تقرير السدادات',
   exported: 'تاريخ التصدير',
-  footer: 'بروفال — تقرير المدفوعات',
+  footer: 'بروفال — تقرير السدادات',
   page: 'صفحة',
   of: 'من',
   currency: 'العملة: ج.م',

@@ -1,7 +1,7 @@
 <div class="product-detail-page">
   <div class="product-detail-page__content">
     <div class="provall-back-row">
-      <button class="provall-back-button" type="button" (click)="goBack()">← Back</button>
+      <button class="provall-back-button" type="button" (click)="goBack()">{{ 'common.back' | translate }}</button>
     </div>
 
     @if (loading()) {
@@ -10,26 +10,29 @@
       <app-page-state [kind]="failureKind()!" (retry)="retry()" />
     } @else if (product(); as item) {
       <app-provall-card>
-        <p class="detail-row"><span>English Name</span><strong>{{ item.productNameEn || '—' }}</strong></p>
-        <p class="detail-row"><span>Arabic Name</span><strong>{{ item.productNameAr }}</strong></p>
-        <p class="detail-row"><span>Product Type</span><strong>{{ productTypeName() }}</strong></p>
-        <p class="detail-row"><span>Unit</span><strong>{{ item.unit }}</strong></p>
         <p class="detail-row">
-          <span>Selling Price</span>
+          <span>{{ 'inventory.product.englishName' | translate }}</span>
+          <strong>{{ item.productNameEn || ('common.emptyValue' | translate) }}</strong>
+        </p>
+        <p class="detail-row"><span>{{ 'inventory.product.arabicName' | translate }}</span><strong>{{ item.productNameAr }}</strong></p>
+        <p class="detail-row"><span>{{ 'inventory.product.productType' | translate }}</span><strong>{{ productTypeName() }}</strong></p>
+        <p class="detail-row"><span>{{ 'inventory.product.unit' | translate }}</span><strong>{{ item.unit | localizeUnit }}</strong></p>
+        <p class="detail-row">
+          <span>{{ 'inventory.product.sellingPrice' | translate }}</span>
           <strong>
             @if (sellingPrice() !== null) {
-              {{ sellingPrice() | currency }}
+              {{ sellingPrice() | localizeCurrency }}
             } @else {
-              —
+              {{ 'common.emptyValue' | translate }}
             }
           </strong>
         </p>
-        <p class="detail-row"><span>Current Stock</span><strong>{{ item.totalStock | number }}</strong></p>
+        <p class="detail-row"><span>{{ 'inventory.product.currentStock' | translate }}</span><strong>{{ item.totalStock | localizeNumber }}</strong></p>
       </app-provall-card>
 
-      <h2 class="provall-section-title">Batches</h2>
+      <h2 class="provall-section-title">{{ 'inventory.product.batches' | translate }}</h2>
       @if (batches().length === 0) {
-        <app-page-state kind="empty" message="No batches for this product yet." />
+        <app-page-state kind="empty" [messageKey]="'inventory.product.noBatches'" />
       } @else {
         <div class="provall-list">
           @for (batch of batches(); track batch.productBatchId) {
@@ -39,24 +42,29 @@
                   <div class="batch-card__header">
                     <p class="batch-card__number">{{ batch.batchNumber }}</p>
                     <span class="batch-card__expiry" [class]="expiryClass(batch)">
-                      {{ expiryLabel(batch) }} · {{ daysRemaining(batch) }} days
+                      {{ expiryLabel(batch) }} ·
+                      {{ 'inventory.batch.daysRemaining' | translate: { count: (daysRemaining(batch) | localizeNumber) } }}
                     </span>
                   </div>
-                  <p class="batch-card__row"><span>Supplier</span><strong>{{ supplierName(batch) }}</strong></p>
+                  <p class="batch-card__row"><span>{{ 'inventory.batch.supplier' | translate }}</span><strong>{{ supplierName(batch) }}</strong></p>
                   <p class="batch-card__row">
-                    <span>Quantity</span><strong>{{ batch.quantity | number }} {{ batch.unit || item.unit }}</strong>
+                    <span>{{ 'inventory.batch.quantity' | translate }}</span>
+                    <strong>{{ batch.quantity | localizeNumber }} {{ (batch.unit || item.unit) | localizeUnit }}</strong>
                   </p>
                   <p class="batch-card__row">
-                    <span>Manufacturing</span><strong>{{ productionLabel(batch) }}</strong>
+                    <span>{{ 'inventory.batch.manufacturing' | translate }}</span><strong>{{ productionLabel(batch) }}</strong>
                   </p>
-                  <p class="batch-card__row"><span>Created By</span><strong>{{ createdBy(batch) }}</strong></p>
+                  <p class="batch-card__row">
+                    <span>{{ 'inventory.batch.expiryDateField' | translate }}</span><strong>{{ expiryLabel(batch) }}</strong>
+                  </p>
+                  <p class="batch-card__row"><span>{{ 'inventory.batch.createdBy' | translate }}</span><strong>{{ createdBy(batch) }}</strong></p>
                   <p class="batch-card__row batch-card__row--last">
-                    <span>Created At</span><strong>{{ createdAt(batch) }}</strong>
+                    <span>{{ 'inventory.batch.createdAt' | translate }}</span><strong>{{ createdAt(batch) }}</strong>
                   </p>
                 </div>
                 <div class="batch-card__actions">
                   <button class="batch-card__edit" type="button" (click)="editBatch(batch.productBatchId)">
-                    Edit Batch
+                    {{ 'inventory.batch.edit' | translate }}
                   </button>
                 </div>
               </div>
@@ -65,7 +73,7 @@
         </div>
       }
     } @else {
-      <app-page-state kind="empty" message="Product not found." />
+      <app-page-state kind="empty" [messageKey]="'inventory.product.notFound'" />
     }
   </div>
 </div>

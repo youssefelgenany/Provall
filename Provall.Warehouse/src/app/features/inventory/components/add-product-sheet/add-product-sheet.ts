@@ -21,6 +21,8 @@ import { finalize, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
+import { TranslationService } from '../../../../core/i18n/translation.service';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { PRODUCT_TYPE_OTHER_VALUE } from '../../constants/inventory-form.constants';
 import { ProductType } from '../../models/inventory.models';
 import { InventoryService } from '../../services/inventory-data.service';
@@ -45,13 +47,14 @@ function inventoryProductNameValidator(control: AbstractControl): ValidationErro
 
 @Component({
   selector: 'app-add-product-sheet',
-  imports: [ReactiveFormsModule, BottomSheet, InventoryProductForm],
+  imports: [ReactiveFormsModule, BottomSheet, InventoryProductForm, TranslatePipe],
   templateUrl: './add-product-sheet.html'
 })
 export class AddProductSheet implements OnInit {
   private readonly inventoryService = inject(InventoryService);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly i18n = inject(TranslationService);
 
   readonly open = input(false);
 
@@ -160,7 +163,7 @@ export class AddProductSheet implements OnInit {
         },
         error: (error) => {
           this.saveError.set(
-            error instanceof Error ? error.message : 'Unable to create product. Please try again.'
+            error instanceof Error ? error.message : this.i18n.t('inventory.product.saveError')
           );
         }
       });

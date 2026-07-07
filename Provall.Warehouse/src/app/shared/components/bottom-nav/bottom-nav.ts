@@ -1,18 +1,26 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
 
-import { WarehouseAlertsService } from '../../../core/services/warehouse-alerts.service';
+import { TranslationService } from '../../../core/i18n/translation.service';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 
 interface BottomNavItem {
-  label: string;
+  labelKey: string;
   route: string;
-  icon: 'dashboard' | 'inventory' | 'orders' | 'notifications' | 'more';
+  icon: 'dashboard' | 'inventory' | 'orders' | 'more';
   linkActiveOptions: { exact: boolean };
 }
 
-const TAB_ROOTS = new Set(['/dashboard', '/inventory', '/orders', '/notifications', '/more']);
+const TAB_ROOTS = new Set([
+  '/dashboard',
+  '/inventory',
+  '/orders',
+  '/more',
+  '/clients',
+  '/suppliers'
+]);
 const PRODUCT_DETAIL_PATH = /^\/inventory\/\d+$/;
 
 function shouldShowBottomNav(path: string): boolean {
@@ -21,41 +29,35 @@ function shouldShowBottomNav(path: string): boolean {
 
 @Component({
   selector: 'app-bottom-nav',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe],
   templateUrl: './bottom-nav.html',
   styleUrl: './bottom-nav.scss'
 })
-export class BottomNav implements OnInit {
+export class BottomNav {
   private readonly router = inject(Router);
-  private readonly alertsService = inject(WarehouseAlertsService);
+  private readonly i18n = inject(TranslationService);
 
   protected readonly items: BottomNavItem[] = [
     {
-      label: 'Dashboard',
+      labelKey: 'nav.dashboard',
       route: '/dashboard',
       icon: 'dashboard',
       linkActiveOptions: { exact: true }
     },
     {
-      label: 'Inventory',
+      labelKey: 'nav.inventory',
       route: '/inventory',
       icon: 'inventory',
       linkActiveOptions: { exact: false }
     },
     {
-      label: 'Orders',
+      labelKey: 'nav.orders',
       route: '/orders',
       icon: 'orders',
       linkActiveOptions: { exact: true }
     },
     {
-      label: 'Notifications',
-      route: '/notifications',
-      icon: 'notifications',
-      linkActiveOptions: { exact: true }
-    },
-    {
-      label: 'More',
+      labelKey: 'nav.more',
       route: '/more',
       icon: 'more',
       linkActiveOptions: { exact: true }
@@ -70,12 +72,11 @@ export class BottomNav implements OnInit {
     { initialValue: this.normalizePath(this.router.url) }
   );
 
-  protected readonly notificationCount = computed(() => this.alertsService.totalCount());
-
   protected readonly hidden = computed(() => !shouldShowBottomNav(this.currentPath()));
 
-  ngOnInit(): void {
-    this.alertsService.refresh();
+  protected label(key: string): string {
+    this.i18n.language();
+    return this.i18n.t(key);
   }
 
   private normalizePath(url: string): string {

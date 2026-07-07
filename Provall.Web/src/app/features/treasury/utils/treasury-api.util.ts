@@ -144,42 +144,10 @@ export function toOpeningBalancePayload(
   };
 }
 
-export function exportTreasuryCsv(
-  transactions: TreasuryTransaction[],
-  summary: TreasurySummary,
-  language: 'en' | 'ar'
-): void {
-  const locale = language === 'ar' ? 'ar-EG' : 'en-US';
-  const headers =
-    language === 'ar'
-      ? ['التاريخ', 'النوع', 'المرجع', 'الوصف', 'وارد', 'صادر', 'الرصيد', 'بواسطة']
-      : ['Date', 'Type', 'Reference', 'Description', 'Incoming', 'Outgoing', 'Balance', 'Created By'];
-
-  const rows = transactions.map((transaction) => [
-    new Date(transaction.transactionDate).toLocaleDateString(locale),
-    transaction.transactionType,
-    transaction.referenceNumber,
-    transaction.description,
-    transaction.incomingAmount.toFixed(2),
-    transaction.outgoingAmount.toFixed(2),
-    transaction.balanceAfterTransaction.toFixed(2),
-    transaction.createdByUserName
-  ]);
-
-  const totalsRow =
-    language === 'ar'
-      ? ['', 'الإجمالي', '', '', summary.totalIncome.toFixed(2), summary.totalExpenses.toFixed(2), summary.currentBalance.toFixed(2), '']
-      : ['', 'Totals', '', '', summary.totalIncome.toFixed(2), summary.totalExpenses.toFixed(2), summary.currentBalance.toFixed(2), ''];
-
-  const csv = [headers, ...rows, totalsRow]
-    .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-    .join('\n');
-
-  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = `treasury-statement-${new Date().toISOString().slice(0, 10)}.csv`;
-  anchor.click();
-  URL.revokeObjectURL(url);
+export function sortTreasuryTransactionsByCreatedAt(
+  transactions: TreasuryTransaction[]
+): TreasuryTransaction[] {
+  return [...transactions].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
 }

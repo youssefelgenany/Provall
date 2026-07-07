@@ -1,6 +1,6 @@
 <provall-form-dialog-shell
-  [title]="'ORDERS.CLIENT_MODAL.TITLE' | translate"
-  [subtitle]="'ORDERS.CLIENT_MODAL.SUBTITLE' | translate"
+  [title]="titleKey() | translate"
+  [subtitle]="subtitleKey() | translate"
   [closeAriaLabel]="'ORDERS.CLIENT_MODAL.CANCEL' | translate"
   (closed)="cancel()"
 >
@@ -10,12 +10,12 @@
         <div class="provall-dialog__error" role="alert">{{ apiError() }}</div>
       }
 
-      <provall-form-dialog-section [title]="'ORDERS.CLIENT_MODAL.SECTION' | translate">
+      <provall-form-dialog-section [title]="(i18nPrefix() + '.SECTION') | translate">
         <provall-form-dialog-grid>
           <provall-form-field
-            [label]="'ORDERS.CLIENT_MODAL.NAME_EN' | translate"
+            [label]="(i18nPrefix() + '.NAME_EN') | translate"
             controlId="client-name-en"
-            [error]="hasError('clientNameEn') ? ('ORDERS.CLIENT_MODAL.ERRORS.NAME_EN_REQUIRED' | translate) : null"
+            [error]="hasError('clientNameEn') ? ((i18nPrefix() + '.ERRORS.NAME_EN_REQUIRED') | translate) : null"
           >
             <input
               id="client-name-en"
@@ -27,9 +27,9 @@
           </provall-form-field>
 
           <provall-form-field
-            [label]="'ORDERS.CLIENT_MODAL.NAME_AR' | translate"
+            [label]="(i18nPrefix() + '.NAME_AR') | translate"
             controlId="client-name-ar"
-            [error]="hasError('clientNameAr') ? ('ORDERS.CLIENT_MODAL.ERRORS.NAME_AR_REQUIRED' | translate) : null"
+            [error]="hasError('clientNameAr') ? ((i18nPrefix() + '.ERRORS.NAME_AR_REQUIRED') | translate) : null"
           >
             <input
               id="client-name-ar"
@@ -42,9 +42,9 @@
           </provall-form-field>
 
           <provall-form-field
-            [label]="'ORDERS.CLIENT_MODAL.PHONE' | translate"
+            [label]="(i18nPrefix() + '.PHONE') | translate"
             controlId="client-phone"
-            [error]="hasError('phoneNumber') ? ('ORDERS.CLIENT_MODAL.ERRORS.PHONE_REQUIRED' | translate) : null"
+            [error]="hasError('phoneNumber') ? ((i18nPrefix() + '.ERRORS.PHONE_REQUIRED') | translate) : null"
           >
             <input
               id="client-phone"
@@ -57,7 +57,7 @@
 
           <provall-form-field
             class="provall-form-grid__full"
-            [label]="'ORDERS.CLIENT_MODAL.ADDRESS' | translate"
+            [label]="(i18nPrefix() + '.ADDRESS') | translate"
             controlId="client-address"
           >
             <input
@@ -73,13 +73,13 @@
 
     <footer class="provall-dialog__footer">
       <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="cancel()">
-        {{ 'ORDERS.CLIENT_MODAL.CANCEL' | translate }}
+        {{ (i18nPrefix() + '.CANCEL') | translate }}
       </button>
       <button type="submit" class="provall-dialog__btn provall-dialog__btn--primary" [disabled]="saving()">
         @if (saving()) {
           <mat-progress-spinner diameter="18" mode="indeterminate" />
         }
-        {{ 'ORDERS.CLIENT_MODAL.SAVE' | translate }}
+        {{ saveKey() | translate }}
       </button>
     </footer>
   </form>

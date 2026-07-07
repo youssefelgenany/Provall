@@ -1,0 +1,51 @@
+<div class="notifications-dropdown" role="dialog" [attr.aria-label]="'header.notifications.ariaLabel' | translate">
+  <div class="notifications-dropdown__header">
+    @if (unreadCount() > 0) {
+      <button class="notifications-dropdown__mark-all" type="button" (click)="markAllAsRead()">
+        {{ 'notifications.markAllRead' | translate }}
+      </button>
+    }
+  </div>
+
+  @if (loading() && !hasNotifications()) {
+    <p class="notifications-dropdown__loading">{{ 'common.loading' | translate }}</p>
+  } @else if (!hasNotifications()) {
+    <p class="notifications-dropdown__empty">{{ 'notifications.empty' | translate }}</p>
+  } @else {
+    <ul class="notifications-dropdown__list">
+      @for (notification of notifications(); track notification.id) {
+        <li>
+          <button
+            class="notifications-dropdown__item"
+            [class.notifications-dropdown__item--unread]="!notification.read"
+            type="button"
+            (click)="openNotification(notification)">
+            <span
+              class="notifications-dropdown__icon"
+              [class.notifications-dropdown__icon--warning]="notification.type === 'low_stock'"
+              [class.notifications-dropdown__icon--danger]="notification.type === 'expiring_batch'"
+              aria-hidden="true">
+              @if (notification.type === 'low_stock') {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                  <path d="M12 9v4M12 17h.01" stroke-linecap="round" />
+                </svg>
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 6v6l4 2" stroke-linecap="round" />
+                </svg>
+              }
+            </span>
+
+            <span class="notifications-dropdown__content">
+              <span class="notifications-dropdown__type">{{ typeLabel(notification) }}</span>
+              <span class="notifications-dropdown__description">{{ description(notification) }}</span>
+              <time class="notifications-dropdown__time">{{ relativeTime(notification.createdAt) }}</time>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

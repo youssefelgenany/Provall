@@ -12,26 +12,27 @@ namespace Proval.API.Services.Implementations;
 
 public class OrderService : IOrderService
 {
-    private const string OrderNumberPrefix = "ORD-";
-
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IStockTransactionService _stockTransactionService;
     private readonly ITreasuryService _treasuryService;
     private readonly IAuditService _auditService;
+    private readonly IAdminNotificationService _notificationService;
 
     public OrderService(
         IUnitOfWork unitOfWork,
         IMapper mapper,
         IStockTransactionService stockTransactionService,
         ITreasuryService treasuryService,
-        IAuditService auditService)
+        IAuditService auditService,
+        IAdminNotificationService notificationService)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _stockTransactionService = stockTransactionService;
         _treasuryService = treasuryService;
         _auditService = auditService;
+        _notificationService = notificationService;
     }
 
     public async Task<ApiResponse<IReadOnlyList<OrderDto>>> GetAllAsync(
@@ -116,7 +117,7 @@ public class OrderService : IOrderService
 
         var totalAmount = request.Items.Sum(i => i.Quantity * i.UnitPrice);
         var orderNumber = await GenerateOrderNumberAsync(cancellationToken);
-        var orderDate = request.OrderDate?.ToUniversalTime() ?? DateTime.UtcNow;
+        var orderDate = EgyptTimeHelper.ResolveOrderCreatedAt(request.OrderDate);
 
         var (amountPaid, remainingBalance, paymentStatus) = OrderPaymentHelper.Resolve(
             request.PaymentType,
@@ -236,6 +237,18 @@ public class OrderService : IOrderService
             AuditEntitySnapshots.Order(order),
             cancellationToken);
 
+        var clientName = AdminNotificationContentHelper.PreferEnglishName(
+            client.ClientNameEn,
+            client.ClientNameAr);
+        var (orderTitle, orderMessage) = AdminNotificationContentHelper.OrderCreated(createdByUserName, clientName);
+        await _notificationService.NotifyAdminsAsync(
+            userId,
+            createdByUserName,
+            AdminNotificationTypes.OrderCreated,
+            orderTitle,
+            orderMessage,
+            cancellationToken);
+
         var dto = (await MapToDtosAsync([order], cancellationToken))[0];
         return ApiResponseHelper.SuccessResponse(dto, "Order created successfully.");
     }
@@ -270,12 +283,6 @@ public class OrderService : IOrderService
 
         var auditOldSnapshot = AuditEntitySnapshots.Order(order);
 
-        var validationResult = await ValidateOrderItemsAsync(request.Items, cancellationToken);
-        if (!validationResult.Success)
-        {
-            return ApiResponseHelper.ErrorResponse<OrderDto>(validationResult.Message!);
-        }
-
         var clientRepository = _unitOfWork.Repository<Client>();
         var oldClient = await clientRepository.GetByIdAsync([order.ClientId], cancellationToken);
 
@@ -300,6 +307,12 @@ public class OrderService : IOrderService
         {
             return ApiResponseHelper.ErrorResponse<OrderDto>(
                 restoreResult.Message ?? "Failed to restore stock while editing the order.");
+        }
+
+        var validationResult = await ValidateOrderItemsAsync(request.Items, cancellationToken);
+        if (!validationResult.Success)
+        {
+            return ApiResponseHelper.ErrorResponse<OrderDto>(validationResult.Message!);
         }
 
         var oldSnapshot = new OrderAccountingSnapshot(
@@ -331,6 +344,12 @@ public class OrderService : IOrderService
 
         var totalAmount = request.Items.Sum(i => i.Quantity * i.UnitPrice);
         var saleNote = RefundBatchAllocator.BuildOrderSaleNote(order.OrderNumber);
+        var previousAmountPaid = order.AmountPaidAtPurchase;
+
+        var (amountPaid, remainingBalance, paymentStatus) = OrderPaymentHelper.Resolve(
+            request.PaymentType,
+            totalAmount,
+            request.AmountPaidAtPurchase);
 
         foreach (var item in request.Items)
         {
@@ -370,13 +389,6 @@ public class OrderService : IOrderService
             }
         }
 
-        var amountPaid = request.AmountPaidAtPurchase;
-        var remainingBalance = Math.Max(0m, totalAmount - amountPaid);
-        var paymentStatus = OrderPaymentHelper.ResolvePaymentStatus(
-            totalAmount,
-            amountPaid,
-            remainingBalance);
-
         var accounting = ClientAccountHelper.ApplyOrder(
             newClient,
             totalAmount,
@@ -387,15 +399,71 @@ public class OrderService : IOrderService
         order.AmountPaidAtPurchase = amountPaid;
         order.RemainingBalance = remainingBalance;
         order.PaymentStatus = paymentStatus;
+        order.PaymentMethod = string.IsNullOrWhiteSpace(request.PaymentMethod) ? null : request.PaymentMethod;
         order.Notes = request.Notes;
         order.BalanceApplied = accounting.BalanceApplied;
         order.DebtCreated = accounting.DebtCreated;
         order.BalanceCredited = accounting.BalanceCredited;
         order.Status = OrderStatus.Completed;
 
+        var paymentRepository = _unitOfWork.Repository<Payment>();
+        var orderPayments = (await paymentRepository.FindAsync(p => p.OrderId == id, cancellationToken))
+            .OrderBy(p => p.CreatedAt)
+            .ToList();
+
+        if (orderPayments.Count == 1)
+        {
+            var payment = orderPayments[0];
+            payment.Amount = amountPaid;
+            payment.PaymentStatus = paymentStatus;
+            payment.RemainingBalance = remainingBalance;
+            payment.PaymentMethod = order.PaymentMethod;
+            paymentRepository.Update(payment);
+        }
+        else if (orderPayments.Count == 0 && amountPaid > 0)
+        {
+            await paymentRepository.AddAsync(new Payment
+            {
+                OrderId = order.OrderId,
+                ClientId = newClient.ClientId,
+                Amount = amountPaid,
+                PaymentStatus = paymentStatus,
+                RemainingBalance = remainingBalance,
+                PaymentMethod = order.PaymentMethod,
+                Notes = $"Initial payment for {order.OrderNumber}",
+                CreatedAt = order.CreatedAt,
+                CreatedByUserId = userId
+            }, cancellationToken);
+        }
+
+        var paymentDelta = amountPaid - previousAmountPaid;
+        if (paymentDelta > 0)
+        {
+            await _treasuryService.RecordPaymentReceivedAsync(
+                paymentDelta,
+                order.OrderNumber,
+                $"Payment received for order {order.OrderNumber}",
+                userId,
+                order.CreatedAt,
+                cancellationToken,
+                saveChanges: false);
+        }
+        else if (paymentDelta < 0)
+        {
+            await _treasuryService.RecordAdjustmentWithdrawalAsync(
+                Math.Abs(paymentDelta),
+                order.OrderNumber,
+                $"Payment adjustment for order {order.OrderNumber}",
+                userId,
+                notes: "Order payment updated",
+                transactionDate: order.CreatedAt,
+                cancellationToken: cancellationToken,
+                saveChanges: false);
+        }
+
         if (request.OrderDate.HasValue)
         {
-            order.CreatedAt = request.OrderDate.Value.ToUniversalTime();
+            order.CreatedAt = EgyptTimeHelper.ToUtcFromEgyptDate(request.OrderDate.Value);
         }
 
         clientRepository.Update(newClient);
@@ -541,7 +609,7 @@ public class OrderService : IOrderService
                 return (false, $"Product inventory item {productInventoryId} is archived.");
             }
 
-            var batches = await batchRepository.FindAsync(
+            var batches = await batchRepository.FindTrackedAsync(
                 pb => pb.ProductInventoryId == productInventoryId,
                 cancellationToken);
 
@@ -560,24 +628,7 @@ public class OrderService : IOrderService
     {
         var repository = _unitOfWork.Repository<Models.Order>();
         var existingOrders = await repository.GetAllAsync(cancellationToken);
-
-        var maxSequence = existingOrders
-            .Select(o => ParseSequenceNumber(o.OrderNumber))
-            .DefaultIfEmpty(0)
-            .Max();
-
-        return $"{OrderNumberPrefix}{maxSequence + 1:D6}";
-    }
-
-    private static int ParseSequenceNumber(string orderNumber)
-    {
-        if (!orderNumber.StartsWith(OrderNumberPrefix, StringComparison.OrdinalIgnoreCase))
-        {
-            return 0;
-        }
-
-        var suffix = orderNumber[OrderNumberPrefix.Length..];
-        return int.TryParse(suffix, out var sequence) ? sequence : 0;
+        return OrderNumberHelper.GenerateNext(existingOrders.Select(o => o.OrderNumber));
     }
 
     private async Task<IReadOnlyList<OrderDto>> MapToDtosAsync(

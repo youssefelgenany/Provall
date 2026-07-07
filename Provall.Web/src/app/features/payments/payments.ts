@@ -8,12 +8,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { forkJoin, of } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
+import { SnackbarService } from '../../core/services/snackbar.service';
 import { ProvallDatePicker } from '../../shared/components/form-dialog/provall-date-picker';
 import { formatLocalizedNumber } from '../../shared/utils/arabic-numeric.util';
 import { LanguageService } from '../../core/services/language.service';
@@ -63,7 +63,6 @@ interface PaymentDetailContext {
     MatOptionModule,
     MatProgressBarModule,
     MatSelectModule,
-    MatSnackBarModule,
     MatTooltipModule,
     ProvallDatePicker,
     TranslatePipe
@@ -77,8 +76,7 @@ export class Payments implements OnInit {
   private readonly ordersService = inject(OrdersService);
   private readonly paymentsExport = inject(PaymentsExportService);
   private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly translate = inject(TranslateService);
+  private readonly snackbar = inject(SnackbarService);
   private readonly languageService = inject(LanguageService);
 
   protected readonly loading = signal(false);
@@ -220,9 +218,7 @@ export class Payments implements OnInit {
       .subscribe((result) => {
         if (result?.saved) {
           this.loadPageData();
-          this.snackBar.open(this.translate.instant('PAYMENTS.SUCCESS.SAVED'), 'Close', {
-            duration: 3000
-          });
+          this.snackbar.showSuccess('PAYMENTS.SUCCESS.SAVED');
         }
       });
   }
@@ -251,8 +247,9 @@ export class Payments implements OnInit {
       .pipe(finalize(() => this.exporting.set(false)))
       .subscribe({
         error: () => {
-          this.snackBar.open(this.translate.instant('PAYMENTS.ERRORS.EXPORT_FAILED'), 'Close', {
-            duration: 4000
+          this.snackbar.show('PAYMENTS.ERRORS.EXPORT_FAILED', undefined, {
+            duration: 4000,
+            withCloseAction: true
           });
         }
       });
@@ -270,8 +267,9 @@ export class Payments implements OnInit {
       .pipe(finalize(() => this.exportingPaymentId.set(null)))
       .subscribe({
         error: () => {
-          this.snackBar.open(this.translate.instant('PAYMENTS.ERRORS.EXPORT_FAILED'), 'Close', {
-            duration: 4000
+          this.snackbar.show('PAYMENTS.ERRORS.EXPORT_FAILED', undefined, {
+            duration: 4000,
+            withCloseAction: true
           });
         }
       });
@@ -337,8 +335,9 @@ export class Payments implements OnInit {
     this.paymentsService.getPayments(this.buildFilter()).subscribe({
       next: (payments) => this.payments.set(payments),
       error: () => {
-        this.snackBar.open(this.translate.instant('PAYMENTS.ERRORS.LOAD_FAILED'), 'Close', {
-          duration: 4000
+        this.snackbar.show('PAYMENTS.ERRORS.LOAD_FAILED', undefined, {
+          duration: 4000,
+          withCloseAction: true
         });
       }
     });

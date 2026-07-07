@@ -18,19 +18,22 @@ public class PaymentService : IPaymentService
     private readonly IMapper _mapper;
     private readonly ITreasuryService _treasuryService;
     private readonly IAuditService _auditService;
+    private readonly IAdminNotificationService _notificationService;
 
     public PaymentService(
         IUnitOfWork unitOfWork,
         ApplicationDbContext context,
         IMapper mapper,
         ITreasuryService treasuryService,
-        IAuditService auditService)
+        IAuditService auditService,
+        IAdminNotificationService notificationService)
     {
         _unitOfWork = unitOfWork;
         _context = context;
         _mapper = mapper;
         _treasuryService = treasuryService;
         _auditService = auditService;
+        _notificationService = notificationService;
     }
 
     public async Task<ApiResponse<IReadOnlyList<PaymentDto>>> GetAllAsync(
@@ -216,6 +219,19 @@ public class PaymentService : IPaymentService
                 $"Payment of {payment.Amount:C} recorded for client {payment.ClientId}",
                 null,
                 AuditEntitySnapshots.Payment(payment),
+                cancellationToken);
+
+            var actorName = auditUser.UserName;
+            var clientName = AdminNotificationContentHelper.PreferEnglishName(
+                client.ClientNameEn,
+                client.ClientNameAr);
+            var (title, message) = AdminNotificationContentHelper.ClientPaymentReceived(actorName, clientName);
+            await _notificationService.NotifyAdminsAsync(
+                userId,
+                actorName,
+                AdminNotificationTypes.ClientPaymentReceived,
+                title,
+                message,
                 cancellationToken);
 
             var dto = (await MapToDtosAsync([payment], cancellationToken))[0];

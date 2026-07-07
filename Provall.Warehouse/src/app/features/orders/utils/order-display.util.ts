@@ -4,13 +4,13 @@ export function orderTotalQuantity(order: Pick<WarehouseOrder, 'details'>): numb
   return order.details.reduce((sum, line) => sum + line.quantity, 0);
 }
 
-export function formatOrderStatus(status: OrderStatus | string): string {
+export function orderStatusKey(status: OrderStatus | string): string {
   if (status === 'Completed' || status === '0') {
-    return 'Completed';
+    return 'orders.status.completed';
   }
 
   if (status === 'Refunded' || status === '1') {
-    return 'Refunded';
+    return 'orders.status.refunded';
   }
 
   return String(status);
@@ -25,17 +25,3 @@ export function productLineLabel(line: Pick<WarehouseOrderItem, 'productNameEn' 
   return line.productNameAr?.trim() || '—';
 }
 
-export function formatOrderDate(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return date.toLocaleString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}

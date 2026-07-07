@@ -130,7 +130,7 @@
             @for (user of filteredUsers(); track user.userId) {
               <tr class="users-table__row" [class.users-table__row--expanded]="isExpanded(user.userId)">
                 <td class="users-table__username">{{ user.username }}</td>
-                <td>{{ user.email }}</td>
+                <td>{{ user.email || '—' }}</td>
                 <td>
                   <span
                     class="users-table__role-badge"
@@ -219,7 +219,7 @@
                         </div>
                         <div>
                           <dt>{{ 'USERS.TABLE.EMAIL' | translate }}</dt>
-                          <dd>{{ user.email }}</dd>
+                          <dd>{{ user.email || '—' }}</dd>
                         </div>
                         <div>
                           <dt>{{ 'USERS.TABLE.ROLE' | translate }}</dt>

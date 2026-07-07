@@ -2,7 +2,9 @@ import { Injectable, signal } from '@angular/core';
 
 export interface MobileHeaderConfig {
   title?: string;
+  titleKey?: string;
   subtitle?: string | null;
+  subtitleKey?: string | null;
   showWelcome?: boolean;
 }
 

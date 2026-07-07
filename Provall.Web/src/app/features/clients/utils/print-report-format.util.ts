@@ -5,6 +5,7 @@ import {
   formatLocalizedNumber,
   localizeNumericString
 } from '../../../shared/utils/arabic-numeric.util';
+import { EGYPT_TIME_ZONE, parseApiDateTime } from '../../../shared/utils/egypt-datetime.util';
 import { PrintLang } from './print-lang.util';
 
 function toAppLanguage(lang: PrintLang): AppLanguage {
@@ -34,18 +35,25 @@ export function formatPrintMoney(amount: number, lang: PrintLang): string {
 }
 
 export function formatPrintDateAr(value: string | Date): string {
-  const date = value instanceof Date ? value : new Date(value);
-  return formatLocalizedDateParts(
-    date.getDate(),
-    date.getMonth() + 1,
-    date.getFullYear(),
-    'ar'
-  );
+  const date = value instanceof Date ? value : parseApiDateTime(value);
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: EGYPT_TIME_ZONE,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric'
+  }).formatToParts(date);
+
+  const day = Number(parts.find((part) => part.type === 'day')?.value ?? 0);
+  const month = Number(parts.find((part) => part.type === 'month')?.value ?? 0);
+  const year = Number(parts.find((part) => part.type === 'year')?.value ?? 0);
+
+  return formatLocalizedDateParts(day, month, year, 'ar');
 }
 
 export function formatPrintDateEn(value: string | Date): string {
-  const date = value instanceof Date ? value : new Date(value);
+  const date = value instanceof Date ? value : parseApiDateTime(value);
   return date.toLocaleDateString('en-US', {
+    timeZone: EGYPT_TIME_ZONE,
     year: 'numeric',
     month: 'short',
     day: 'numeric'

@@ -8,7 +8,7 @@ public class User
     public string FirstNameAr { get; set; } = null!;
     public string LastNameEn { get; set; } = null!;
     public string LastNameAr { get; set; } = null!;
-    public string Email { get; set; } = null!;
+    public string? Email { get; set; }
     public string Password { get; set; } = null!;
     public string Role { get; set; } = null!;
     public bool IsActive { get; set; } = true;

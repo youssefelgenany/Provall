@@ -22,19 +22,42 @@
                 <span class="supplier-view__meta-label">{{ 'SUPPLIERS.PROFILE.PHONE_LABEL' | translate }}:</span>
                 {{ profile.phoneNumber || '—' }}
               </span>
-              <span class="supplier-view__meta-item">
-                <span class="supplier-view__meta-label">{{ 'SUPPLIERS.PROFILE.SUPPLIER_ID_LABEL' | translate }}:</span>
-                {{ profile.supplierId }}
-              </span>
+              @if (!isSimplifiedView()) {
+                <span class="supplier-view__meta-item">
+                  <span class="supplier-view__meta-label">{{ 'SUPPLIERS.PROFILE.SUPPLIER_ID_LABEL' | translate }}:</span>
+                  {{ profile.supplierId }}
+                </span>
+              }
             </div>
           </div>
-          <button type="button" mat-stroked-button class="supplier-view__record-btn" (click)="openPaymentDialog()">
-            <mat-icon fontSet="material-symbols-outlined">payments</mat-icon>
-            {{ 'SUPPLIERS.PAYMENTS.RECORD' | translate }}
-          </button>
+          @if (!isSimplifiedView()) {
+            <button type="button" mat-stroked-button class="supplier-view__record-btn" (click)="openPaymentDialog()">
+              <mat-icon fontSet="material-symbols-outlined">payments</mat-icon>
+              {{ 'SUPPLIERS.PAYMENTS.RECORD' | translate }}
+            </button>
+          }
         </div>
       </header>
 
+      @if (isSimplifiedView()) {
+        <section class="supplier-view__card provall-surface provall-surface--static">
+          <h3 class="supplier-view__section-title">{{ 'SUPPLIERS.PROFILE.BASIC_INFO' | translate }}</h3>
+          <dl class="supplier-view__info-grid">
+            <div class="supplier-view__info-item">
+              <dt>{{ 'SUPPLIERS.TABLE.NAME_EN' | translate }}</dt>
+              <dd>{{ profile.supplierNameEn || '—' }}</dd>
+            </div>
+            <div class="supplier-view__info-item">
+              <dt>{{ 'SUPPLIERS.TABLE.NAME_AR' | translate }}</dt>
+              <dd>{{ profile.supplierNameAr || '—' }}</dd>
+            </div>
+            <div class="supplier-view__info-item">
+              <dt>{{ 'SUPPLIERS.TABLE.PHONE' | translate }}</dt>
+              <dd>{{ profile.phoneNumber || '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+      } @else {
       <nav class="supplier-view__tabs" aria-label="Supplier details tabs">
         <button type="button" class="supplier-view__tab" [class.supplier-view__tab--active]="activeTab() === 0" (click)="setTab(0)">
           {{ 'SUPPLIERS.PROFILE.TAB_OVERVIEW' | translate }}
@@ -251,9 +274,11 @@
           }
         </section>
       }
+      }
     }
   </div>
 
+  @if (!isSimplifiedView()) {
   <footer class="provall-dialog__footer">
     <div class="supplier-view__export-group">
       <button
@@ -286,4 +311,5 @@
       </button>
     </mat-menu>
   </footer>
+  }
 </provall-form-dialog-shell>

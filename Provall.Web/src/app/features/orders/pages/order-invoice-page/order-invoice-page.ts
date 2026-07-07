@@ -16,6 +16,8 @@ import { OrderArabicInvoicePrintable } from '../../components/order-arabic-invoi
 
 import { OrderGoodsReceiptPrintable } from '../../components/order-goods-receipt-printable/order-goods-receipt-printable';
 
+import { OrderOnlineGoodsReceiptPrintable } from '../../components/order-online-goods-receipt-printable/order-online-goods-receipt-printable';
+
 import { ProductInventory } from '../../../inventory/models/inventory.models';
 
 import { Order } from '../../models/orders.models';
@@ -41,6 +43,8 @@ import { OrderPrintDocumentType } from '../../services/invoice-print.service';
     OrderArabicInvoicePrintable,
 
     OrderGoodsReceiptPrintable,
+
+    OrderOnlineGoodsReceiptPrintable,
 
     PrintPageHint
 
@@ -131,7 +135,7 @@ export class OrderInvoicePage implements OnInit {
 
   private parseDocumentType(value: string | null): OrderPrintDocumentType | null {
 
-    if (value === 'ar' || value === 'receipt') {
+    if (value === 'ar' || value === 'receipt' || value === 'online-receipt') {
 
       return value;
 

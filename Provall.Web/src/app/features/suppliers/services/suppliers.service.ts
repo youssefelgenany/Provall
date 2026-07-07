@@ -4,6 +4,8 @@ import { Observable, map } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import {
   CreateSupplierPaymentRequest,
+  CreateSupplierRequest,
+  UpdateSupplierRequest,
   Supplier,
   SupplierBatchHistory,
   SupplierLedgerEntry,
@@ -24,6 +26,18 @@ export class SuppliersService {
         return Array.isArray(rows) ? rows.map(normalizeSupplier) : [];
       })
     );
+  }
+
+  createSupplier(request: CreateSupplierRequest): Observable<Supplier> {
+    return this.api
+      .post<unknown>('suppliers', request)
+      .pipe(map((response) => normalizeSupplier(this.unwrap(response))));
+  }
+
+  updateSupplier(supplierId: number, request: UpdateSupplierRequest): Observable<Supplier> {
+    return this.api
+      .put<unknown>(`suppliers/${supplierId}`, request)
+      .pipe(map((response) => normalizeSupplier(this.unwrap(response))));
   }
 
   getSupplier(supplierId: number): Observable<Supplier> {

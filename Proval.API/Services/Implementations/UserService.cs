@@ -78,9 +78,17 @@ public class UserService : IUserService
                 $"Invalid role. Supported roles are: {string.Join(", ", AppRoles.Manageable)}.");
         }
 
-        var validationError = await ValidateUniqueCredentialsAsync(
+        var resolvedEmail = await UserEmailHelper.ResolveEmailAsync(
+            _unitOfWork,
+            request.Role,
             request.Username,
             request.Email,
+            excludeUserId: null,
+            cancellationToken);
+
+        var validationError = await ValidateUniqueCredentialsAsync(
+            request.Username,
+            resolvedEmail,
             excludeUserId: null,
             cancellationToken);
 
@@ -97,7 +105,7 @@ public class UserService : IUserService
         var user = new User
         {
             Username = request.Username.Trim(),
-            Email = request.Email.Trim(),
+            Email = resolvedEmail,
             Password = PasswordHasher.Hash(request.Password),
             Role = request.Role,
             IsActive = request.IsActive,
@@ -145,9 +153,17 @@ public class UserService : IUserService
             return ApiResponseHelper.ErrorResponse<UserDto>("User not found.");
         }
 
-        var validationError = await ValidateUniqueCredentialsAsync(
+        var resolvedEmail = await UserEmailHelper.ResolveEmailAsync(
+            _unitOfWork,
+            request.Role,
             request.Username,
             request.Email,
+            excludeUserId: id,
+            cancellationToken);
+
+        var validationError = await ValidateUniqueCredentialsAsync(
+            request.Username,
+            resolvedEmail,
             excludeUserId: id,
             cancellationToken);
 
@@ -158,7 +174,7 @@ public class UserService : IUserService
 
         var oldSnapshot = SnapshotUser(user);
         user.Username = request.Username.Trim();
-        user.Email = request.Email.Trim();
+        user.Email = resolvedEmail;
         user.Role = request.Role;
         user.IsActive = request.IsActive;
         user.FirstNameEn = request.Username.Trim();
@@ -299,13 +315,13 @@ public class UserService : IUserService
 
     private async Task<string?> ValidateUniqueCredentialsAsync(
         string username,
-        string email,
+        string? email,
         int? excludeUserId,
         CancellationToken cancellationToken)
     {
         var repository = _unitOfWork.Repository<User>();
         var normalizedUsername = username.Trim();
-        var normalizedEmail = email.Trim();
+        var normalizedEmail = string.IsNullOrWhiteSpace(email) ? null : email.Trim();
 
         var users = await repository.GetAllAsync(cancellationToken);
 
@@ -313,11 +329,13 @@ public class UserService : IUserService
                 u.UserId != excludeUserId &&
                 string.Equals(u.Username, normalizedUsername, StringComparison.OrdinalIgnoreCase)))
         {
-            return "A user with this username already exists.";
+            return AuthMessages.UsernameAlreadyExists;
         }
 
-        if (users.Any(u =>
+        if (!string.IsNullOrWhiteSpace(normalizedEmail) &&
+            users.Any(u =>
                 u.UserId != excludeUserId &&
+                !string.IsNullOrWhiteSpace(u.Email) &&
                 string.Equals(u.Email, normalizedEmail, StringComparison.OrdinalIgnoreCase)))
         {
             return "A user with this email already exists.";

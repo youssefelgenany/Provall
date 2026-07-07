@@ -3,7 +3,7 @@
 
   @if (showWelcome()) {
     <p class="mobile-page-heading__welcome">
-      Welcome back, <strong>{{ userName() }}</strong> 👋
+      {{ 'header.welcome' | translate: welcomeParams() }}
     </p>
   } @else if (subtitle()) {
     <p class="mobile-page-heading__subtitle">{{ subtitle() }}</p>

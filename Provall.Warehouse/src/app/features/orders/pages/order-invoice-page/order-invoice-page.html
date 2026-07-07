@@ -1,13 +1,29 @@
-<div class="invoice-page" [class.invoice-page--rtl]="lang() === 'ar'">
+<div class="report-print-page" dir="rtl">
   @if (loading()) {
-    <p class="invoice-page__loading">Loading invoice…</p>
+    <div class="report-print-page__loading">
+      <p>{{ 'orders.invoice.loading' | translate }}</p>
+    </div>
   } @else if (loadError() || !order()) {
-    <p class="invoice-page__error">Unable to load invoice.</p>
-  } @else {
-    <app-order-printable-invoice [order]="order()!" [lang]="lang()" />
+    <div class="report-print-page__error">
+      {{
+        documentType() === 'receipt'
+          ? ('orders.invoice.loadErrorReceipt' | translate)
+          : ('orders.invoice.loadErrorInvoice' | translate)
+      }}
+    </div>
+  } @else if (documentType() === 'receipt') {
+    <app-order-goods-receipt-printable [order]="order()!" [unitByProductId]="unitByProductId()" />
 
-    <div class="invoice-page__actions no-print">
-      <button type="button" class="invoice-page__print" (click)="print()">Print</button>
+    <div class="report-print-page__actions no-print">
+      <p class="report-print-page__print-hint">{{ 'orders.invoice.printHint' | translate }}</p>
+      <button type="button" class="report-print-page__print" (click)="print()">{{ 'orders.invoice.printButton' | translate }}</button>
+    </div>
+  } @else {
+    <app-order-arabic-invoice-printable [order]="order()!" [unitByProductId]="unitByProductId()" />
+
+    <div class="report-print-page__actions no-print">
+      <p class="report-print-page__print-hint">{{ 'orders.invoice.printHint' | translate }}</p>
+      <button type="button" class="report-print-page__print" (click)="print()">{{ 'orders.invoice.printButton' | translate }}</button>
     </div>
   }
 </div>

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 
+import { systemPath } from '../../../core/constants/app-paths';
 import { PdfExportLanguage } from '../../clients/models/pdf-export.models';
 import { toPrintLang } from '../../clients/utils/print-lang.util';
 import { Order } from '../models/orders.models';
@@ -31,7 +32,7 @@ export class OrderReportPrintService {
         exportedAt: new Date().toISOString()
       } satisfies OrdersListPrintPayload)
     );
-    window.open(`/orders/export/${toPrintLang(language)}?print=1`, '_blank', 'noopener,noreferrer');
+    window.open(systemPath(`/orders/export/${toPrintLang(language)}?print=1`), '_blank', 'noopener,noreferrer');
   }
 
   printOrderReport(order: Order, refunds: Refund[], language: PdfExportLanguage = 'AR'): void {
@@ -44,7 +45,7 @@ export class OrderReportPrintService {
       } satisfies OrderReportPrintPayload)
     );
     window.open(
-      `/orders/${order.orderId}/report/${toPrintLang(language)}?print=1`,
+      systemPath(`/orders/${order.orderId}/report/${toPrintLang(language)}?print=1`),
       '_blank',
       'noopener,noreferrer'
     );

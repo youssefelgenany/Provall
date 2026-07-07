@@ -21,7 +21,7 @@ export function normalizeUser(source: unknown): AppUser {
   return {
     userId: toNumber(readValue(row, 'userId', 'UserId')),
     username: String(readValue(row, 'username', 'Username') ?? ''),
-    email: String(readValue(row, 'email', 'Email') ?? ''),
+    email: readValue<string | null>(row, 'email', 'Email') ?? null,
     role: String(readValue(row, 'role', 'Role') ?? ''),
     isActive: Boolean(readValue(row, 'isActive', 'IsActive') ?? true),
     createdByUserName: readValue<string | null>(row, 'createdByUserName', 'CreatedByUserName') ?? null,
@@ -38,7 +38,7 @@ export function matchesUserSearch(user: AppUser, query: string): boolean {
 
   return (
     user.username.toLowerCase().includes(normalized) ||
-    user.email.toLowerCase().includes(normalized)
+    (user.email?.toLowerCase().includes(normalized) ?? false)
   );
 }
 

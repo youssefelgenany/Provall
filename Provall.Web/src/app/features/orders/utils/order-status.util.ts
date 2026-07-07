@@ -2,17 +2,22 @@ import { Order, OrderStatus, OrdersSummary } from '../models/orders.models';
 
 export type OrderStatusFilter = 'ALL' | 'COMPLETED' | 'REFUNDED';
 
-export function computeOrdersSummary(orders: Order[]): OrdersSummary {
+export function computeOrdersSummary(
+  orders: Order[],
+  refundTotalsByOrderId: Map<number, number> = new Map()
+): OrdersSummary {
   return {
     totalOrders: orders.length,
     completedOrders: orders.filter((order) => order.status === OrderStatus.Completed).length,
     refundedOrders: orders.filter((order) => order.status === OrderStatus.Refunded).length,
     totalRevenue: orders
       .filter((order) => order.status === OrderStatus.Completed)
-      .reduce((sum, order) => sum + order.totalAmount, 0)
+      .reduce((sum, order) => {
+        const refunded = refundTotalsByOrderId.get(order.orderId) ?? 0;
+        return sum + Math.max(0, order.totalAmount - refunded);
+      }, 0)
   };
 }
-
 export function orderStatusKey(status: OrderStatus): string {
   return status === OrderStatus.Refunded
     ? 'ORDERS.STATUS.REFUNDED'
@@ -36,6 +41,10 @@ export function matchesStatusFilter(order: Order, filter: OrderStatusFilter): bo
 }
 
 export function canRefundOrder(order: Order): boolean {
+  return order.status === OrderStatus.Completed;
+}
+
+export function canEditOrder(order: Order): boolean {
   return order.status === OrderStatus.Completed;
 }
 

@@ -5,7 +5,7 @@
     </div>
   } @else if (loadError()) {
     <div class="report-print-page__error">
-      {{ lang() === 'ar' ? 'تعذر تحميل تقرير المدفوعات.' : 'Unable to load payments report.' }}
+      {{ lang() === 'ar' ? 'تعذر تحميل تقرير السدادات.' : 'Unable to load payments report.' }}
     </div>
   } @else {
     <app-payments-list-printable [payments]="payments()" [exportedAt]="exportedAt()" [lang]="lang()" />

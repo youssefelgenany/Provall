@@ -57,7 +57,7 @@
 
     @if (loading()) {
       <div class="orders-page__cards">
-        @for (i of [1, 2, 3, 4]; track i) {
+        @for (i of (isSimplifiedView() ? [1, 2, 3] : [1, 2, 3, 4]); track i) {
           <div class="summary-card provall-surface summary-card--skeleton">
             <div class="skeleton skeleton--icon"></div>
             <div class="skeleton skeleton--label"></div>
@@ -211,22 +211,38 @@
                     </button>
                     <mat-menu #printMenu="matMenu">
                       <button mat-menu-item type="button" (click)="printInvoiceArabic(order)">
-                        {{ 'ORDERS.INVOICE.PRINT_AR' | translate }}
+                        {{ 'ORDERS.INVOICE.PRINT_ONLINE_INVOICE' | translate }}
+                      </button>
+                      <button mat-menu-item type="button" (click)="printPrintableInvoice(order)">
+                        {{ 'ORDERS.INVOICE.PRINT_WAREHOUSE_INVOICE' | translate }}
+                      </button>
+                      <button mat-menu-item type="button" (click)="printOnlineGoodsReceipt(order)">
+                        {{ 'ORDERS.INVOICE.PRINT_ONLINE_RECEIPT' | translate }}
                       </button>
                       <button mat-menu-item type="button" (click)="printGoodsReceipt(order)">
-                        {{ 'ORDERS.INVOICE.PRINT_RECEIPT' | translate }}
+                        {{ 'ORDERS.INVOICE.PRINT_WAREHOUSE_RECEIPT' | translate }}
                       </button>
                     </mat-menu>
-                    @if (canRefund(order)) {
+                    @if (canEdit(order)) {
                       <button
                         type="button"
                         mat-icon-button
-                        class="orders-table__action-btn orders-table__action-btn--refund"
-                        [matTooltip]="'ORDERS.ACTIONS.REFUND' | translate"
-                        (click)="refundOrder(order)"
+                        class="orders-table__action-btn"
+                        [matTooltip]="'ORDERS.ACTIONS.EDIT_REFUND' | translate"
+                        [matMenuTriggerFor]="orderActionsMenu"
                       >
-                        <mat-icon fontSet="material-symbols-outlined">undo</mat-icon>
+                        <mat-icon fontSet="material-symbols-outlined">more_vert</mat-icon>
                       </button>
+                      <mat-menu #orderActionsMenu="matMenu">
+                        <button mat-menu-item type="button" (click)="editOrder(order)">
+                          <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                          <span>{{ 'ORDERS.ACTIONS.EDIT' | translate }}</span>
+                        </button>
+                        <button mat-menu-item type="button" (click)="refundOrder(order)">
+                          <mat-icon fontSet="material-symbols-outlined">undo</mat-icon>
+                          <span>{{ 'ORDERS.ACTIONS.REFUND' | translate }}</span>
+                        </button>
+                      </mat-menu>
                     }
                   </div>
                 </td>

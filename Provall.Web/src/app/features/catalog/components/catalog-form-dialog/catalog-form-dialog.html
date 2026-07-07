@@ -125,11 +125,8 @@
                   [label]="'INVENTORY.MODAL.PRODUCT.CODE_PREFIX' | translate"
                   controlId="cat-code-prefix"
                   [fullWidth]="true"
-                  [error]="
-                    hasError('codePrefix') && codePrefixAvailability() === 'invalid'
-                      ? ('INVENTORY.MODAL.ERRORS.CODE_PREFIX_INVALID' | translate)
-                      : null
-                  "
+                  [error]="codePrefixError()"
+                  [hint]="codePrefixHint()"
                 >
                   <input
                     id="cat-code-prefix"
@@ -147,16 +144,6 @@
                     (input)="onCodePrefixInput()"
                   />
                 </provall-form-field>
-
-                @if (codePrefixAvailability() === 'available') {
-                  <p class="catalog-code-prefix-status catalog-code-prefix-status--available">
-                    {{ 'INVENTORY.MODAL.PRODUCT.CODE_PREFIX_AVAILABLE' | translate }}
-                  </p>
-                } @else if (codePrefixAvailability() === 'taken') {
-                  <p class="catalog-code-prefix-status catalog-code-prefix-status--taken">
-                    {{ 'INVENTORY.MODAL.PRODUCT.CODE_PREFIX_TAKEN' | translate }}
-                  </p>
-                }
               </div>
             </div>
           }

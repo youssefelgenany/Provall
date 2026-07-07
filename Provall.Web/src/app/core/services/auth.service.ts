@@ -58,6 +58,26 @@ export class AuthService {
     return this.currentUserSignal();
   }
 
+  ensureSession(): void {
+    const token = this.getToken();
+    const user = this.getCurrentUser();
+
+    if (!token) {
+      if (user) {
+        localStorage.removeItem(USER_KEY);
+        this.currentUserSignal.set(null);
+      }
+      return;
+    }
+
+    if (!user) {
+      const restored = this.readStoredUser();
+      if (restored) {
+        this.currentUserSignal.set(restored);
+      }
+    }
+  }
+
   private storeSession(data: LoginResponse): void {
     const user: User = {
       userId: data.userId,

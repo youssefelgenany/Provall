@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { resolveLocalizedApiErrorMessage } from '../../../../core/utils/api-error.util';
 import { Component, inject, signal } from '@angular/core';
 import {
   AbstractControl,
@@ -12,7 +13,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
-import { MANAGEABLE_ROLES, AppRole } from '../../../../core/constants/app-roles';
+import { AppRoles, MANAGEABLE_ROLES, AppRole } from '../../../../core/constants/app-roles';
 import { FormDialogGrid } from '../../../../shared/components/form-dialog/form-dialog-grid';
 import { FormDialogSection } from '../../../../shared/components/form-dialog/form-dialog-section';
 import { FormDialogShell } from '../../../../shared/components/form-dialog/form-dialog-shell';
@@ -60,11 +61,12 @@ export class UserFormDialog {
   protected readonly apiError = signal<string | null>(null);
   protected readonly isEditMode = this.data.mode === 'edit';
   protected readonly roles = MANAGEABLE_ROLES;
+  protected readonly AppRoles = AppRoles;
 
   protected readonly form = this.fb.nonNullable.group(
     {
       username: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
+      email: [''],
       password: [''],
       confirmPassword: [''],
       role: [MANAGEABLE_ROLES[0], Validators.required],
@@ -77,7 +79,7 @@ export class UserFormDialog {
     if (this.isEditMode && this.data.user) {
       this.form.patchValue({
         username: this.data.user.username,
-        email: this.data.user.email,
+        email: this.data.user.email ?? '',
         role: this.data.user.role as AppRole,
         isActive: this.data.user.isActive
       });
@@ -89,6 +91,15 @@ export class UserFormDialog {
       this.form.controls.password.setValidators([Validators.required, Validators.minLength(8)]);
       this.form.controls.confirmPassword.setValidators([Validators.required, Validators.minLength(8)]);
     }
+
+    this.configureEmailForRole(this.form.controls.role.value as AppRole);
+    this.form.controls.role.valueChanges.subscribe((role) => {
+      this.configureEmailForRole(role as AppRole);
+    });
+  }
+
+  isWarehouseManager(): boolean {
+    return this.form.controls.role.value === AppRoles.WarehouseManager;
   }
 
   roleLabel(role: string): string {
@@ -115,35 +126,47 @@ export class UserFormDialog {
     }
 
     const raw = this.form.getRawValue();
+    const basePayload = {
+      username: raw.username.trim(),
+      role: raw.role,
+      isActive: raw.isActive
+    };
+
     this.saving.set(true);
     this.apiError.set(null);
 
     const request$ =
       this.isEditMode && this.data.user
         ? this.usersService.updateUser(this.data.user.userId, {
-            username: raw.username.trim(),
-            email: raw.email.trim(),
-            role: raw.role,
-            isActive: raw.isActive
+            ...basePayload,
+            ...(this.isWarehouseManager() ? {} : { email: raw.email.trim() })
           })
         : this.usersService.createUser({
-            username: raw.username.trim(),
-            email: raw.email.trim(),
-            password: raw.password,
-            role: raw.role,
-            isActive: raw.isActive
+            ...basePayload,
+            ...(this.isWarehouseManager() ? {} : { email: raw.email.trim() }),
+            password: raw.password
           });
 
     request$.pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => this.dialogRef.close({ saved: true }),
       error: (error: HttpErrorResponse | Error) => {
-        const message =
-          error instanceof HttpErrorResponse
-            ? String(error.error?.message ?? error.error?.Message ?? '')
-            : error.message;
-
-        this.apiError.set(message.trim() || this.translate.instant('USERS.ERRORS.SAVE_FAILED'));
+        this.apiError.set(
+          resolveLocalizedApiErrorMessage(error, this.translate, 'USERS.ERRORS.SAVE_FAILED')
+        );
       }
     });
+  }
+
+  private configureEmailForRole(role: AppRole): void {
+    const emailControl = this.form.controls.email;
+
+    if (role === AppRoles.WarehouseManager) {
+      emailControl.setValue('');
+      emailControl.clearValidators();
+    } else {
+      emailControl.setValidators([Validators.required, Validators.email]);
+    }
+
+    emailControl.updateValueAndValidity();
   }
 }

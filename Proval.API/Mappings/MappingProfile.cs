@@ -13,6 +13,7 @@ using Proval.API.DTOs.ProductInventory;
 using Proval.API.DTOs.ProductTypes;
 using Proval.API.DTOs.Tags;
 using Proval.API.DTOs.Users;
+using Proval.API.DTOs.Notifications;
 using Proval.API.Models;
 
 namespace Proval.API.Mappings;
@@ -39,6 +40,7 @@ public class MappingProfile : Profile
         RegisterRefundMappings();
         RegisterTreasuryMappings();
         RegisterDashboardMappings();
+        RegisterNotificationMappings();
     }
 
     private void RegisterAuthMappings()
@@ -315,5 +317,10 @@ public class MappingProfile : Profile
     private void RegisterDashboardMappings()
     {
         // Dashboard DTOs are built manually in DashboardService.
+    }
+
+    private void RegisterNotificationMappings()
+    {
+        CreateMap<AdminNotification, AdminNotificationDto>();
     }
 }

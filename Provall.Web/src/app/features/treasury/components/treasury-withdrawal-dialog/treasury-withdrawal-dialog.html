@@ -3,7 +3,7 @@
   [subtitle]="'TREASURY.WITHDRAWAL.SUBTITLE' | translate"
   (closed)="close()"
 >
-  <form class="treasury-form-dialog" (ngSubmit)="submit()">
+  <form class="treasury-form-dialog" novalidate (ngSubmit)="submit()">
     <mat-form-field appearance="outline" class="treasury-form-dialog__field">
       <mat-label>{{ 'TREASURY.FORM.AMOUNT' | translate }}</mat-label>
       <input
@@ -15,19 +15,33 @@
         [ngModel]="amount()"
         (ngModelChange)="amount.set($event === '' ? null : +$event)"
         name="amount"
-        required
       />
     </mat-form-field>
+    @if (formSubmitted() && amountError()) {
+      <p class="treasury-form-dialog__field-error">{{ amountError() }}</p>
+    }
 
     <mat-form-field appearance="outline" class="treasury-form-dialog__field">
       <mat-label>{{ 'TREASURY.FORM.DATE' | translate }}</mat-label>
-      <input matInput type="date" [ngModel]="transactionDate()" (ngModelChange)="transactionDate.set($event)" name="date" required />
+      <input
+        matInput
+        type="date"
+        [ngModel]="transactionDate()"
+        (ngModelChange)="transactionDate.set($event)"
+        name="date"
+      />
     </mat-form-field>
+    @if (formSubmitted() && dateError()) {
+      <p class="treasury-form-dialog__field-error">{{ dateError() }}</p>
+    }
 
     <mat-form-field appearance="outline" class="treasury-form-dialog__field">
       <mat-label>{{ 'TREASURY.FORM.REASON' | translate }}</mat-label>
-      <input matInput [ngModel]="reason()" (ngModelChange)="reason.set($event)" name="reason" required />
+      <input matInput [ngModel]="reason()" (ngModelChange)="reason.set($event)" name="reason" />
     </mat-form-field>
+    @if (formSubmitted() && reasonError()) {
+      <p class="treasury-form-dialog__field-error">{{ reasonError() }}</p>
+    }
 
     <mat-form-field appearance="outline" class="treasury-form-dialog__field">
       <mat-label>{{ 'TREASURY.FORM.NOTES' | translate }}</mat-label>

@@ -94,7 +94,7 @@ public class AuthController : BaseApiController
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Login failed for {Email}", request.Email);
+            _logger.LogError(ex, "Login failed for {Identifier}", request.Identifier);
             return StatusCode(
                 StatusCodes.Status500InternalServerError,
                 ApiResponseHelper.ErrorResponse<LoginResponseDto>("Login failed."));

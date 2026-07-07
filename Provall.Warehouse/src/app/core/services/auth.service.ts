@@ -10,6 +10,9 @@ import { UserProfile } from '../models/user-profile.model';
 import { ApiService } from './api.service';
 import { StorageService } from './storage.service';
 
+const LEGACY_TOKEN_KEY = 'provall_token';
+const LEGACY_USER_KEY = 'provall_user';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -18,27 +21,20 @@ export class AuthService {
   private readonly storage = inject(StorageService);
   private readonly currentUserSignal = signal<User | null>(null);
   private token: string | null = null;
-  private hydrated = false;
+  private hydrationPromise: Promise<void> | null = null;
 
   readonly currentUser = this.currentUserSignal.asReadonly();
 
-  async hydrate(): Promise<void> {
-    if (this.hydrated) {
-      return;
+  hydrate(): Promise<void> {
+    if (!this.hydrationPromise) {
+      this.hydrationPromise = this.loadHydration();
     }
 
-    this.token = await this.storage.get(STORAGE_KEYS.token);
-    const rawUser = await this.storage.get(STORAGE_KEYS.user);
+    return this.hydrationPromise;
+  }
 
-    if (rawUser) {
-      try {
-        this.currentUserSignal.set(JSON.parse(rawUser) as User);
-      } catch {
-        this.currentUserSignal.set(null);
-      }
-    }
-
-    this.hydrated = true;
+  ensureHydrated(): Promise<void> {
+    return this.hydrate();
   }
 
   login(request: LoginRequest): Observable<LoginResponse> {
@@ -95,6 +91,51 @@ export class AuthService {
     );
   }
 
+  private async loadHydration(): Promise<void> {
+    let token = await this.storage.get(STORAGE_KEYS.token);
+    let rawUser = await this.storage.get(STORAGE_KEYS.user);
+
+    if (!token) {
+      token = await this.readLegacyValue(LEGACY_TOKEN_KEY);
+      if (token) {
+        await this.storage.set(STORAGE_KEYS.token, token);
+        await this.storage.remove(LEGACY_TOKEN_KEY);
+      }
+    }
+
+    if (!rawUser) {
+      rawUser = await this.readLegacyValue(LEGACY_USER_KEY);
+      if (rawUser) {
+        await this.storage.set(STORAGE_KEYS.user, rawUser);
+        await this.storage.remove(LEGACY_USER_KEY);
+      }
+    }
+
+    this.token = token;
+
+    if (rawUser) {
+      try {
+        this.currentUserSignal.set(JSON.parse(rawUser) as User);
+      } catch {
+        this.currentUserSignal.set(null);
+      }
+    } else {
+      this.currentUserSignal.set(null);
+    }
+
+    if (!this.token) {
+      this.currentUserSignal.set(null);
+    }
+  }
+
+  private async readLegacyValue(key: string): Promise<string | null> {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+
+    return localStorage.getItem(key);
+  }
+
   private async applyProfile(profile: UserProfile): Promise<void> {
     const user: User = {
       userId: profile.userId,
@@ -109,11 +150,16 @@ export class AuthService {
   }
 
   private async persistSession(data: LoginResponse): Promise<void> {
+    const displayName =
+      data.email?.split('@')[0] ||
+      this.currentUserSignal()?.displayName ||
+      'Warehouse User';
+
     const user: User = {
       userId: data.userId,
       email: data.email,
       role: data.role,
-      displayName: data.email.split('@')[0]
+      displayName
     };
 
     this.token = data.token;

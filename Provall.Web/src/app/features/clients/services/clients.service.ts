@@ -6,7 +6,7 @@ import { Order } from '../../orders/models/orders.models';
 import { Refund } from '../../orders/models/refunds.models';
 import { normalizeOrder } from '../../orders/utils/orders-api.util';
 import { normalizeRefund } from '../../orders/utils/refunds-api.util';
-import { Client } from '../models/clients.models';
+import { Client, CreateClientRequest, UpdateClientRequest } from '../models/clients.models';
 import { Payment } from '../models/payments.models';
 import { normalizeClient } from '../utils/clients-api.util';
 import { normalizePayment } from '../utils/payments-api.util';
@@ -28,6 +28,16 @@ export class ClientsService {
 
   getClient(clientId: number): Observable<Client> {
     return this.api.get<unknown>(`clients/${clientId}`).pipe(map((r) => normalizeClient(this.unwrap(r))));
+  }
+
+  createClient(request: CreateClientRequest): Observable<Client> {
+    return this.api.post<unknown>('clients', request).pipe(map((r) => normalizeClient(this.unwrap(r))));
+  }
+
+  updateClient(clientId: number, request: UpdateClientRequest): Observable<Client> {
+    return this.api
+      .put<unknown>(`clients/${clientId}`, request)
+      .pipe(map((r) => normalizeClient(this.unwrap(r))));
   }
 
   getClientOrders(clientId: number): Observable<Order[]> {

@@ -106,7 +106,13 @@ export class SupplierPaymentDialog {
     return formatCurrency(amount, this.currentLanguage());
   }
 
-  hasError(controlName: 'amount'): boolean {
+  onPaymentDateChange(value: string): void {
+    this.form.controls.paymentDate.setValue(value);
+    this.form.controls.paymentDate.markAsTouched();
+    this.form.controls.paymentDate.updateValueAndValidity();
+  }
+
+  hasError(controlName: 'amount' | 'paymentDate'): boolean {
     const control = this.form.get(controlName);
     return !!control && control.invalid && (control.dirty || control.touched);
   }

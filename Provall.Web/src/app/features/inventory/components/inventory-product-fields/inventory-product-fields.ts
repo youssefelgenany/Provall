@@ -1,8 +1,8 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatOptionModule } from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ProvallNumericInput } from '../../../../shared/directives/provall-numeric-input';
 import { AppLanguage } from '../../../../shared/utils/arabic-numeric.util';
 import { PRODUCT_UNIT_TYPES, getLocalizedUnitTypeLabel, ProductUnitType } from '../../../../shared/utils/product-unit.util';
@@ -32,6 +32,8 @@ import {
   styleUrl: './inventory-product-fields.scss'
 })
 export class InventoryProductFields {
+  private readonly translate = inject(TranslateService);
+
   readonly form = input.required<FormGroup>();
   readonly productTypes = input.required<ProductType[]>();
   readonly isOtherTypeSelected = input(false);
@@ -47,6 +49,38 @@ export class InventoryProductFields {
   hasError(controlName: string): boolean {
     const control = this.form().get(controlName);
     return !!control && control.invalid && control.touched;
+  }
+
+  codePrefixError(): string | null {
+    if (this.codePrefixAvailability() === 'taken') {
+      return this.translate.instant('INVENTORY.MODAL.PRODUCT.CODE_PREFIX_TAKEN');
+    }
+
+    if (this.hasError('codePrefix')) {
+      const control = this.form().get('codePrefix');
+
+      if (this.codePrefixAvailability() === 'invalid' || control?.hasError('invalid')) {
+        return this.translate.instant('INVENTORY.MODAL.ERRORS.CODE_PREFIX_INVALID');
+      }
+
+      if (control?.hasError('required')) {
+        return this.translate.instant('INVENTORY.MODAL.ERRORS.CODE_PREFIX_REQUIRED');
+      }
+    }
+
+    return null;
+  }
+
+  codePrefixHint(): string | null {
+    if (this.codePrefixError()) {
+      return null;
+    }
+
+    if (this.codePrefixAvailability() === 'available') {
+      return this.translate.instant('INVENTORY.MODAL.PRODUCT.CODE_PREFIX_AVAILABLE');
+    }
+
+    return null;
   }
 
   unitTypeLabel(type: ProductUnitType): string {

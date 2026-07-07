@@ -1,5 +1,6 @@
 import { PdfExportLanguage } from '../../clients/models/pdf-export.models';
-import { OrderPaymentType } from '../models/orders.models';
+import { OrderPaymentType, OrderStatus } from '../models/orders.models';
+import { normalizeOrderStatus } from './refunds-api.util';
 
 export interface OrdersListPdfLabels {
   brand: string;
@@ -179,9 +180,14 @@ export function getOrderReportLabels(language: PdfExportLanguage): OrderReportPd
   return language === 'AR' ? ORDER_REPORT_AR : ORDER_REPORT_EN;
 }
 
-export function orderStatusPdfLabel(status: number, language: PdfExportLanguage): string {
+export function orderStatusPdfLabel(
+  status: number | OrderStatus | string,
+  language: PdfExportLanguage
+): string {
   const labels = getOrdersListLabels(language);
-  return status === 1 ? labels.status['REFUNDED'] : labels.status['COMPLETED'];
+  return normalizeOrderStatus(status) === OrderStatus.Refunded
+    ? labels.status['REFUNDED']
+    : labels.status['COMPLETED'];
 }
 
 export function orderPaymentMethodPdfLabel(

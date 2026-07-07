@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -6,19 +7,18 @@ import { finalize } from 'rxjs/operators';
 import { resolveLoadFailure } from '../../core/utils/network.util';
 import { WarehouseSupplier } from '../inventory/models/inventory.models';
 import { InventoryService } from '../inventory/services/inventory-data.service';
-import { formatDateTime, formatSupplierLabel } from '../inventory/utils/inventory-display.util';
 import { PageState } from '../../shared/components/page-state/page-state';
-import { ProvallCard } from '../../shared/components/provall-card/provall-card';
-import { ProvallInput } from '../../shared/components/provall-input/provall-input';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-suppliers',
-  imports: [ReactiveFormsModule, PageState, ProvallCard, ProvallInput],
+  imports: [ReactiveFormsModule, PageState, TranslatePipe],
   templateUrl: './suppliers.html',
   styleUrl: './suppliers.scss'
 })
 export class Suppliers implements OnInit {
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   private readonly inventoryService = inject(InventoryService);
 
   protected readonly loading = signal(true);
@@ -37,10 +37,10 @@ export class Suppliers implements OnInit {
     }
 
     return list.filter((supplier) => {
-      const label = formatSupplierLabel(supplier).toLowerCase();
+      const nameEn = supplier.supplierNameEn?.toLowerCase() ?? '';
+      const nameAr = supplier.supplierNameAr?.toLowerCase() ?? '';
       const phone = supplier.phoneNumber?.toLowerCase() ?? '';
-      const address = supplier.address?.toLowerCase() ?? '';
-      return label.includes(query) || phone.includes(query) || address.includes(query);
+      return nameEn.includes(query) || nameAr.includes(query) || phone.includes(query);
     });
   });
 
@@ -52,12 +52,14 @@ export class Suppliers implements OnInit {
     this.loadSuppliers();
   }
 
-  protected supplierLabel(supplier: WarehouseSupplier): string {
-    return formatSupplierLabel(supplier);
-  }
+  protected goBack(): void {
+    const state = this.location.getState() as { navigationId?: number } | null;
+    if (state && typeof state.navigationId === 'number' && state.navigationId > 1) {
+      this.location.back();
+      return;
+    }
 
-  protected openSupplier(supplierId: number): void {
-    void this.router.navigate(['/suppliers', supplierId]);
+    void this.router.navigate(['/more']);
   }
 
   private loadSuppliers(): void {

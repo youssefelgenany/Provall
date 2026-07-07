@@ -373,8 +373,7 @@ public class TreasuryService : ITreasuryService
         var transactions = await repository.GetAllAsync(cancellationToken);
         var filtered = ApplyFilter(transactions, filter).ToList();
         var ordered = filtered
-            .OrderByDescending(t => t.TransactionDate)
-            .ThenByDescending(t => t.TreasuryTransactionId)
+            .OrderByDescending(t => t.CreatedAt)
             .ToList();
         var data = await MapToDtosAsync(ordered, cancellationToken);
 

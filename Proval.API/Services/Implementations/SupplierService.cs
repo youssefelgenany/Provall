@@ -18,19 +18,22 @@ public class SupplierService : ISupplierService
     private readonly IMapper _mapper;
     private readonly ITreasuryService _treasuryService;
     private readonly IAuditService _auditService;
+    private readonly IAdminNotificationService _notificationService;
 
     public SupplierService(
         IUnitOfWork unitOfWork,
         ApplicationDbContext context,
         IMapper mapper,
         ITreasuryService treasuryService,
-        IAuditService auditService)
+        IAuditService auditService,
+        IAdminNotificationService notificationService)
     {
         _unitOfWork = unitOfWork;
         _context = context;
         _mapper = mapper;
         _treasuryService = treasuryService;
         _auditService = auditService;
+        _notificationService = notificationService;
     }
 
     public async Task<ApiResponse<IReadOnlyList<SupplierDto>>> GetAllAsync(
@@ -114,6 +117,19 @@ public class SupplierService : ISupplierService
             AuditEntitySnapshots.Supplier(supplier),
             cancellationToken);
 
+        var actorName = auditUser.UserName;
+        var supplierName = AdminNotificationContentHelper.PreferEnglishName(
+            supplier.SupplierNameEn,
+            supplier.SupplierNameAr);
+        var (title, message) = AdminNotificationContentHelper.SupplierCreated(actorName, supplierName);
+        await _notificationService.NotifyAdminsAsync(
+            userId,
+            actorName,
+            AdminNotificationTypes.SupplierCreated,
+            title,
+            message,
+            cancellationToken);
+
         return ApiResponseHelper.SuccessResponse(
             _mapper.Map<SupplierDto>(supplier),
             "Supplier created successfully.");
@@ -147,7 +163,7 @@ public class SupplierService : ISupplierService
             AuditActionTypes.Update,
             AuditEntityTypes.Supplier,
             supplier.SupplierId.ToString(),
-            $"Supplier {supplier.SupplierNameEn} updated",
+            "Supplier Updated",
             oldSnapshot,
             AuditEntitySnapshots.Supplier(supplier),
             cancellationToken);
@@ -289,6 +305,21 @@ public class SupplierService : ISupplierService
                 $"Supplier payment of {payment.Amount:C} recorded for {supplier.SupplierNameEn}",
                 null,
                 AuditEntitySnapshots.SupplierPayment(payment),
+                cancellationToken);
+
+            var actorName = auditUser.UserName;
+            var supplierName = AdminNotificationContentHelper.PreferEnglishName(
+                supplier.SupplierNameEn,
+                supplier.SupplierNameAr);
+            var (paymentTitle, paymentMessage) = AdminNotificationContentHelper.SupplierPaymentMade(
+                actorName,
+                supplierName);
+            await _notificationService.NotifyAdminsAsync(
+                userId,
+                actorName,
+                AdminNotificationTypes.SupplierPaymentMade,
+                paymentTitle,
+                paymentMessage,
                 cancellationToken);
 
             return ApiResponseHelper.SuccessResponse(

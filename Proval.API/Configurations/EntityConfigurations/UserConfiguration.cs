@@ -19,7 +19,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.FirstNameAr).HasMaxLength(100).IsRequired();
         builder.Property(u => u.LastNameEn).HasMaxLength(100).IsRequired();
         builder.Property(u => u.LastNameAr).HasMaxLength(100).IsRequired();
-        builder.Property(u => u.Email).HasMaxLength(256).IsRequired();
+        builder.Property(u => u.Email).HasMaxLength(256);
         builder.Property(u => u.Password).HasMaxLength(512).IsRequired();
         builder.Property(u => u.Role).HasMaxLength(50).IsRequired();
         builder.Property(u => u.IsActive).HasDefaultValue(true).IsRequired();

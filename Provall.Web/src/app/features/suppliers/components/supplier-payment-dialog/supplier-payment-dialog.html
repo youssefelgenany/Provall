@@ -47,10 +47,15 @@
               />
             </provall-form-field>
 
-            <provall-form-field [label]="'SUPPLIERS.PAYMENTS.PAYMENT_DATE' | translate" controlId="supplier-payment-date">
+            <provall-form-field
+              [label]="'SUPPLIERS.PAYMENTS.PAYMENT_DATE' | translate"
+              controlId="supplier-payment-date"
+              [error]="hasError('paymentDate') ? ('SUPPLIERS.PAYMENTS.ERRORS.PAYMENT_DATE_REQUIRED' | translate) : null"
+            >
               <provall-date-picker
                 [value]="form.controls.paymentDate.value"
-                (valueChange)="form.controls.paymentDate.setValue($event)"
+                [hasError]="hasError('paymentDate')"
+                (valueChange)="onPaymentDateChange($event)"
               />
             </provall-form-field>
 

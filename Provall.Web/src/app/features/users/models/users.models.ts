@@ -3,7 +3,7 @@ import { MANAGEABLE_ROLES } from '../../../core/constants/app-roles';
 export interface AppUser {
   userId: number;
   username: string;
-  email: string;
+  email: string | null;
   role: string;
   isActive: boolean;
   createdByUserName?: string | null;
@@ -20,7 +20,7 @@ export interface UserSummary {
 
 export interface CreateUserPayload {
   username: string;
-  email: string;
+  email?: string | null;
   password: string;
   role: string;
   isActive: boolean;
@@ -28,7 +28,7 @@ export interface CreateUserPayload {
 
 export interface UpdateUserPayload {
   username: string;
-  email: string;
+  email?: string | null;
   role: string;
   isActive: boolean;
 }

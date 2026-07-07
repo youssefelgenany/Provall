@@ -4,29 +4,38 @@
   background: #f3f4f6;
 }
 
-.invoice-page {
-  padding: 16px;
-}
-
-.invoice-page--rtl {
+.report-print-page {
+  padding: 24px 16px 48px;
   direction: rtl;
 }
 
-.invoice-page__loading,
-.invoice-page__error {
-  margin: 48px auto;
-  max-width: 480px;
-  text-align: center;
+.report-print-page__loading,
+.report-print-page__error {
+  display: grid;
+  place-items: center;
+  min-height: 50vh;
   color: #4b5563;
 }
 
-.invoice-page__actions {
+.report-print-page__actions {
   display: flex;
-  justify-content: center;
-  margin-top: 16px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
 }
 
-.invoice-page__print {
+.report-print-page__print-hint {
+  margin: 0;
+  max-width: 28rem;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.report-print-page__print {
   padding: 10px 20px;
   border: none;
   border-radius: 8px;
@@ -37,12 +46,24 @@
 }
 
 @media print {
+  @page {
+    margin: 0;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
   :host {
+    display: block !important;
     background: #ffffff;
   }
 
-  .invoice-page {
+  .report-print-page {
     padding: 0;
+    background: #ffffff;
   }
 
   .no-print {

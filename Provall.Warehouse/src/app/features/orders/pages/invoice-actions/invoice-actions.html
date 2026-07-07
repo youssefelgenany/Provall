@@ -1,20 +1,54 @@
-<section class="provall-page provall-page--no-nav">
-  <div class="provall-back-row">
-    <button class="provall-back-button" type="button" (click)="goBack()">← Back</button>
-  </div>
+<div class="invoice-actions-page">
+  <div class="invoice-actions-page__content">
+    <div class="provall-back-row">
+      <button class="provall-back-button" type="button" (click)="goBack()">{{ 'common.back' | translate }}</button>
+    </div>
 
-  <div class="provall-list">
-    <app-provall-card [clickable]="true" (click)="printEnglish()">
-      <p class="invoice-action">Print Invoice (English)</p>
-    </app-provall-card>
-    <app-provall-card [clickable]="true" (click)="printArabic()">
-      <p class="invoice-action">Print Invoice (Arabic)</p>
-    </app-provall-card>
-    <app-provall-card [clickable]="true" (click)="previewEnglish()">
-      <p class="invoice-action">Preview Invoice (English)</p>
-    </app-provall-card>
-    <app-provall-card [clickable]="true" (click)="previewArabic()">
-      <p class="invoice-action">Preview Invoice (Arabic)</p>
-    </app-provall-card>
+    <ul class="orders-list">
+      <li>
+        <article class="orders-card orders-card--selectable" role="button" tabindex="0" (click)="printArabic()">
+          <p class="orders-card__number">{{ 'orders.invoice.previewInvoice' | translate }}</p>
+          <p class="orders-card__client">{{ 'orders.invoice.previewInvoiceHint' | translate }}</p>
+        </article>
+      </li>
+      <li>
+        <article class="orders-card orders-card--selectable" role="button" tabindex="0" (click)="printPrintableInvoice()">
+          <p class="orders-card__number">{{ 'orders.invoice.previewPrintableInvoice' | translate }}</p>
+          <p class="orders-card__client">{{ 'orders.invoice.previewPrintableInvoiceHint' | translate }}</p>
+        </article>
+      </li>
+      <li>
+        <article
+          class="orders-card orders-card--selectable"
+          role="button"
+          tabindex="0"
+          (click)="printGoodsReceipt()">
+          <p class="orders-card__number">{{ 'orders.invoice.previewReceipt' | translate }}</p>
+          <p class="orders-card__client">{{ 'orders.invoice.previewReceiptHint' | translate }}</p>
+        </article>
+      </li>
+      <li>
+        <article class="orders-card orders-card--selectable" role="button" tabindex="0" (click)="previewArabic()">
+          <p class="orders-card__number">{{ 'orders.invoice.previewInvoiceView' | translate }}</p>
+          <p class="orders-card__client">{{ 'orders.invoice.previewInvoiceViewHint' | translate }}</p>
+        </article>
+      </li>
+      <li>
+        <article class="orders-card orders-card--selectable" role="button" tabindex="0" (click)="previewPrintableInvoice()">
+          <p class="orders-card__number">{{ 'orders.invoice.previewPrintableInvoiceView' | translate }}</p>
+          <p class="orders-card__client">{{ 'orders.invoice.previewPrintableInvoiceViewHint' | translate }}</p>
+        </article>
+      </li>
+      <li>
+        <article
+          class="orders-card orders-card--selectable"
+          role="button"
+          tabindex="0"
+          (click)="previewGoodsReceipt()">
+          <p class="orders-card__number">{{ 'orders.invoice.previewReceiptView' | translate }}</p>
+          <p class="orders-card__client">{{ 'orders.invoice.previewReceiptViewHint' | translate }}</p>
+        </article>
+      </li>
+    </ul>
   </div>
-</section>
+</div>

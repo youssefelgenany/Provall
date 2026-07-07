@@ -1,12 +1,16 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
+import { TranslationService } from '../../../../core/i18n/translation.service';
+import { WarehouseAlertsService } from '../../../../core/services/warehouse-alerts.service';
 import { resolveLoadFailure } from '../../../../core/utils/network.util';
 import { PageState } from '../../../../shared/components/page-state/page-state';
+import { LocalizeNumberPipe } from '../../../../shared/pipes/localize-number.pipe';
+import { LocalizeUnitPipe } from '../../../../shared/pipes/localize-unit.pipe';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { AddBatchSheet } from '../../components/add-batch-sheet/add-batch-sheet';
 import { AddProductSheet } from '../../components/add-product-sheet/add-product-sheet';
 import {
@@ -18,12 +22,20 @@ import { InventoryService } from '../../services/inventory-data.service';
 import {
   buildInventoryListItems,
   formatProductName,
-  inventoryDisplayStatusLabel
+  inventoryDisplayStatusKey
 } from '../../utils/inventory-display.util';
 
 @Component({
   selector: 'app-inventory-list',
-  imports: [DecimalPipe, ReactiveFormsModule, PageState, AddProductSheet, AddBatchSheet],
+  imports: [
+    ReactiveFormsModule,
+    PageState,
+    AddProductSheet,
+    AddBatchSheet,
+    TranslatePipe,
+    LocalizeNumberPipe,
+    LocalizeUnitPipe
+  ],
   templateUrl: './inventory-list.html',
   styleUrl: './inventory-list.scss'
 })
@@ -31,6 +43,8 @@ export class InventoryList implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly inventoryService = inject(InventoryService);
+  private readonly i18n = inject(TranslationService);
+  private readonly alertsService = inject(WarehouseAlertsService);
 
   protected readonly loading = signal(true);
   protected readonly failureKind = signal<'error' | 'offline' | null>(null);
@@ -111,7 +125,7 @@ export class InventoryList implements OnInit {
   }
 
   protected statusLabel(status: InventoryDisplayStatus): string {
-    return inventoryDisplayStatusLabel(status);
+    return this.i18n.t(inventoryDisplayStatusKey(status));
   }
 
   protected openProduct(id: number): void {
@@ -139,6 +153,7 @@ export class InventoryList implements OnInit {
 
   protected onInventoryChanged(): void {
     this.loadData();
+    this.alertsService.refresh();
   }
 
   private loadData(): void {

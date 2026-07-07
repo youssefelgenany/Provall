@@ -1,0 +1,19 @@
+<div class="report-print-page" dir="rtl">
+  @if (loading()) {
+    <div class="report-print-page__loading">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+    </div>
+  } @else if (loadError() || !order()) {
+    <div class="report-print-page__error">تعذر تحميل الفاتورة.</div>
+  } @else {
+    <app-order-plain-invoice-printable [order]="order()!" [unitByProductId]="unitByProductId()" />
+
+    <div class="report-print-page__actions no-print">
+      <app-print-page-hint lang="ar" />
+      <button type="button" mat-flat-button color="primary" (click)="print()">
+        <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+        طباعة
+      </button>
+    </div>
+  }
+</div>

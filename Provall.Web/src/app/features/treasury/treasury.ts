@@ -16,11 +16,9 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 import { MatSelectModule } from '@angular/material/select';
 
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-
 import { NavigationStart, Router } from '@angular/router';
 
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { forkJoin } from 'rxjs';
 
@@ -30,6 +28,7 @@ import { filter, finalize } from 'rxjs/operators';
 
 import { PdfExportLanguage } from '../clients/models/pdf-export.models';
 
+import { SnackbarService } from '../../core/services/snackbar.service';
 import { LanguageService } from '../../core/services/language.service';
 
 import { formatCurrency } from '../clients/utils/currency-format.util';
@@ -61,7 +60,7 @@ import {
 
 import { TreasuryService } from './services/treasury.service';
 
-import { exportTreasuryCsv, treasuryTypeLabelKey } from './utils/treasury-api.util';
+import { treasuryTypeLabelKey } from './utils/treasury-api.util';
 
 import { TreasuryStatementPrintService } from './services/treasury-statement-print.service';
 
@@ -111,8 +110,6 @@ interface SummaryCard {
 
     MatSelectModule,
 
-    MatSnackBarModule,
-
     TranslatePipe,
 
     TreasuryPinPage
@@ -131,9 +128,7 @@ export class Treasury implements OnInit, OnDestroy {
 
   private readonly dialog = inject(MatDialog);
 
-  private readonly snackBar = inject(MatSnackBar);
-
-  private readonly translate = inject(TranslateService);
+  private readonly snackbar = inject(SnackbarService);
 
   private readonly languageService = inject(LanguageService);
 
@@ -484,24 +479,6 @@ export class Treasury implements OnInit, OnDestroy {
 
 
 
-  exportExcel(): void {
-
-    const summary = this.summary();
-
-    if (!summary) {
-
-      return;
-
-    }
-
-
-
-    exportTreasuryCsv(this.filteredTransactions(), summary, this.currentLanguage());
-
-  }
-
-
-
   exportPdf(): void {
     const summary = this.summary();
     if (!summary) {
@@ -579,10 +556,9 @@ export class Treasury implements OnInit, OnDestroy {
 
       error: () => {
 
-        this.snackBar.open(this.translate.instant('TREASURY.ERRORS.LOAD_FAILED'), 'Close', {
-
-          duration: 4000
-
+        this.snackbar.show('TREASURY.ERRORS.LOAD_FAILED', undefined, {
+          duration: 4000,
+          withCloseAction: true
         });
 
       }

@@ -2,19 +2,25 @@
   @switch (kind()) {
     @case ('loading') {
       <div class="page-state__spinner" aria-hidden="true"></div>
-      <p>Loading…</p>
+      <p>{{ 'common.loading' | translate }}</p>
     }
     @case ('empty') {
-      <p>{{ message() }}</p>
+      <p>{{ displayMessage() | translate }}</p>
     }
     @case ('offline') {
-      <p>You appear to be offline.</p>
-      <p class="page-state__hint">{{ message() }}</p>
-      <button class="page-state__retry" type="button" (click)="onRetry()">{{ retryLabel() }}</button>
+      <p>{{ 'common.offline' | translate }}</p>
+      @if (messageKey() || message()) {
+        <p class="page-state__hint">{{ displayMessage() | translate }}</p>
+      }
+      <button class="page-state__retry" type="button" (click)="onRetry()">
+        {{ retryLabelKey() | translate }}
+      </button>
     }
     @case ('error') {
-      <p>{{ message() }}</p>
-      <button class="page-state__retry" type="button" (click)="onRetry()">{{ retryLabel() }}</button>
+      <p>{{ displayMessage() | translate }}</p>
+      <button class="page-state__retry" type="button" (click)="onRetry()">
+        {{ retryLabelKey() | translate }}
+      </button>
     }
   }
 </div>

@@ -14,12 +14,18 @@ public class ProductInventoryService : IProductInventoryService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IAuditService _auditService;
+    private readonly IAdminNotificationService _notificationService;
 
-    public ProductInventoryService(IUnitOfWork unitOfWork, IMapper mapper, IAuditService auditService)
+    public ProductInventoryService(
+        IUnitOfWork unitOfWork,
+        IMapper mapper,
+        IAuditService auditService,
+        IAdminNotificationService notificationService)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _auditService = auditService;
+        _notificationService = notificationService;
     }
 
     public async Task<ApiResponse<IReadOnlyList<ProductInventoryDto>>> GetAllAsync(
@@ -92,6 +98,18 @@ public class ProductInventoryService : IProductInventoryService
             $"Product {item.ProductCode} created",
             null,
             AuditEntitySnapshots.ProductInventory(item),
+            cancellationToken);
+
+        var productName = AdminNotificationContentHelper.PreferEnglishName(
+            item.ProductNameEn,
+            item.ProductNameAr);
+        var (title, message) = AdminNotificationContentHelper.InventoryProductCreated(userName, productName);
+        await _notificationService.NotifyAdminsAsync(
+            userId,
+            userName,
+            AdminNotificationTypes.InventoryProductCreated,
+            title,
+            message,
             cancellationToken);
 
         var result = await GetByIdAsync(item.ProductInventoryId, cancellationToken);

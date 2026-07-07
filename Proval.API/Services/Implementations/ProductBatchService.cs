@@ -14,12 +14,18 @@ public class ProductBatchService : IProductBatchService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IAuditService _auditService;
+    private readonly IAdminNotificationService _notificationService;
 
-    public ProductBatchService(IUnitOfWork unitOfWork, IMapper mapper, IAuditService auditService)
+    public ProductBatchService(
+        IUnitOfWork unitOfWork,
+        IMapper mapper,
+        IAuditService auditService,
+        IAdminNotificationService notificationService)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _auditService = auditService;
+        _notificationService = notificationService;
     }
 
     public async Task<ApiResponse<IReadOnlyList<ProductBatchDto>>> GetAllAsync(
@@ -122,6 +128,18 @@ public class ProductBatchService : IProductBatchService
             $"Batch {batch.BatchNumber} created",
             null,
             AuditEntitySnapshots.ProductBatch(batch),
+            cancellationToken);
+
+        var productName = AdminNotificationContentHelper.PreferEnglishName(
+            inventory.ProductNameEn,
+            inventory.ProductNameAr);
+        var (title, message) = AdminNotificationContentHelper.BatchCreated(userName, productName);
+        await _notificationService.NotifyAdminsAsync(
+            userId,
+            userName,
+            AdminNotificationTypes.BatchCreated,
+            title,
+            message,
             cancellationToken);
 
         return ApiResponseHelper.SuccessResponse(

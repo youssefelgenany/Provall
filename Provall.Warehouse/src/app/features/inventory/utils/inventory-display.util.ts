@@ -109,16 +109,16 @@ export function getInventoryDisplayStatus(
   return 'AVAILABLE';
 }
 
-export function inventoryDisplayStatusLabel(status: InventoryDisplayStatus): string {
+export function inventoryDisplayStatusKey(status: InventoryDisplayStatus): string {
   switch (status) {
     case 'AVAILABLE':
-      return 'In Stock';
+      return 'inventory.status.inStock';
     case 'LOW_STOCK':
-      return 'Low Stock';
+      return 'inventory.status.lowStock';
     case 'EXPIRING_SOON':
-      return 'Expiring Soon';
+      return 'inventory.status.expiringSoon';
     case 'INCOMPLETE':
-      return 'Incomplete';
+      return 'inventory.status.incomplete';
   }
 }
 

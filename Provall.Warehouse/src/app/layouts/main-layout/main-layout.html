@@ -1,4 +1,10 @@
-<app-mobile-header />
-<app-mobile-page-heading />
-<router-outlet />
-<app-bottom-nav />
+<div class="main-layout">
+  <app-mobile-header />
+  <main class="main-layout__content provall-fade-in">
+    <app-mobile-page-heading />
+    <div class="main-layout__page">
+      <router-outlet />
+    </div>
+  </main>
+  <app-bottom-nav />
+</div>

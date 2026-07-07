@@ -7,12 +7,13 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { finalize, forkJoin } from 'rxjs';
 
+import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { LanguageService } from '../../../../core/services/language.service';
+import { AuthService } from '../../../../core/services/auth.service';
 import { FormDialogShell } from '../../../../shared/components/form-dialog/form-dialog-shell';
 import { OrderViewDialog } from '../../../orders/components/order-view-dialog/order-view-dialog';
 import { Order, OrderStatus, OrderViewDialogData } from '../../../orders/models/orders.models';
@@ -45,7 +46,6 @@ interface FinancialCard {
     MatPaginatorModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
-    MatSnackBarModule,
     MatTooltipModule,
     TranslatePipe,
     FormDialogShell
@@ -58,11 +58,13 @@ export class ClientViewDialog implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly clientsService = inject(ClientsService);
   private readonly clientsExportService = inject(ClientsExportService);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly translate = inject(TranslateService);
+  private readonly snackbar = inject(SnackbarService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly languageService = inject(LanguageService);
+  private readonly authService = inject(AuthService);
   protected readonly data = inject<ClientViewDialogData>(MAT_DIALOG_DATA);
+
+  protected readonly isSimplifiedView = computed(() => this.authService.isWarehouseManager());
 
   protected readonly loading = signal(true);
   protected readonly exporting = signal(false);
@@ -282,8 +284,9 @@ export class ClientViewDialog implements OnInit {
       )
       .subscribe({
         error: () => {
-          this.snackBar.open(this.translate.instant('CLIENTS.ACTIONS.EXPORT_ERROR'), 'Close', {
-            duration: 4000
+          this.snackbar.show('CLIENTS.ACTIONS.EXPORT_ERROR', undefined, {
+            duration: 4000,
+            withCloseAction: true
           });
         }
       });
@@ -292,6 +295,28 @@ export class ClientViewDialog implements OnInit {
   private loadProfile(): void {
     this.loading.set(true);
     this.loadError.set(false);
+
+    if (this.isSimplifiedView()) {
+      this.clientsService
+        .getClient(this.data.clientId)
+        .pipe(
+          takeUntilDestroyed(this.destroyRef),
+          finalize(() => this.loading.set(false))
+        )
+        .subscribe({
+          next: (client) => {
+            this.client.set(client);
+          },
+          error: () => {
+            this.loadError.set(true);
+            if (this.data.client) {
+              this.client.set(this.data.client);
+            }
+          }
+        });
+
+      return;
+    }
 
     forkJoin({
       client: this.clientsService.getClient(this.data.clientId),

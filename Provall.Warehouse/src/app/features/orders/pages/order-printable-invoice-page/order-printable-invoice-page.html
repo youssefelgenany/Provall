@@ -1,0 +1,18 @@
+<div class="report-print-page" dir="rtl">
+  @if (loading()) {
+    <div class="report-print-page__loading">
+      <p>{{ 'orders.invoice.loading' | translate }}</p>
+    </div>
+  } @else if (loadError() || !order()) {
+    <div class="report-print-page__error">{{ 'orders.invoice.loadErrorInvoice' | translate }}</div>
+  } @else {
+    <app-order-plain-invoice-printable [order]="order()!" [unitByProductId]="unitByProductId()" />
+
+    <div class="report-print-page__actions no-print">
+      <p class="report-print-page__print-hint">{{ 'orders.invoice.printHint' | translate }}</p>
+      <button type="button" class="report-print-page__print" (click)="print()">
+        {{ 'orders.invoice.printButton' | translate }}
+      </button>
+    </div>
+  }
+</div>

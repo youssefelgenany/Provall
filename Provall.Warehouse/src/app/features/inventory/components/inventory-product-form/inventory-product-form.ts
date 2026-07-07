@@ -1,7 +1,10 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 
+import { localizedUnitTypeLabel } from '../../../../core/i18n/product-unit-i18n.util';
+import { TranslationService } from '../../../../core/i18n/translation.service';
 import { ProvallFormField } from '../../../../shared/components/provall-form-field/provall-form-field';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import {
   PRODUCT_TYPE_OTHER_VALUE,
   PRODUCT_UNIT_TYPES
@@ -15,11 +18,13 @@ import {
 
 @Component({
   selector: 'app-inventory-product-form',
-  imports: [ReactiveFormsModule, ProvallFormField],
+  imports: [ReactiveFormsModule, ProvallFormField, TranslatePipe],
   templateUrl: './inventory-product-form.html',
   styleUrl: './inventory-product-form.scss'
 })
 export class InventoryProductForm {
+  private readonly i18n = inject(TranslationService);
+
   readonly form = input.required<FormGroup>();
   readonly productTypes = input.required<ProductType[]>();
   readonly existingCodePrefixes = input<string[]>([]);
@@ -43,12 +48,18 @@ export class InventoryProductForm {
     return type.typeNameEn || type.typeNameAr;
   }
 
+  protected unitTypeLabel(type: string): string {
+    return localizedUnitTypeLabel(type, this.i18n.language());
+  }
+
   protected nameError(): string | null {
     if (!this.submitted() && !this.form().touched) {
       return null;
     }
 
-    return this.form().hasError('productNameRequired') ? 'Product name is required.' : null;
+    return this.form().hasError('productNameRequired')
+      ? this.i18n.t('inventory.validation.productNameRequired')
+      : null;
   }
 
   protected typeError(): string | null {
@@ -57,7 +68,7 @@ export class InventoryProductForm {
       return null;
     }
 
-    return control.invalid ? 'Product type is required.' : null;
+    return control.invalid ? this.i18n.t('inventory.validation.productTypeRequired') : null;
   }
 
   protected fieldError(name: string): string | null {
@@ -66,7 +77,7 @@ export class InventoryProductForm {
       return null;
     }
 
-    return control.invalid ? 'This field is required.' : null;
+    return control.invalid ? this.i18n.t('inventory.validation.fieldRequired') : null;
   }
 
   protected codePrefixError(): string | null {
@@ -76,14 +87,14 @@ export class InventoryProductForm {
     }
 
     if (this.codePrefixAvailability() === 'taken') {
-      return 'Prefix is already in use.';
+      return this.i18n.t('inventory.validation.codePrefixTaken');
     }
 
     if (this.codePrefixAvailability() === 'invalid') {
-      return 'Enter a valid 3-letter prefix.';
+      return this.i18n.t('inventory.validation.codePrefixInvalid');
     }
 
-    return control.invalid ? 'Code prefix is required.' : null;
+    return control.invalid ? this.i18n.t('inventory.validation.codePrefixRequired') : null;
   }
 
   protected onCodePrefixInput(event: Event): void {

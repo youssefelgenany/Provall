@@ -14,17 +14,20 @@ public class StockTransactionService : IStockTransactionService
     private readonly ITreasuryService _treasuryService;
     private readonly ISupplierService _supplierService;
     private readonly IAuditService _auditService;
+    private readonly IAdminNotificationService _notificationService;
 
     public StockTransactionService(
         IUnitOfWork unitOfWork,
         ITreasuryService treasuryService,
         ISupplierService supplierService,
-        IAuditService auditService)
+        IAuditService auditService,
+        IAdminNotificationService notificationService)
     {
         _unitOfWork = unitOfWork;
         _treasuryService = treasuryService;
         _supplierService = supplierService;
         _auditService = auditService;
+        _notificationService = notificationService;
     }
 
     public async Task<ApiResponse<StockTransactionDto>> PurchaseAsync(
@@ -157,6 +160,18 @@ public class StockTransactionService : IStockTransactionService
             AuditEntitySnapshots.InventoryTransaction(transaction),
             cancellationToken);
 
+        var productName = AdminNotificationContentHelper.PreferEnglishName(
+            inventory.ProductNameEn,
+            inventory.ProductNameAr);
+        var (title, message) = AdminNotificationContentHelper.BatchCreated(createdByUserName, productName);
+        await _notificationService.NotifyAdminsAsync(
+            userId,
+            createdByUserName,
+            AdminNotificationTypes.BatchCreated,
+            title,
+            message,
+            cancellationToken);
+
         var dto = (await MapToDtosAsync([transaction], cancellationToken))[0];
         return ApiResponseHelper.SuccessResponse(dto, "Purchase transaction recorded successfully.");
     }
@@ -236,7 +251,7 @@ public class StockTransactionService : IStockTransactionService
         }
         else
         {
-            var batches = await batchRepository.FindAsync(
+            var batches = await batchRepository.FindTrackedAsync(
                 pb => pb.ProductInventoryId == request.ProductInventoryId,
                 cancellationToken);
 

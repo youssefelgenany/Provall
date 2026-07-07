@@ -4,11 +4,13 @@ import { Router } from '@angular/router';
 import { catchError, tap, throwError } from 'rxjs';
 
 import { AuthService } from '../services/auth.service';
+import { systemPath } from '../constants/app-paths';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const injector = inject(Injector);
   const authService = inject(AuthService);
   const isTreasuryRequest = req.url.includes('/treasury/');
+  const hadAuthorization = req.headers.has('Authorization');
 
   if (isTreasuryRequest) {
     console.log('[TREASURY-DEBUG] HTTP request', {
@@ -47,8 +49,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         console.log('[TREASURY-DEBUG] errorInterceptor decision', {
           isLoginRequest,
           treasuryPinMessage,
+          hadAuthorization,
           willLogout:
             error.status === 401 &&
+            hadAuthorization &&
             !isLoginRequest &&
             !treasuryPinMessage &&
             authService.isAuthenticated()
@@ -57,6 +61,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       if (
         error.status === 401 &&
+        hadAuthorization &&
         !isLoginRequest &&
         !treasuryPinMessage &&
         authService.isAuthenticated()
@@ -65,7 +70,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         authService.logout();
         // Resolve Router lazily — injecting Router at interceptor entry creates
         // Router → HttpClient → interceptor → Router during bootstrap (NG0200).
-        void injector.get(Router).navigate(['/login']);
+        void injector.get(Router).navigate([systemPath()]);
       }
 
       return throwError(() => error);

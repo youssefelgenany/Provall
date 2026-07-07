@@ -15,7 +15,9 @@ import { forkJoin } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
 import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
+import { TranslationService } from '../../../../core/i18n/translation.service';
 import { ProvallFormField } from '../../../../shared/components/provall-form-field/provall-form-field';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import {
   ProductInventory,
   WarehouseProductBatch,
@@ -30,13 +32,14 @@ type SupplierMode = 'existing' | 'new';
 
 @Component({
   selector: 'app-add-batch-sheet',
-  imports: [ReactiveFormsModule, BottomSheet, ProvallFormField],
+  imports: [ReactiveFormsModule, BottomSheet, ProvallFormField, TranslatePipe],
   templateUrl: './add-batch-sheet.html'
 })
 export class AddBatchSheet implements OnInit {
   private readonly inventoryService = inject(InventoryService);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly i18n = inject(TranslationService);
 
   readonly open = input(false);
   readonly preselectedProductId = input<number | null>(null);
@@ -132,7 +135,7 @@ export class AddBatchSheet implements OnInit {
       return null;
     }
 
-    return control.invalid ? 'This field is required.' : null;
+    return control.invalid ? this.i18n.t('inventory.validation.fieldRequired') : null;
   }
 
   protected supplierError(): string | null {
@@ -168,7 +171,7 @@ export class AddBatchSheet implements OnInit {
     const product = this.products().find((item) => item.productInventoryId === productId);
 
     if (!product) {
-      this.saveError.set('Select a product.');
+      this.saveError.set(this.i18n.t('inventory.batch.selectProductRequired'));
       return;
     }
 
@@ -176,12 +179,12 @@ export class AddBatchSheet implements OnInit {
     const expiry = parseMonthYear(raw.expiryDate ?? '');
 
     if (!production || !expiry) {
-      this.saveError.set('Use MM/YYYY for production and expiry dates.');
+      this.saveError.set(this.i18n.t('inventory.batch.dateFormatError'));
       return;
     }
 
     if (expiry.year < production.year || (expiry.year === production.year && expiry.month <= production.month)) {
-      this.saveError.set('Expiry date must be after production date.');
+      this.saveError.set(this.i18n.t('inventory.batch.expiryAfterProduction'));
       return;
     }
 
@@ -220,7 +223,7 @@ export class AddBatchSheet implements OnInit {
         },
         error: (error) => {
           this.saveError.set(
-            error instanceof Error ? error.message : 'Unable to add batch. Please try again.'
+            error instanceof Error ? error.message : this.i18n.t('inventory.batch.saveError')
           );
         }
       });
@@ -253,7 +256,7 @@ export class AddBatchSheet implements OnInit {
           this.products.set([]);
           this.batches.set([]);
           this.suppliers.set([]);
-          this.saveError.set('Unable to load batch form data. Please try again.');
+          this.saveError.set(this.i18n.t('inventory.batch.loadFormError'));
         }
       });
   }
@@ -299,14 +302,14 @@ export class AddBatchSheet implements OnInit {
 
     if (raw.supplierMode === 'existing') {
       if (Number(raw.supplierId) <= 0) {
-        return 'Select a supplier.';
+        return this.i18n.t('inventory.batch.selectSupplierRequired');
       }
 
       return null;
     }
 
     if (!raw.newSupplierNameEn?.trim() || !raw.newSupplierNameAr?.trim()) {
-      return 'New supplier requires English and Arabic names.';
+      return this.i18n.t('inventory.batch.supplierNamesRequired');
     }
 
     return null;

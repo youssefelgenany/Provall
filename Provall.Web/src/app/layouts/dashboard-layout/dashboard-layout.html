@@ -67,13 +67,29 @@
 
         <app-language-switcher class="app-shell__language" />
 
-        <button
-          mat-icon-button
-          type="button"
-          class="app-shell__notifications"
-          [attr.aria-label]="'LAYOUT.NOTIFICATIONS' | translate">
-          <mat-icon fontSet="material-symbols-outlined">notifications</mat-icon>
-        </button>
+        @if (isAdmin()) {
+          <div class="app-shell__notifications-wrap">
+            <button
+              mat-icon-button
+              type="button"
+              class="app-shell__notifications"
+              [class.app-shell__notifications--active]="notificationsOpen()"
+              [attr.aria-label]="'LAYOUT.NOTIFICATIONS' | translate"
+              [attr.aria-expanded]="notificationsOpen()"
+              (click)="toggleNotifications(); $event.stopPropagation()">
+              <mat-icon fontSet="material-symbols-outlined">notifications</mat-icon>
+              @if (unreadCount() > 0) {
+                <span class="app-shell__notifications-badge" aria-hidden="true">
+                  {{ unreadCount() > 99 ? '99+' : unreadCount() }}
+                </span>
+              }
+            </button>
+
+            @if (notificationsOpen()) {
+              <app-notifications-dropdown (click)="$event.stopPropagation()" />
+            }
+          </div>
+        }
 
         @if (currentUser(); as user) {
           <button

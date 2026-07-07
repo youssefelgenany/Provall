@@ -1,0 +1,56 @@
+<article class="plain-invoice" dir="rtl" id="order-plain-invoice-print">
+  <div class="plain-invoice__logo-reserve" aria-hidden="true"></div>
+
+  <header class="plain-invoice__header">
+    <h1 class="plain-invoice__title">فاتورة بضاعة</h1>
+  </header>
+
+  <section class="plain-invoice__meta">
+    <div class="plain-invoice__meta-top">
+      <p class="plain-invoice__meta-row plain-invoice__meta-row--date">
+        <span class="plain-invoice__meta-label">تاريخ الطلبية:</span>
+        <span class="plain-invoice__meta-value">{{ formatDate(order().createdAt) }}</span>
+      </p>
+      <div class="plain-invoice__meta-row plain-invoice__meta-row--order invoice-order-number">
+        <span dir="ltr" class="invoice-number">{{ formatOrderNumber(order().orderNumber) }}</span>
+        <span class="invoice-label"> :طلبية رقم</span>
+      </div>
+    </div>
+    <p class="plain-invoice__meta-row plain-invoice__meta-row--client">
+      <span class="plain-invoice__meta-label">اسم العميل:</span>
+      <span class="plain-invoice__meta-value">{{ clientName() }}</span>
+    </p>
+  </section>
+
+  <section class="plain-invoice__table-area">
+    <table class="plain-invoice__table">
+      <thead>
+        <tr>
+          <th>م</th>
+          <th>أسم المنتج</th>
+          <th>الكمية</th>
+          <th>الوحدة</th>
+          <th>السعر</th>
+          <th>الاجمالي</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of lines(); track line.orderDetailId; let i = $index) {
+          <tr>
+            <td class="plain-invoice__cell-center">{{ formatIndex(i) }}</td>
+            <td>{{ productName(line) }}</td>
+            <td class="plain-invoice__cell-center">{{ formatQuantity(line.quantity) }}</td>
+            <td class="plain-invoice__cell-center">{{ unitLabel(line) }}</td>
+            <td class="plain-invoice__cell-center">{{ formatMoney(line.unitPrice) }}</td>
+            <td class="plain-invoice__cell-center">{{ formatMoney(line.lineTotal) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <p class="plain-invoice__grand-total">
+      <span class="plain-invoice__grand-total-label">القيمة الاجمالية:</span>
+      <span class="plain-invoice__grand-total-value">{{ formatMoney(order().totalAmount) }}</span>
+    </p>
+  </section>
+</article>

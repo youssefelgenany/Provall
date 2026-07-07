@@ -68,7 +68,7 @@ public class OrdersController : BaseApiController
     }
 
     [HttpGet("client/{clientId:int}")]
-    [Authorize(Roles = AppRoles.Both)]
+    [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<OrderDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<WarehouseOrderDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<OrderDto>>), StatusCodes.Status404NotFound)]

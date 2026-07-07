@@ -1,0 +1,39 @@
+<article class="goods-receipt" dir="rtl" id="order-goods-receipt-print">
+  <h1 class="goods-receipt__title">إذن استلام بضاعة</h1>
+
+  <section class="goods-receipt__meta">
+    <p class="goods-receipt__meta-row">
+      <span class="goods-receipt__meta-label">طلبية رقم:</span>
+      <span class="goods-receipt__meta-value" dir="ltr">{{ formatOrderNumber(order().orderNumber) }}</span>
+    </p>
+    <p class="goods-receipt__meta-row">
+      <span class="goods-receipt__meta-label">اسم العميل:</span>
+      <span class="goods-receipt__meta-value">{{ clientName() }}</span>
+    </p>
+    <p class="goods-receipt__meta-row">
+      <span class="goods-receipt__meta-label">تاريخ الطلبية:</span>
+      <span class="goods-receipt__meta-value">{{ formatDate(order().createdAt) }}</span>
+    </p>
+  </section>
+
+  <table class="goods-receipt__table">
+    <thead>
+      <tr>
+        <th>م</th>
+        <th>اسم المنتج</th>
+        <th>الكمية</th>
+        <th>الوحدة</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (line of lines(); track line.orderDetailId; let i = $index) {
+        <tr>
+          <td>{{ formatIndex(i) }}</td>
+          <td class="goods-receipt__cell-name">{{ productName(line) }}</td>
+          <td>{{ formatQuantity(line.quantity) }}</td>
+          <td>{{ unitLabel(line) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</article>

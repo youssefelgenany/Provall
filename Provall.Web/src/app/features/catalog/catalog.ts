@@ -3,11 +3,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
+import { SnackbarService } from '../../core/services/snackbar.service';
 import { LanguageService } from '../../core/services/language.service';
 import { ProductCompletenessBadge } from '../../shared/components/product-completeness-badge/product-completeness-badge';
 import { isCatalogProductComplete } from '../../shared/utils/product-completeness.util';
@@ -32,7 +32,6 @@ import { getCatalogImageUrl } from './utils/image-url.util';
     MatDialogModule,
     MatIconModule,
     MatProgressBarModule,
-    MatSnackBarModule,
     MatTooltipModule,
     TranslatePipe,
     ProductCompletenessBadge
@@ -44,7 +43,7 @@ export class Catalog implements OnInit {
   private readonly catalogService = inject(CatalogService);
   private readonly languageService = inject(LanguageService);
   private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly snackbar = inject(SnackbarService);
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal(false);
@@ -141,7 +140,7 @@ export class Catalog implements OnInit {
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result?.saved) {
-        this.snackBar.open(result.message, undefined, { duration: 3500 });
+        this.snackbar.showSuccess(result.messageKey!);
         this.loadData();
       }
     });

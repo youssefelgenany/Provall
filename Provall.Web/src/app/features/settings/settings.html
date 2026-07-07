@@ -117,7 +117,7 @@
           <strong>{{ adminAccounts() }}</strong>
         </div>
       </div>
-      <a mat-stroked-button class="settings-btn" routerLink="/users">
+      <a mat-stroked-button class="settings-btn" [routerLink]="systemUsersPath">
         <mat-icon fontSet="material-symbols-outlined">manage_accounts</mat-icon>
         {{ 'SETTINGS_PAGE.USER_MANAGEMENT_SETTINGS.MANAGE_USERS' | translate }}
       </a>

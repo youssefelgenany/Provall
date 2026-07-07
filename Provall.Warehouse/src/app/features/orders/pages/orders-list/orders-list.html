@@ -1,38 +1,81 @@
-<section class="provall-page">
-  <button class="orders-list__create" type="button" (click)="createOrder()">+ Create Order</button>
+<div class="orders-page">
+  <div class="orders-page__content">
+    @if (loading()) {
+      <div class="orders-page__state">
+        <app-page-state kind="loading" />
+      </div>
+    } @else if (failureKind()) {
+      <div class="orders-page__state">
+        <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+      </div>
+    } @else {
+      <div class="orders-search">
+        <span class="orders-search__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+          </svg>
+        </span>
+        <input
+          class="orders-search__input"
+          type="search"
+          [placeholder]="'orders.search.placeholder' | translate"
+          [formControl]="searchControl"
+          [attr.aria-label]="'orders.search.ariaLabel' | translate" />
+      </div>
 
-  <div class="provall-search-bar">
-    <app-provall-input
-      type="search"
-      placeholder="Search by order number, client, or phone..."
-      [formControl]="searchControl" />
-  </div>
+      @if (filteredOrders().length === 0) {
+        <div class="orders-page__state">
+          <app-page-state kind="empty" [messageKey]="'orders.empty'" />
+        </div>
+      } @else {
+        <ul class="orders-list">
+          @for (order of filteredOrders(); track order.orderId) {
+            <li>
+              <article
+                class="orders-card"
+                role="button"
+                tabindex="0"
+                (click)="openOrder(order.orderId)"
+                (keydown.enter)="openOrder(order.orderId)">
+                <div class="orders-card__header">
+                  <h2 class="orders-card__number">{{ order.orderNumber }}</h2>
+                  <span class="orders-card__badge orders-card__badge--{{ order.status }}">
+                    {{ statusLabel(order.status) }}
+                  </span>
+                </div>
 
-  @if (loading()) {
-    <app-page-state kind="loading" />
-  } @else if (failureKind()) {
-    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
-  } @else if (filteredOrders().length === 0) {
-    <app-page-state kind="empty" message="No orders found." />
-  } @else {
-    <ul class="provall-list">
-      @for (order of filteredOrders(); track order.orderId) {
-        <li>
-          <app-provall-card [clickable]="true" (click)="openOrder(order.orderId)">
-            <div class="order-item">
-              <div>
-                <p class="order-item__number">{{ order.orderNumber }}</p>
-                <p class="order-item__client">{{ order.clientName }}</p>
-                <p class="order-item__date">{{ orderDate(order) }}</p>
-              </div>
-              <div class="order-item__meta">
-                <span class="order-item__qty">{{ totalQuantity(order) | number }} units</span>
-                <span class="order-item__status">{{ statusLabel(order.status) }}</span>
-              </div>
-            </div>
-          </app-provall-card>
-        </li>
+                <p class="orders-card__client">{{ order.clientName }}</p>
+
+                <dl class="orders-card__details">
+                  <div class="orders-card__detail">
+                    <dt>{{ 'orders.card.orderDate' | translate }}</dt>
+                    <dd>{{ orderDate(order) }}</dd>
+                  </div>
+                  <div class="orders-card__detail">
+                    <dt>{{ 'orders.card.totalAmount' | translate }}</dt>
+                    <dd>{{ order.totalAmount | localizeCurrency }}</dd>
+                  </div>
+                  <div class="orders-card__detail">
+                    <dt>{{ 'orders.card.items' | translate }}</dt>
+                    <dd>{{ itemCount(order) | localizeNumber }}</dd>
+                  </div>
+                </dl>
+              </article>
+            </li>
+          }
+        </ul>
       }
-    </ul>
-  }
-</section>
+
+      <button
+        class="orders-fab"
+        type="button"
+        [attr.aria-label]="'orders.fab.ariaLabel' | translate"
+        (click)="createOrder()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+        </svg>
+      </button>
+    }
+  </div>
+</div>

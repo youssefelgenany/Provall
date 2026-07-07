@@ -155,7 +155,7 @@ function buildClientInfoRows(client: Client, language: PdfExportLanguage): InfoR
       ['المديونية الحالية', pdfLtrInfoValue(formatPdfMoney(client.currentDebt, language), language)],
       ['الرصيد الدائن', pdfLtrInfoValue(formatPdfMoney(client.currentBalance, language), language)],
       ['إجمالي المبيعات', pdfLtrInfoValue(formatPdfMoney(client.yearlySales, language), language)],
-      ['إجمالي المدفوعات', pdfLtrInfoValue(formatPdfMoney(client.totalPaid, language), language)],
+      ['إجمالي السدادات', pdfLtrInfoValue(formatPdfMoney(client.totalPaid, language), language)],
       ['إجمالي المرتجعات', pdfLtrInfoValue(formatPdfMoney(client.yearlyRefunds, language), language)],
       ['صافي الربح', pdfLtrInfoValue(formatPdfMoney(client.netProfit, language), language)],
       ['تاريخ الإنشاء', pdfLtrInfoValue(formatPdfDate(client.createdAt, language), language)]
@@ -184,7 +184,7 @@ function buildSummaryRows(client: Client, language: PdfExportLanguage): InfoRow[
     return [
       ['الرصيد الافتتاحي', pdfLtrInfoValue(formatPdfMoney(client.openingBalance, language), language)],
       ['إجمالي المبيعات', pdfLtrInfoValue(formatPdfMoney(client.yearlySales, language), language)],
-      ['إجمالي المدفوعات', pdfLtrInfoValue(formatPdfMoney(client.totalPaid, language), language)],
+      ['إجمالي السدادات', pdfLtrInfoValue(formatPdfMoney(client.totalPaid, language), language)],
       ['إجمالي المرتجعات', pdfLtrInfoValue(formatPdfMoney(client.yearlyRefunds, language), language)],
       ['المديونية الحالية', pdfLtrInfoValue(formatPdfMoney(client.currentDebt, language), language)],
       ['الرصيد الدائن', pdfLtrInfoValue(formatPdfMoney(client.currentBalance, language), language)],

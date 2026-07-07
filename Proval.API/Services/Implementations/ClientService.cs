@@ -15,12 +15,18 @@ public class ClientService : IClientService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IAuditService _auditService;
+    private readonly IAdminNotificationService _notificationService;
 
-    public ClientService(IUnitOfWork unitOfWork, IMapper mapper, IAuditService auditService)
+    public ClientService(
+        IUnitOfWork unitOfWork,
+        IMapper mapper,
+        IAuditService auditService,
+        IAdminNotificationService notificationService)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _auditService = auditService;
+        _notificationService = notificationService;
     }
 
     public async Task<ApiResponse<IReadOnlyList<ClientDto>>> GetAllAsync(
@@ -88,6 +94,19 @@ public class ClientService : IClientService
             AuditEntitySnapshots.Client(client),
             cancellationToken);
 
+        var actorName = auditUser.UserName;
+        var clientName = AdminNotificationContentHelper.PreferEnglishName(
+            client.ClientNameEn,
+            client.ClientNameAr);
+        var (title, message) = AdminNotificationContentHelper.ClientCreated(actorName, clientName);
+        await _notificationService.NotifyAdminsAsync(
+            userId,
+            actorName,
+            AdminNotificationTypes.ClientCreated,
+            title,
+            message,
+            cancellationToken);
+
         return ApiResponseHelper.SuccessResponse(
             _mapper.Map<ClientDto>(client),
             "Client created successfully.");
@@ -121,7 +140,7 @@ public class ClientService : IClientService
             AuditActionTypes.Update,
             AuditEntityTypes.Client,
             client.ClientId.ToString(),
-            $"Client {client.ClientNameEn} updated",
+            "Client Updated",
             oldSnapshot,
             AuditEntitySnapshots.Client(client),
             cancellationToken);

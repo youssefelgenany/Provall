@@ -60,9 +60,9 @@ const INVENTORY_LIST_EN: InventoryListPdfLabels = {
 
 const INVENTORY_LIST_AR: InventoryListPdfLabels = {
   brand: 'بروفال',
-  title: 'تقرير المخزون',
+  title: 'تقرير المخزن',
   exported: 'تاريخ التصدير',
-  footer: 'بروفال — تقرير المخزون',
+  footer: 'بروفال — تقرير المخزن',
   page: 'صفحة',
   of: 'من',
   columns: [
@@ -80,7 +80,7 @@ const INVENTORY_LIST_AR: InventoryListPdfLabels = {
   status: {
     IN_STOCK: 'متوفر',
     LOW_STOCK: 'مخزون منخفض',
-    OUT_OF_STOCK: 'نفد المخزون',
+    OUT_OF_STOCK: 'نفد المخزن',
     EXPIRING_SOON: 'ينتهي قريباً'
   }
 };
@@ -112,8 +112,8 @@ const INVENTORY_REPORT_EN: InventoryReportPdfLabels = {
     'Quantity',
     'Purchase Price',
     'Selling Price',
-    'Production',
-    'Expiry',
+    'Production Date',
+    'Expiry Date',
     'Supplier (EN)',
     'Supplier (AR)',
     'Status'
@@ -127,14 +127,14 @@ const INVENTORY_REPORT_EN: InventoryReportPdfLabels = {
 
 const INVENTORY_REPORT_AR: InventoryReportPdfLabels = {
   brand: 'بروفال',
-  title: 'تقرير منتج المخزون',
+  title: 'تقرير منتج المخزن',
   exported: 'تاريخ التصدير',
-  footer: 'بروفال — تقرير منتج المخزون',
+  footer: 'بروفال — تقرير منتج المخزن',
   page: 'صفحة',
   of: 'من',
   sectionProduct: 'بيانات المنتج',
   sectionBatches: 'الدفعات',
-  sectionHistory: 'سجل حركة المخزون',
+  sectionHistory: 'سجل حركة المخزن',
   productInfo: [
     'كود المنتج',
     'الاسم بالإنجليزية',
@@ -143,7 +143,7 @@ const INVENTORY_REPORT_AR: InventoryReportPdfLabels = {
     'الوحدة',
     'شركة الإنتاج (إنجليزي)',
     'شركة الإنتاج (عربي)',
-    'المخزون الحالي',
+    'المخزن الحالي',
     'عدد الدفعات',
     'الحالة'
   ],
@@ -152,15 +152,15 @@ const INVENTORY_REPORT_AR: InventoryReportPdfLabels = {
     'الكمية',
     'سعر الشراء',
     'سعر البيع',
-    'الإنتاج',
-    'الانتهاء',
+    'تاريخ الإنتاج',
+    'تاريخ الانتهاء',
     'المورد (إنجليزي)',
     'المورد (عربي)',
     'الحالة'
   ],
   historyColumns: ['التاريخ', 'النوع', 'الكمية', 'الدفعة', 'المستخدم', 'ملاحظات'],
   noBatches: 'لا توجد دفعات مسجلة.',
-  noHistory: 'لا توجد حركات مخزون مسجلة.',
+  noHistory: 'لا توجد حركات مسجلة في المخزن.',
   empty: '—',
   status: INVENTORY_LIST_AR.status
 };

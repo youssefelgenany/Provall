@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 
+import { systemPath } from '../../../core/constants/app-paths';
 import { PdfExportLanguage } from '../../clients/models/pdf-export.models';
 import { toPrintLang } from '../../clients/utils/print-lang.util';
 import { Supplier } from '../models/suppliers.models';
@@ -23,12 +24,12 @@ export class SupplierReportPrintService {
         exportedAt: new Date().toISOString()
       } satisfies SuppliersListPrintPayload)
     );
-    window.open(`/suppliers/export/${toPrintLang(language)}?print=1`, '_blank', 'noopener,noreferrer');
+    window.open(systemPath(`/suppliers/export/${toPrintLang(language)}?print=1`), '_blank', 'noopener,noreferrer');
   }
 
   printSupplierReport(supplierId: number, language: PdfExportLanguage = 'AR'): void {
     window.open(
-      `/suppliers/${supplierId}/report/${toPrintLang(language)}?print=1`,
+      systemPath(`/suppliers/${supplierId}/report/${toPrintLang(language)}?print=1`),
       '_blank',
       'noopener,noreferrer'
     );

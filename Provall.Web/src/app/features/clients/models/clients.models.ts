@@ -20,6 +20,21 @@ export interface ClientViewDialogData {
   client?: Client;
 }
 
+export interface CreateClientRequest {
+  clientNameEn: string;
+  clientNameAr: string;
+  phoneNumber?: string | null;
+  address?: string | null;
+  openingBalance?: number;
+}
+
+export interface UpdateClientRequest {
+  clientNameEn: string;
+  clientNameAr: string;
+  phoneNumber?: string | null;
+  address?: string | null;
+}
+
 export interface ClientProfileData {
   client: Client;
   orders: import('../../orders/models/orders.models').Order[];

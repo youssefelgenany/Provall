@@ -1,0 +1,77 @@
+<provall-form-dialog-shell
+  [title]="(isEditMode ? 'SUPPLIERS.MODAL.TITLE_EDIT' : 'SUPPLIERS.MODAL.TITLE') | translate"
+  [subtitle]="(isEditMode ? 'SUPPLIERS.MODAL.SUBTITLE_EDIT' : 'SUPPLIERS.MODAL.SUBTITLE') | translate"
+  [closeAriaLabel]="'SUPPLIERS.MODAL.CANCEL' | translate"
+  (closed)="cancel()"
+>
+  <form class="provall-dialog__form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="provall-dialog__body">
+      @if (apiError()) {
+        <div class="provall-dialog__error" role="alert">{{ apiError() }}</div>
+      }
+
+      <provall-form-dialog-section [title]="'SUPPLIERS.MODAL.SECTION' | translate">
+        <provall-form-dialog-grid>
+          <provall-form-field
+            [label]="'SUPPLIERS.MODAL.NAME_EN' | translate"
+            controlId="supplier-name-en"
+            [error]="hasError('supplierNameEn') ? ('SUPPLIERS.MODAL.ERRORS.NAME_EN_REQUIRED' | translate) : null"
+          >
+            <input
+              id="supplier-name-en"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('supplierNameEn')"
+              type="text"
+              formControlName="supplierNameEn"
+            />
+          </provall-form-field>
+
+          <provall-form-field
+            [label]="'SUPPLIERS.MODAL.NAME_AR' | translate"
+            controlId="supplier-name-ar"
+            [error]="hasError('supplierNameAr') ? ('SUPPLIERS.MODAL.ERRORS.NAME_AR_REQUIRED' | translate) : null"
+          >
+            <input
+              id="supplier-name-ar"
+              class="provall-field__control"
+              [class.provall-field__control--error]="hasError('supplierNameAr')"
+              type="text"
+              formControlName="supplierNameAr"
+              dir="rtl"
+            />
+          </provall-form-field>
+
+          <provall-form-field [label]="'SUPPLIERS.MODAL.PHONE' | translate" controlId="supplier-phone">
+            <input
+              id="supplier-phone"
+              class="provall-field__control"
+              type="tel"
+              formControlName="phoneNumber"
+            />
+          </provall-form-field>
+
+          <provall-form-field
+            class="provall-form-grid__full"
+            [label]="'SUPPLIERS.MODAL.ADDRESS' | translate"
+            controlId="supplier-address"
+          >
+            <input id="supplier-address" class="provall-field__control" type="text" formControlName="address" />
+          </provall-form-field>
+        </provall-form-dialog-grid>
+      </provall-form-dialog-section>
+    </div>
+
+    <footer class="provall-dialog__footer">
+      <button type="button" class="provall-dialog__btn provall-dialog__btn--secondary" (click)="cancel()">
+        {{ 'SUPPLIERS.MODAL.CANCEL' | translate }}
+      </button>
+      <button type="submit" class="provall-dialog__btn provall-dialog__btn--primary" [disabled]="saving()">
+        @if (saving()) {
+          <mat-progress-spinner diameter="18" mode="indeterminate" />
+        }
+        {{ (isEditMode ? 'SUPPLIERS.MODAL.SAVE_CHANGES' : 'SUPPLIERS.MODAL.SAVE') | translate }}
+      </button>
+    </footer>
+  </form>
+</provall-form-dialog-shell>
+

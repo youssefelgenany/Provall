@@ -110,7 +110,6 @@
             <provall-form-field
               [label]="'INVENTORY.MODAL.BATCH.PURCHASE_PRICE' | translate"
               controlId="inv-initial-purchase"
-              [error]="hasProductError('purchasePrice') ? ('INVENTORY.MODAL.ERRORS.PURCHASE_PRICE_REQUIRED' | translate) : null"
             >
               <input
                 id="inv-initial-purchase"
@@ -126,7 +125,6 @@
             <provall-form-field
               [label]="'INVENTORY.MODAL.BATCH.SELLING_PRICE' | translate"
               controlId="inv-initial-selling"
-              [error]="hasProductError('sellingPrice') ? ('INVENTORY.MODAL.ERRORS.SELLING_PRICE_REQUIRED' | translate) : null"
             >
               <input
                 id="inv-initial-selling"
@@ -142,7 +140,7 @@
             <provall-form-field
               [label]="'INVENTORY.MODAL.BATCH.PRODUCTION_MONTH' | translate"
               controlId="inv-initial-production"
-              [error]="hasProductError('productionMonth') ? ('INVENTORY.MODAL.ERRORS.PRODUCTION_MONTH_REQUIRED' | translate) : null"
+              [error]="productionMonthError('product')"
               [hint]="productForm.controls.productionMonth.value ? formatMonthYearHint(productForm.controls.productionMonth.value) : null"
             >
               <provall-month-picker
@@ -154,7 +152,7 @@
             <provall-form-field
               [label]="'INVENTORY.MODAL.BATCH.EXPIRY_MONTH' | translate"
               controlId="inv-initial-expiry"
-              [error]="hasProductError('expiryMonth') ? ('INVENTORY.MODAL.ERRORS.EXPIRY_MONTH_REQUIRED' | translate) : null"
+              [error]="expiryMonthError('product')"
               [hint]="productForm.controls.expiryMonth.value ? formatMonthYearHint(productForm.controls.expiryMonth.value) : null"
             >
               <provall-month-picker
@@ -180,11 +178,17 @@
             </provall-form-field>
 
             @if (productForm.controls.supplierMode.value === 'existing') {
-              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.SELECT_SUPPLIER' | translate" controlId="inv-supplier-id" [fullWidth]="true">
+              <provall-form-field
+                [label]="'INVENTORY.MODAL.SUPPLIER.SELECT_SUPPLIER' | translate"
+                controlId="inv-supplier-id"
+                [fullWidth]="true"
+                [error]="hasSupplierError('product', 'supplierId') ? ('INVENTORY.MODAL.ERRORS.SUPPLIER_REQUIRED' | translate) : null"
+              >
                 <mat-select
                   id="inv-supplier-id"
                   class="provall-mat-select"
                   panelClass="provall-mat-select-panel"
+                  [class.provall-field__control--error]="hasSupplierError('product', 'supplierId')"
                   formControlName="supplierId"
                 >
                   <mat-option [value]="0" disabled>{{ 'INVENTORY.MODAL.SUPPLIER.SELECT_SUPPLIER' | translate }}</mat-option>
@@ -194,11 +198,31 @@
                 </mat-select>
               </provall-form-field>
             } @else {
-              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.NAME_EN' | translate" controlId="inv-new-supplier-en">
-                <input id="inv-new-supplier-en" class="provall-field__control" type="text" formControlName="newSupplierNameEn" />
+              <provall-form-field
+                [label]="'INVENTORY.MODAL.SUPPLIER.NAME_EN' | translate"
+                controlId="inv-new-supplier-en"
+                [error]="hasSupplierError('product', 'newSupplierNameEn') ? ('INVENTORY.MODAL.ERRORS.NEW_SUPPLIER_NAME_EN_REQUIRED' | translate) : null"
+              >
+                <input
+                  id="inv-new-supplier-en"
+                  class="provall-field__control"
+                  [class.provall-field__control--error]="hasSupplierError('product', 'newSupplierNameEn')"
+                  type="text"
+                  formControlName="newSupplierNameEn"
+                />
               </provall-form-field>
-              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.NAME_AR' | translate" controlId="inv-new-supplier-ar">
-                <input id="inv-new-supplier-ar" class="provall-field__control" type="text" formControlName="newSupplierNameAr" />
+              <provall-form-field
+                [label]="'INVENTORY.MODAL.SUPPLIER.NAME_AR' | translate"
+                controlId="inv-new-supplier-ar"
+                [error]="hasSupplierError('product', 'newSupplierNameAr') ? ('INVENTORY.MODAL.ERRORS.NEW_SUPPLIER_NAME_AR_REQUIRED' | translate) : null"
+              >
+                <input
+                  id="inv-new-supplier-ar"
+                  class="provall-field__control"
+                  [class.provall-field__control--error]="hasSupplierError('product', 'newSupplierNameAr')"
+                  type="text"
+                  formControlName="newSupplierNameAr"
+                />
               </provall-form-field>
               <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.PHONE' | translate" controlId="inv-new-supplier-phone">
                 <input id="inv-new-supplier-phone" class="provall-field__control" type="text" formControlName="newSupplierPhone" />
@@ -331,11 +355,17 @@
             </provall-form-field>
 
             @if (batchForm.controls.supplierMode.value === 'existing') {
-              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.SELECT_SUPPLIER' | translate" controlId="batch-supplier-id" [fullWidth]="true">
+              <provall-form-field
+                [label]="'INVENTORY.MODAL.SUPPLIER.SELECT_SUPPLIER' | translate"
+                controlId="batch-supplier-id"
+                [fullWidth]="true"
+                [error]="hasSupplierError('batch', 'supplierId') ? ('INVENTORY.MODAL.ERRORS.SUPPLIER_REQUIRED' | translate) : null"
+              >
                 <mat-select
                   id="batch-supplier-id"
                   class="provall-mat-select"
                   panelClass="provall-mat-select-panel"
+                  [class.provall-field__control--error]="hasSupplierError('batch', 'supplierId')"
                   formControlName="supplierId"
                 >
                   <mat-option [value]="0" disabled>{{ 'INVENTORY.MODAL.SUPPLIER.SELECT_SUPPLIER' | translate }}</mat-option>
@@ -345,11 +375,31 @@
                 </mat-select>
               </provall-form-field>
             } @else {
-              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.NAME_EN' | translate" controlId="batch-new-supplier-en">
-                <input id="batch-new-supplier-en" class="provall-field__control" type="text" formControlName="newSupplierNameEn" />
+              <provall-form-field
+                [label]="'INVENTORY.MODAL.SUPPLIER.NAME_EN' | translate"
+                controlId="batch-new-supplier-en"
+                [error]="hasSupplierError('batch', 'newSupplierNameEn') ? ('INVENTORY.MODAL.ERRORS.NEW_SUPPLIER_NAME_EN_REQUIRED' | translate) : null"
+              >
+                <input
+                  id="batch-new-supplier-en"
+                  class="provall-field__control"
+                  [class.provall-field__control--error]="hasSupplierError('batch', 'newSupplierNameEn')"
+                  type="text"
+                  formControlName="newSupplierNameEn"
+                />
               </provall-form-field>
-              <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.NAME_AR' | translate" controlId="batch-new-supplier-ar">
-                <input id="batch-new-supplier-ar" class="provall-field__control" type="text" formControlName="newSupplierNameAr" />
+              <provall-form-field
+                [label]="'INVENTORY.MODAL.SUPPLIER.NAME_AR' | translate"
+                controlId="batch-new-supplier-ar"
+                [error]="hasSupplierError('batch', 'newSupplierNameAr') ? ('INVENTORY.MODAL.ERRORS.NEW_SUPPLIER_NAME_AR_REQUIRED' | translate) : null"
+              >
+                <input
+                  id="batch-new-supplier-ar"
+                  class="provall-field__control"
+                  [class.provall-field__control--error]="hasSupplierError('batch', 'newSupplierNameAr')"
+                  type="text"
+                  formControlName="newSupplierNameAr"
+                />
               </provall-form-field>
               <provall-form-field [label]="'INVENTORY.MODAL.SUPPLIER.PHONE' | translate" controlId="batch-new-supplier-phone">
                 <input id="batch-new-supplier-phone" class="provall-field__control" type="text" formControlName="newSupplierPhone" />
@@ -395,7 +445,7 @@
             <provall-form-field
               [label]="'INVENTORY.MODAL.BATCH.PRODUCTION_MONTH' | translate"
               controlId="batch-production"
-              [error]="hasBatchError('productionMonth') ? ('INVENTORY.MODAL.ERRORS.PRODUCTION_MONTH_REQUIRED' | translate) : null"
+              [error]="productionMonthError('batch')"
               [hint]="batchForm.controls.productionMonth.value ? formatMonthYearHint(batchForm.controls.productionMonth.value) : null"
             >
               <provall-month-picker
@@ -407,7 +457,7 @@
             <provall-form-field
               [label]="'INVENTORY.MODAL.BATCH.EXPIRY_MONTH' | translate"
               controlId="batch-expiry"
-              [error]="hasBatchError('expiryMonth') ? ('INVENTORY.MODAL.ERRORS.EXPIRY_MONTH_REQUIRED' | translate) : null"
+              [error]="expiryMonthError('batch')"
               [hint]="batchForm.controls.expiryMonth.value ? formatMonthYearHint(batchForm.controls.expiryMonth.value) : null"
             >
               <provall-month-picker

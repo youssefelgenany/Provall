@@ -1,6 +1,6 @@
-<app-bottom-sheet [open]="open()" title="New Product" (closed)="close()">
+<app-bottom-sheet [open]="open()" [title]="'inventory.product.newTitle' | translate" (closed)="close()">
   @if (loading()) {
-    <p class="sheet-form__hint">Loading product types…</p>
+    <p class="sheet-form__hint">{{ 'inventory.product.loadingTypes' | translate }}</p>
   } @else {
     <form [formGroup]="form" (submit)="$event.preventDefault(); save()">
       <app-inventory-product-form
@@ -16,10 +16,10 @@
 
       <div class="sheet-form__actions">
         <button class="sheet-form__btn sheet-form__btn--primary" type="submit" [disabled]="saving()">
-          {{ saving() ? 'Creating…' : 'Create Product' }}
+          {{ saving() ? ('inventory.product.creating' | translate) : ('inventory.product.create' | translate) }}
         </button>
         <button class="sheet-form__btn sheet-form__btn--secondary" type="button" (click)="close()">
-          Cancel
+          {{ 'common.cancel' | translate }}
         </button>
       </div>
     </form>

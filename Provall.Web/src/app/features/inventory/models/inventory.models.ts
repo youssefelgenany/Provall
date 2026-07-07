@@ -118,7 +118,7 @@ export interface InventoryFormDialogData {
 
 export interface InventoryFormDialogResult {
   saved: boolean;
-  message: string;
+  messageKey?: string;
 }
 
 export interface StockTransaction {

@@ -20,6 +20,15 @@ export class RefundsService {
     );
   }
 
+  getAll(): Observable<Refund[]> {
+    return this.api.get<unknown[]>('refunds').pipe(
+      map((response) => {
+        const rows = this.unwrap(response);
+        return Array.isArray(rows) ? rows.map(normalizeRefund) : [];
+      })
+    );
+  }
+
   createRefund(request: CreateRefundRequest): Observable<Refund> {
     return this.api.post<unknown>('refunds', request).pipe(map((r) => normalizeRefund(this.unwrap(r))));
   }

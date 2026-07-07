@@ -1,53 +1,80 @@
-<section class="provall-page provall-page--no-nav">
-  <div class="provall-back-row">
-    <button class="provall-back-button" type="button" (click)="goBack()">← Back</button>
-  </div>
+<div class="order-detail-page">
+  <div class="order-detail-page__content">
+    <div class="provall-back-row">
+      <button class="provall-back-button" type="button" (click)="goBack()">{{ 'common.back' | translate }}</button>
+    </div>
 
-  @if (loading()) {
-    <app-page-state kind="loading" />
-  } @else if (failureKind()) {
-    <app-page-state [kind]="failureKind()!" (retry)="retry()" />
-  } @else if (order(); as data) {
-    <app-provall-card>
-      <h2 class="detail-section__title">Order Information</h2>
-      <p class="detail-row"><span>Order Number</span><strong>{{ data.orderNumber }}</strong></p>
-      <p class="detail-row"><span>Date</span><strong>{{ orderDate() }}</strong></p>
-      <p class="detail-row"><span>Status</span><strong>{{ statusLabel() }}</strong></p>
-      <p class="detail-row"><span>Total Quantity</span><strong>{{ totalQuantity() | number }} units</strong></p>
-      @if (data.notes?.trim()) {
-        <p class="detail-row"><span>Notes</span><strong>{{ data.notes }}</strong></p>
-      }
-    </app-provall-card>
-
-    <app-provall-card>
-      <h2 class="detail-section__title">Client Information</h2>
-      <p class="detail-row"><span>Name</span><strong>{{ data.clientName }}</strong></p>
-      <p class="detail-row"><span>Phone</span><strong>{{ data.clientPhone || '—' }}</strong></p>
-      <p class="detail-row"><span>Address</span><strong>{{ data.clientAddress || '—' }}</strong></p>
-    </app-provall-card>
-
-    <app-provall-card>
-      <h2 class="detail-section__title">Products</h2>
-      <ul class="detail-lines">
-        @for (line of data.details; track line.orderDetailId) {
-          <li class="detail-line">
-            <span>{{ productLabel(line) }}</span>
-            <strong>{{ line.quantity | number }} units</strong>
-          </li>
+    @if (loading()) {
+      <div class="order-detail-page__state">
+        <app-page-state kind="loading" />
+      </div>
+    } @else if (failureKind()) {
+      <div class="order-detail-page__state">
+        <app-page-state [kind]="failureKind()!" (retry)="retry()" />
+      </div>
+    } @else if (order(); as data) {
+      <app-provall-card>
+        <h2 class="detail-section__title">{{ 'orders.detail.orderInfo' | translate }}</h2>
+        <p class="detail-row"><span>{{ 'orders.create.orderNumber' | translate }}</span><strong>{{ data.orderNumber }}</strong></p>
+        <p class="detail-row"><span>{{ 'orders.detail.date' | translate }}</span><strong>{{ orderDate() }}</strong></p>
+        <p class="detail-row"><span>{{ 'orders.detail.status' | translate }}</span><strong>{{ statusLabel() }}</strong></p>
+        <p class="detail-row">
+          <span>{{ 'orders.card.totalAmount' | translate }}</span>
+          <strong>{{ data.totalAmount | localizeCurrency }}</strong>
+        </p>
+        <p class="detail-row">
+          <span>{{ 'orders.create.totalQuantity' | translate }}</span>
+          <strong>{{ totalQuantity() | localizeNumber }} {{ 'common.units' | translate }}</strong>
+        </p>
+        @if (data.notes?.trim()) {
+          <p class="detail-row"><span>{{ 'orders.detail.notes' | translate }}</span><strong>{{ data.notes }}</strong></p>
         }
-      </ul>
-    </app-provall-card>
+      </app-provall-card>
 
-    <app-provall-card>
-      <h2 class="detail-section__title">Audit</h2>
-      <p class="detail-row"><span>Created By</span><strong>{{ data.createdByUserName }}</strong></p>
-      <p class="detail-row"><span>Created At</span><strong>{{ orderDate() }}</strong></p>
-    </app-provall-card>
+      <app-provall-card>
+        <h2 class="detail-section__title">{{ 'orders.detail.clientInfo' | translate }}</h2>
+        <p class="detail-row"><span>{{ 'common.name' | translate }}</span><strong>{{ data.clientName }}</strong></p>
+        <p class="detail-row"><span>{{ 'common.phone' | translate }}</span><strong>{{ data.clientPhone || ('common.emptyValue' | translate) }}</strong></p>
+        <p class="detail-row"><span>{{ 'common.address' | translate }}</span><strong>{{ data.clientAddress || ('common.emptyValue' | translate) }}</strong></p>
+      </app-provall-card>
 
-    <button class="order-detail__action" type="button" (click)="openInvoiceActions()">
-      Invoice Actions
-    </button>
-  } @else {
-    <app-page-state kind="empty" message="Order not found." />
-  }
-</section>
+      <app-provall-card>
+        <h2 class="detail-section__title">{{ 'orders.detail.products' | translate }}</h2>
+        <ul class="detail-lines">
+          @for (line of data.details; track line.orderDetailId) {
+            <li class="detail-line">
+              <span>{{ productLabel(line) }}</span>
+              <strong>
+                {{ line.quantity | localizeNumber }}
+                @if (lineUnit(line.productInventoryId)) {
+                  {{ lineUnit(line.productInventoryId) | localizeUnit }}
+                }
+                ·
+                {{ line.unitPrice | localizeCurrency }} ·
+                {{ line.lineTotal | localizeCurrency }}
+              </strong>
+            </li>
+          }
+        </ul>
+      </app-provall-card>
+
+      <app-provall-card>
+        <h2 class="detail-section__title">{{ 'orders.detail.audit' | translate }}</h2>
+        <p class="detail-row"><span>{{ 'orders.detail.createdBy' | translate }}</span><strong>{{ data.createdByUserName }}</strong></p>
+        <p class="detail-row"><span>{{ 'orders.detail.createdAt' | translate }}</span><strong>{{ orderDate() }}</strong></p>
+      </app-provall-card>
+
+      <div class="order-detail__actions">
+        <button class="order-detail__action" type="button" (click)="printArabic()">{{ 'orders.detail.invoice' | translate }}</button>
+        <button class="order-detail__action" type="button" (click)="printPrintableInvoice()">
+          {{ 'orders.detail.printableInvoice' | translate }}
+        </button>
+        <button class="order-detail__action order-detail__action--secondary" type="button" (click)="printGoodsReceipt()">
+          {{ 'orders.detail.goodsReceipt' | translate }}
+        </button>
+      </div>
+    } @else {
+      <app-page-state kind="empty" [messageKey]="'orders.detail.notFound'" />
+    }
+  </div>
+</div>

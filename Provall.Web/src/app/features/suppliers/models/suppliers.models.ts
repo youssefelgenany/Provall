@@ -63,6 +63,21 @@ export interface CreateSupplierPaymentRequest {
   notes?: string | null;
 }
 
+export interface CreateSupplierRequest {
+  supplierNameAr: string;
+  supplierNameEn: string;
+  phoneNumber?: string | null;
+  address?: string | null;
+  openingBalance?: number;
+}
+
+export interface UpdateSupplierRequest {
+  supplierNameAr: string;
+  supplierNameEn: string;
+  phoneNumber?: string | null;
+  address?: string | null;
+}
+
 export interface CreateInlineSupplierRequest {
   supplierNameAr: string;
   supplierNameEn: string;

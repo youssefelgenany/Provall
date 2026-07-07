@@ -5,14 +5,20 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
+import { SnackbarService } from '../../core/services/snackbar.service';
 import { LanguageService } from '../../core/services/language.service';
+import { AuthService } from '../../core/services/auth.service';
 import { ProvallNumericTextPipe } from '../../shared/pipes/provall-numeric-text.pipe';
 import { ClientViewDialog } from './components/client-view-dialog/client-view-dialog';
+import {
+  ClientCreateDialog,
+  ClientCreateDialogData,
+  ClientCreateDialogResult
+} from '../orders/components/client-create-dialog/client-create-dialog';
 import { Client, ClientViewDialogData } from './models/clients.models';
 import { PdfExportLanguage } from './models/pdf-export.models';
 import { ClientsExportService } from './services/clients-export.service';
@@ -29,7 +35,6 @@ import { formatCurrency } from './utils/currency-format.util';
     MatIconModule,
     MatMenuModule,
     MatProgressBarModule,
-    MatSnackBarModule,
     MatTooltipModule,
     TranslatePipe,
     ProvallNumericTextPipe
@@ -40,9 +45,9 @@ import { formatCurrency } from './utils/currency-format.util';
 export class Clients implements OnInit {
   private readonly clientsService = inject(ClientsService);
   private readonly clientsExportService = inject(ClientsExportService);
+  private readonly authService = inject(AuthService);
   private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly translate = inject(TranslateService);
+  private readonly snackbar = inject(SnackbarService);
   private readonly languageService = inject(LanguageService);
 
   protected readonly loading = signal(true);
@@ -60,6 +65,8 @@ export class Clients implements OnInit {
       .sort((a, b) => a.clientNameEn.localeCompare(b.clientNameEn));
   });
 
+  protected readonly isSimplifiedView = computed(() => this.authService.isWarehouseManager());
+
   ngOnInit(): void {
     this.loadData();
   }
@@ -70,6 +77,56 @@ export class Clients implements OnInit {
 
   onSearchInput(value: string): void {
     this.searchQuery.set(value);
+  }
+
+  isAdmin(): boolean {
+    return this.authService.isAdmin();
+  }
+
+  openCreateClient(): void {
+    const dialogRef = this.dialog.open<ClientCreateDialog, ClientCreateDialogData, ClientCreateDialogResult>(
+      ClientCreateDialog,
+      {
+        width: '560px',
+        maxWidth: '95vw',
+        autoFocus: false,
+        panelClass: 'provall-form-dialog-panel',
+        data: { mode: 'create', context: 'clients' }
+      }
+    );
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (!result?.saved) {
+        return;
+      }
+
+      this.snackbar.showSuccess(
+        result.created ? 'CLIENTS.SUCCESS.CREATED' : 'CLIENTS.SUCCESS.UPDATED'
+      );
+      this.loadData();
+    });
+  }
+
+  openEditClient(client: Client): void {
+    const dialogRef = this.dialog.open<ClientCreateDialog, ClientCreateDialogData, ClientCreateDialogResult>(
+      ClientCreateDialog,
+      {
+        width: '560px',
+        maxWidth: '95vw',
+        autoFocus: false,
+        panelClass: 'provall-form-dialog-panel',
+        data: { mode: 'edit', context: 'clients', client }
+      }
+    );
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (!result?.saved) {
+        return;
+      }
+
+      this.snackbar.showSuccess('CLIENTS.SUCCESS.UPDATED');
+      this.loadData();
+    });
   }
 
   viewClient(client: Client): void {
@@ -95,8 +152,9 @@ export class Clients implements OnInit {
       .pipe(finalize(() => this.exporting.set(false)))
       .subscribe({
         error: () => {
-          this.snackBar.open(this.translate.instant('CLIENTS.ACTIONS.EXPORT_ERROR'), 'Close', {
-            duration: 4000
+          this.snackbar.show('CLIENTS.ACTIONS.EXPORT_ERROR', undefined, {
+            duration: 4000,
+            withCloseAction: true
           });
         }
       });

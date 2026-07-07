@@ -1,0 +1,39 @@
+<div class="notifications-dropdown" role="dialog" [attr.aria-label]="'NOTIFICATIONS.ARIA_LABEL' | translate">
+  <div class="notifications-dropdown__header">
+    <span class="notifications-dropdown__title">{{ 'NOTIFICATIONS.TITLE' | translate }}</span>
+    @if (unreadCount() > 0) {
+      <button class="notifications-dropdown__mark-all" type="button" (click)="markAllAsRead()">
+        {{ 'NOTIFICATIONS.MARK_ALL_READ' | translate }}
+      </button>
+    }
+  </div>
+
+  @if (loading() && !hasNotifications()) {
+    <p class="notifications-dropdown__loading">{{ 'NOTIFICATIONS.LOADING' | translate }}</p>
+  } @else if (!hasNotifications()) {
+    <p class="notifications-dropdown__empty">{{ 'NOTIFICATIONS.EMPTY' | translate }}</p>
+  } @else {
+    <ul class="notifications-dropdown__list">
+      @for (notification of notifications(); track notification.notificationId) {
+        @let localized = localizedNotification(notification);
+        <li>
+          <button
+            class="notifications-dropdown__item"
+            [class.notifications-dropdown__item--unread]="!notification.isRead"
+            type="button"
+            (click)="openNotification(notification)">
+            <span class="notifications-dropdown__icon" aria-hidden="true">
+              <mat-icon fontSet="material-symbols-outlined">{{ iconFor(notification) }}</mat-icon>
+            </span>
+
+            <span class="notifications-dropdown__content">
+              <span class="notifications-dropdown__type">{{ localized.title }}</span>
+              <span class="notifications-dropdown__description">{{ localized.message }}</span>
+              <time class="notifications-dropdown__time">{{ relativeTime(notification.createdAt) }}</time>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

@@ -6,10 +6,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
+import { SnackbarService } from '../../../../core/services/snackbar.service';
+import { formatEgyptDate } from '../../../../shared/utils/egypt-datetime.util';
 import { LanguageService } from '../../../../core/services/language.service';
 import { PdfExportLanguage } from '../../../clients/models/pdf-export.models';
 import { FormDialogShell } from '../../../../shared/components/form-dialog/form-dialog-shell';
@@ -23,6 +24,7 @@ import {
   formatClientLabel
 } from '../../utils/orders-api.util';
 import {
+  canEditOrder,
   canRefundOrder,
   formatProductLabel,
   orderStatusClass,
@@ -41,7 +43,6 @@ import { OrderRefundDialog } from '../order-refund-dialog/order-refund-dialog';
     MatIconModule,
     MatMenuModule,
     MatProgressSpinnerModule,
-    MatSnackBarModule,
     TranslatePipe,
     FormDialogShell
   ],
@@ -54,8 +55,7 @@ export class OrderViewDialog implements OnInit {
   private readonly refundsService = inject(RefundsService);
   private readonly ordersExportService = inject(OrdersExportService);
   private readonly invoicePrint = inject(InvoicePrintService);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly translate = inject(TranslateService);
+  private readonly snackbar = inject(SnackbarService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly languageService = inject(LanguageService);
   protected readonly data = inject<OrderViewDialogData>(MAT_DIALOG_DATA);
@@ -115,10 +115,7 @@ export class OrderViewDialog implements OnInit {
   }
 
   formatDate(value: string): string {
-    return new Date(value).toLocaleDateString(
-      this.currentLanguage() === 'ar' ? 'ar-EG' : 'en-US',
-      { year: 'numeric', month: 'short', day: 'numeric' }
-    );
+    return formatEgyptDate(value, this.currentLanguage() === 'ar' ? 'ar' : 'en');
   }
 
   refundTypeKey(refund: Refund): string {
@@ -141,12 +138,28 @@ export class OrderViewDialog implements OnInit {
     return canRefundOrder(this.order);
   }
 
+  canEdit(): boolean {
+    return canEditOrder(this.order);
+  }
+
   printArabic(): void {
     this.invoicePrint.printArabic(this.order.orderId);
   }
 
+  printPrintableInvoice(): void {
+    this.invoicePrint.printPrintableInvoice(this.order.orderId);
+  }
+
   printGoodsReceipt(): void {
     this.invoicePrint.printGoodsReceipt(this.order.orderId);
+  }
+
+  printOnlineGoodsReceipt(): void {
+    this.invoicePrint.printOnlineGoodsReceipt(this.order.orderId);
+  }
+
+  openEdit(): void {
+    this.dialogRef.close({ edit: true });
   }
 
   exportOrderPdf(language: PdfExportLanguage): void {
@@ -156,8 +169,9 @@ export class OrderViewDialog implements OnInit {
       .pipe(finalize(() => this.exporting.set(false)))
       .subscribe({
         error: () =>
-          this.snackBar.open(this.translate.instant('ORDERS.ERRORS.EXPORT_FAILED'), 'Close', {
-            duration: 5000
+          this.snackbar.show('ORDERS.ERRORS.EXPORT_FAILED', undefined, {
+            duration: 5000,
+            withCloseAction: true
           })
       });
   }
@@ -179,18 +193,21 @@ export class OrderViewDialog implements OnInit {
         return;
       }
 
-      let message = this.translate.instant('ORDERS.REFUND.SUCCESS');
-      if (
+      const usesAdjustment =
         result.refund?.refundMethod === 'AccountAdjustment' ||
-        result.refund?.refundMethod === 'ReturnToBalance'
-      ) {
-        message = this.translate.instant('ORDERS.REFUND.SUCCESS_ACCOUNT_ADJUSTMENT', {
-          debt: result.refund.clientCurrentDebt ?? 0,
-          credit: result.refund.clientCurrentCredit ?? 0
-        });
+        result.refund?.refundMethod === 'ReturnToBalance';
+      if (usesAdjustment) {
+        this.snackbar.showSuccess(
+          'ORDERS.REFUND.SUCCESS_ACCOUNT_ADJUSTMENT',
+          {
+            debt: result.refund!.clientCurrentDebt ?? 0,
+            credit: result.refund!.clientCurrentCredit ?? 0
+          },
+          { duration: 5000 }
+        );
+      } else {
+        this.snackbar.showSuccess('ORDERS.REFUND.SUCCESS', undefined, { duration: 5000 });
       }
-
-      this.snackBar.open(message, undefined, { duration: 5000 });
       this.loadRefunds();
       this.dialogRef.close({ refreshed: true });
     });

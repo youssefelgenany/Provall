@@ -45,7 +45,12 @@ public class ProductCatalogsController : BaseApiController
         [FromBody] CreateProductCatalogDto request,
         CancellationToken cancellationToken)
     {
-        var result = await _productCatalogService.CreateAsync(request, cancellationToken);
+        if (!TryGetCurrentUserId(out var userId, out var unauthorizedResult))
+        {
+            return unauthorizedResult!;
+        }
+
+        var result = await _productCatalogService.CreateAsync(request, userId, cancellationToken);
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
@@ -94,7 +99,12 @@ public class ProductCatalogsController : BaseApiController
         int id,
         CancellationToken cancellationToken)
     {
-        var result = await _productCatalogService.PublishAsync(id, cancellationToken);
+        if (!TryGetCurrentUserId(out var userId, out var unauthorizedResult))
+        {
+            return unauthorizedResult!;
+        }
+
+        var result = await _productCatalogService.PublishAsync(id, userId, cancellationToken);
 
         if (result.Success)
         {
@@ -112,7 +122,12 @@ public class ProductCatalogsController : BaseApiController
         int id,
         CancellationToken cancellationToken)
     {
-        var result = await _productCatalogService.UnpublishAsync(id, cancellationToken);
+        if (!TryGetCurrentUserId(out var userId, out var unauthorizedResult))
+        {
+            return unauthorizedResult!;
+        }
+
+        var result = await _productCatalogService.UnpublishAsync(id, userId, cancellationToken);
 
         if (result.Success)
         {

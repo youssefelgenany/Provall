@@ -7,11 +7,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatOptionModule } from '@angular/material/core';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
+import { SnackbarService } from '../../core/services/snackbar.service';
 import { MANAGEABLE_ROLES } from '../../core/constants/app-roles';
 import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
@@ -49,7 +49,6 @@ interface SummaryCard {
     MatOptionModule,
     MatProgressBarModule,
     MatSelectModule,
-    MatSnackBarModule,
     MatTooltipModule,
     TranslatePipe
   ],
@@ -61,8 +60,7 @@ export class Users {
   private readonly authService = inject(AuthService);
   private readonly languageService = inject(LanguageService);
   private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly translate = inject(TranslateService);
+  private readonly snackbar = inject(SnackbarService);
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal(false);
@@ -194,7 +192,7 @@ export class Users {
       .subscribe((result) => {
         if (result?.saved) {
           this.loadPageData();
-          this.snackBar.open(this.translate.instant('USERS.SUCCESS.CREATED'), 'Close', { duration: 3000 });
+          this.snackbar.showSuccess('USERS.SUCCESS.CREATED');
         }
       });
   }
@@ -213,7 +211,7 @@ export class Users {
       .subscribe((result) => {
         if (result?.saved) {
           this.loadPageData();
-          this.snackBar.open(this.translate.instant('USERS.SUCCESS.UPDATED'), 'Close', { duration: 3000 });
+          this.snackbar.showSuccess('USERS.SUCCESS.UPDATED');
         }
       });
   }
@@ -231,7 +229,7 @@ export class Users {
       .afterClosed()
       .subscribe((result) => {
         if (result?.saved) {
-          this.snackBar.open(this.translate.instant('USERS.SUCCESS.PASSWORD_RESET'), 'Close', { duration: 3000 });
+          this.snackbar.showSuccess('USERS.SUCCESS.PASSWORD_RESET');
         }
       });
   }
@@ -248,12 +246,10 @@ export class Users {
       .subscribe({
         next: () => {
           this.loadPageData();
-          this.snackBar.open(this.translate.instant('USERS.SUCCESS.DISABLED'), 'Close', { duration: 3000 });
+          this.snackbar.showSuccess('USERS.SUCCESS.DISABLED');
         },
-        error: (error: Error) => {
-          this.snackBar.open(error.message || this.translate.instant('USERS.ERRORS.DISABLE_FAILED'), 'Close', {
-            duration: 4000
-          });
+        error: (error: unknown) => {
+          this.snackbar.showError(error, 'USERS.ERRORS.DISABLE_FAILED');
         }
       });
   }
@@ -270,12 +266,10 @@ export class Users {
       .subscribe({
         next: () => {
           this.loadPageData();
-          this.snackBar.open(this.translate.instant('USERS.SUCCESS.ENABLED'), 'Close', { duration: 3000 });
+          this.snackbar.showSuccess('USERS.SUCCESS.ENABLED');
         },
-        error: (error: Error) => {
-          this.snackBar.open(error.message || this.translate.instant('USERS.ERRORS.ENABLE_FAILED'), 'Close', {
-            duration: 4000
-          });
+        error: (error: unknown) => {
+          this.snackbar.showError(error, 'USERS.ERRORS.ENABLE_FAILED');
         }
       });
   }

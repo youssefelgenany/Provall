@@ -129,7 +129,7 @@ const SUPPLIER_REPORT_AR: SupplierReportPdfLabels = {
   sectionSupplier: 'معلومات المورد',
   sectionFinancial: 'الملخص المالي',
   sectionPurchases: 'سجل المشتريات',
-  sectionPayments: 'سجل المدفوعات',
+  sectionPayments: 'سجل السدادات',
   sectionLedger: 'كشف الحساب',
   supplierFields: ['رقم المورد', 'الاسم بالإنجليزية', 'الاسم بالعربية', 'الهاتف', 'العنوان'],
   financialFields: ['إجمالي المشتريات', 'إجمالي المدفوع', 'المديونية الحالية', 'الرصيد الدائن'],

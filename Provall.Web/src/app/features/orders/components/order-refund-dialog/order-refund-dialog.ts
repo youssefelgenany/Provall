@@ -8,10 +8,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatOptionModule } from '@angular/material/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatRadioModule } from '@angular/material/radio';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
+import { SnackbarService } from '../../../../core/services/snackbar.service';
+import { formatEgyptDate } from '../../../../shared/utils/egypt-datetime.util';
 import { LanguageService } from '../../../../core/services/language.service';
 import { FormDialogShell } from '../../../../shared/components/form-dialog/form-dialog-shell';
 import { OrderDetail } from '../../models/orders.models';
@@ -46,7 +47,6 @@ interface RefundLineState {
     MatOptionModule,
     MatProgressSpinnerModule,
     MatRadioModule,
-    MatSnackBarModule,
     TranslatePipe,
     FormDialogShell
   ],
@@ -57,8 +57,7 @@ export class OrderRefundDialog implements OnInit {
   private readonly dialogRef = inject(MatDialogRef<OrderRefundDialog, OrderRefundDialogResult>);
   private readonly refundsService = inject(RefundsService);
   private readonly fb = inject(FormBuilder);
-  private readonly translate = inject(TranslateService);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly snackbar = inject(SnackbarService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly languageService = inject(LanguageService);
   protected readonly data = inject<OrderRefundDialogData>(MAT_DIALOG_DATA);
@@ -136,10 +135,7 @@ export class OrderRefundDialog implements OnInit {
   }
 
   formatDate(value: string): string {
-    return new Date(value).toLocaleDateString(
-      this.currentLanguage() === 'ar' ? 'ar-EG' : 'en-US',
-      { year: 'numeric', month: 'short', day: 'numeric' }
-    );
+    return formatEgyptDate(value, this.currentLanguage() === 'ar' ? 'ar' : 'en');
   }
 
   onQuantityChange(orderDetailId: number, value: string): void {
@@ -185,11 +181,7 @@ export class OrderRefundDialog implements OnInit {
       },
       error: (error: unknown) => {
         this.submitting.set(false);
-        const message =
-          error instanceof Error
-            ? error.message
-            : this.translate.instant('ORDERS.REFUND.ERRORS.REQUEST_FAILED');
-        this.snackBar.open(message, undefined, { duration: 5000 });
+        this.snackbar.showError(error, 'ORDERS.REFUND.ERRORS.REQUEST_FAILED');
       }
     });
   }

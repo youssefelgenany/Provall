@@ -41,15 +41,31 @@ export interface LocalizedNumberOptions {
 }
 
 function resolveNumberFormatOptions(
-  options: LocalizedNumberOptions | string
+  options: LocalizedNumberOptions | string,
+  value?: number | null | undefined
 ): Intl.NumberFormatOptions {
   if (typeof options === 'string') {
     const match = options.match(/^(\d+)\.(\d+)-(\d+)$/);
     if (match) {
+      const minimumIntegerDigits = Number(match[1]);
+      const minimumFractionDigits = Number(match[2]);
+      const maximumFractionDigits = Number(match[3]);
+
+      if (value !== null && value !== undefined && !Number.isNaN(value)) {
+        const scale = Math.pow(10, maximumFractionDigits);
+        const hasFraction = Math.round(value * scale) % scale !== 0;
+
+        return {
+          minimumIntegerDigits,
+          minimumFractionDigits: hasFraction ? minimumFractionDigits : 0,
+          maximumFractionDigits
+        };
+      }
+
       return {
-        minimumIntegerDigits: Number(match[1]),
-        minimumFractionDigits: Number(match[2]),
-        maximumFractionDigits: Number(match[3])
+        minimumIntegerDigits,
+        minimumFractionDigits,
+        maximumFractionDigits
       };
     }
 
@@ -83,7 +99,9 @@ export function formatLocalizedNumber(
   }
 
   const formatOptions =
-    typeof options === 'object' ? resolveNumberFormatOptions(options) : resolveNumberFormatOptions(options);
+    typeof options === 'object'
+      ? resolveNumberFormatOptions(options)
+      : resolveNumberFormatOptions(options, value);
 
   if (
     formatOptions.maximumFractionDigits === undefined &&

@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   AbstractControl,
   FormBuilder,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
   Validators
@@ -24,7 +25,7 @@ import {
   formatProductUnit,
   parseProductUnit
 } from '../../../../shared/utils/product-unit.util';
-import { resolveApiErrorMessage } from '../../../../core/utils/api-error.util';
+import { resolveApiErrorMessage, resolveLocalizedApiErrorMessage } from '../../../../core/utils/api-error.util';
 import { LanguageService } from '../../../../core/services/language.service';
 import { FormDialogGrid } from '../../../../shared/components/form-dialog/form-dialog-grid';
 import { FormDialogSection } from '../../../../shared/components/form-dialog/form-dialog-section';
@@ -304,24 +305,15 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
 
       if (!typeNameEn || !typeNameAr) {
         this.productForm.markAllAsTouched();
-        this.apiError.set(
-          this.translate.instant('INVENTORY.MODAL.ERRORS.NEW_TYPE_NAMES_REQUIRED')
-        );
         return;
       }
     }
 
-    const batchError = this.validateInitialBatch(raw);
-    if (batchError) {
-      this.apiError.set(batchError);
-      this.productForm.markAllAsTouched();
+    if (!this.applyBatchDateValidation(this.productForm, raw.productionMonth, raw.expiryMonth)) {
       return;
     }
 
-    const supplierError = this.validateSupplierFields(raw);
-    if (supplierError) {
-      this.apiError.set(supplierError);
-      this.productForm.markAllAsTouched();
+    if (!this.applySupplierValidation(this.productForm, raw)) {
       return;
     }
 
@@ -343,11 +335,10 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
       )
       .subscribe({
         next: () => {
-          this.translate
-            .get('INVENTORY.MODAL.SUCCESS.PRODUCT_AND_BATCH_CREATED')
-            .subscribe((message) => {
-              this.dialogRef.close({ saved: true, message });
-            });
+          this.dialogRef.close({
+            saved: true,
+            messageKey: 'INVENTORY.MODAL.SUCCESS.PRODUCT_AND_BATCH_CREATED'
+          });
         },
         error: (error: unknown) => this.apiError.set(this.resolveErrorMessage(error))
       });
@@ -374,11 +365,10 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
         next: () => {
-          this.translate
-            .get('INVENTORY.MODAL.SUCCESS.PRODUCT_UPDATED')
-            .subscribe((message) => {
-              this.dialogRef.close({ saved: true, message });
-            });
+          this.dialogRef.close({
+            saved: true,
+            messageKey: 'INVENTORY.MODAL.SUCCESS.PRODUCT_UPDATED'
+          });
         },
         error: (error: unknown) => this.apiError.set(this.resolveErrorMessage(error))
       });
@@ -393,16 +383,18 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
     const raw = this.batchForm.getRawValue();
     const productInventoryId = normalizeProductInventoryId(raw.productInventoryId);
 
-    const batchError = this.validateBatchDates(raw.productionMonth, raw.expiryMonth);
+    const batchError = this.applyBatchDateValidation(
+      this.batchForm,
+      raw.productionMonth,
+      raw.expiryMonth
+    );
 
-    if (batchError) {
-      this.apiError.set(batchError);
+    if (!batchError) {
+      this.batchForm.markAllAsTouched();
       return;
     }
 
-    const supplierError = this.validateSupplierFields(raw);
-    if (supplierError) {
-      this.apiError.set(supplierError);
+    if (!this.applySupplierValidation(this.batchForm, raw)) {
       this.batchForm.markAllAsTouched();
       return;
     }
@@ -446,11 +438,10 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
         next: () => {
-          this.translate
-            .get('INVENTORY.MODAL.SUCCESS.BATCH_CREATED')
-            .subscribe((message) => {
-              this.dialogRef.close({ saved: true, message });
-            });
+          this.dialogRef.close({
+            saved: true,
+            messageKey: 'INVENTORY.MODAL.SUCCESS.BATCH_CREATED'
+          });
         },
         error: (error: unknown) => this.apiError.set(this.resolveErrorMessage(error))
       });
@@ -502,6 +493,58 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
     return control.invalid && control.touched;
   }
 
+  productionMonthError(form: 'product' | 'batch'): string | null {
+    const control =
+      form === 'product'
+        ? this.productForm.controls.productionMonth
+        : this.batchForm.controls.productionMonth;
+
+    if (!control.touched || !control.invalid) {
+      return null;
+    }
+
+    if (control.hasError('required')) {
+      return this.translate.instant('INVENTORY.MODAL.ERRORS.PRODUCTION_MONTH_REQUIRED');
+    }
+
+    if (control.hasError('invalid')) {
+      return this.translate.instant('INVENTORY.MODAL.ERRORS.INVALID_MONTH_YEAR');
+    }
+
+    return null;
+  }
+
+  expiryMonthError(form: 'product' | 'batch'): string | null {
+    const control =
+      form === 'product'
+        ? this.productForm.controls.expiryMonth
+        : this.batchForm.controls.expiryMonth;
+
+    if (!control.touched || !control.invalid) {
+      return null;
+    }
+
+    if (control.hasError('required')) {
+      return this.translate.instant('INVENTORY.MODAL.ERRORS.EXPIRY_MONTH_REQUIRED');
+    }
+
+    if (control.hasError('invalid') || control.hasError('expiryBeforeProduction')) {
+      return control.hasError('expiryBeforeProduction')
+        ? this.translate.instant('INVENTORY.MODAL.ERRORS.EXPIRY_AFTER_PRODUCTION')
+        : this.translate.instant('INVENTORY.MODAL.ERRORS.INVALID_MONTH_YEAR');
+    }
+
+    return null;
+  }
+
+  hasSupplierError(form: 'product' | 'batch', controlName: string): boolean {
+    const control =
+      form === 'product'
+        ? this.productForm.get(controlName)
+        : this.batchForm.get(controlName);
+    return !!control && control.invalid && control.touched;
+  }
+
   private setInitialBatchValidators(enabled: boolean): void {
     const controls = [
       this.productForm.controls.quantity,
@@ -516,14 +559,8 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
         Validators.required,
         Validators.min(0.01)
       ]);
-      this.productForm.controls.purchasePrice.setValidators([
-        Validators.required,
-        Validators.min(0)
-      ]);
-      this.productForm.controls.sellingPrice.setValidators([
-        Validators.required,
-        Validators.min(0)
-      ]);
+      this.productForm.controls.purchasePrice.setValidators([Validators.min(0)]);
+      this.productForm.controls.sellingPrice.setValidators([Validators.min(0)]);
       this.productForm.controls.productionMonth.setValidators(Validators.required);
       this.productForm.controls.expiryMonth.setValidators(Validators.required);
     } else {
@@ -533,28 +570,112 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
     controls.forEach((control) => control.updateValueAndValidity({ emitEvent: false }));
   }
 
-  private validateInitialBatch(
-    raw: ReturnType<typeof this.productForm.getRawValue>
-  ): string | null {
-    return this.validateBatchDates(raw.productionMonth, raw.expiryMonth);
-  }
+  private applyBatchDateValidation(
+    form: FormGroup,
+    productionMonth: string,
+    expiryMonth: string
+  ): boolean {
+    const productionCtrl = form.get('productionMonth')!;
+    const expiryCtrl = form.get('expiryMonth')!;
 
-  private validateBatchDates(productionMonth: string, expiryMonth: string): string | null {
+    productionCtrl.setErrors(null);
+    expiryCtrl.setErrors(null);
+
+    let valid = true;
+
+    if (!productionMonth?.trim()) {
+      productionCtrl.setErrors({ required: true });
+      productionCtrl.markAsTouched();
+      valid = false;
+    }
+
+    if (!expiryMonth?.trim()) {
+      expiryCtrl.setErrors({ required: true });
+      expiryCtrl.markAsTouched();
+      valid = false;
+    }
+
+    if (!valid) {
+      return false;
+    }
+
     const production = parseMonthYear(productionMonth);
     const expiry = parseMonthYear(expiryMonth);
 
+    if (!production) {
+      productionCtrl.setErrors({ invalid: true });
+      productionCtrl.markAsTouched();
+      valid = false;
+    }
+
+    if (!expiry) {
+      expiryCtrl.setErrors({ invalid: true });
+      expiryCtrl.markAsTouched();
+      valid = false;
+    }
+
+    if (!valid) {
+      return false;
+    }
+
     if (!production || !expiry) {
-      return this.translate.instant('INVENTORY.MODAL.ERRORS.INVALID_MONTH_YEAR');
+      return false;
     }
 
     if (
       expiry.year < production.year ||
       (expiry.year === production.year && expiry.month <= production.month)
     ) {
-      return this.translate.instant('INVENTORY.MODAL.ERRORS.EXPIRY_AFTER_PRODUCTION');
+      expiryCtrl.setErrors({ expiryBeforeProduction: true });
+      expiryCtrl.markAsTouched();
+      return false;
     }
 
-    return null;
+    return true;
+  }
+
+  private applySupplierValidation(
+    form: FormGroup,
+    raw: {
+      supplierMode: 'existing' | 'new';
+      supplierId: number;
+      newSupplierNameEn: string;
+      newSupplierNameAr: string;
+    }
+  ): boolean {
+    const supplierIdCtrl = form.get('supplierId')!;
+    const nameEnCtrl = form.get('newSupplierNameEn')!;
+    const nameArCtrl = form.get('newSupplierNameAr')!;
+
+    supplierIdCtrl.setErrors(null);
+    nameEnCtrl.setErrors(null);
+    nameArCtrl.setErrors(null);
+
+    if (raw.supplierMode === 'existing') {
+      if (normalizeProductInventoryId(raw.supplierId) <= 0) {
+        supplierIdCtrl.setErrors({ required: true });
+        supplierIdCtrl.markAsTouched();
+        return false;
+      }
+
+      return true;
+    }
+
+    let valid = true;
+
+    if (!raw.newSupplierNameEn.trim()) {
+      nameEnCtrl.setErrors({ required: true });
+      nameEnCtrl.markAsTouched();
+      valid = false;
+    }
+
+    if (!raw.newSupplierNameAr.trim()) {
+      nameArCtrl.setErrors({ required: true });
+      nameArCtrl.markAsTouched();
+      valid = false;
+    }
+
+    return valid;
   }
 
   private createInitialBatch(
@@ -581,29 +702,6 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
         raw
       )
     );
-  }
-
-  private validateSupplierFields(
-    raw: {
-      supplierMode: 'existing' | 'new';
-      supplierId: number;
-      newSupplierNameEn: string;
-      newSupplierNameAr: string;
-    }
-  ): string | null {
-    if (raw.supplierMode === 'existing') {
-      if (normalizeProductInventoryId(raw.supplierId) <= 0) {
-        return this.translate.instant('INVENTORY.MODAL.ERRORS.SUPPLIER_REQUIRED');
-      }
-
-      return null;
-    }
-
-    if (!raw.newSupplierNameEn.trim() || !raw.newSupplierNameAr.trim()) {
-      return this.translate.instant('INVENTORY.MODAL.ERRORS.NEW_SUPPLIER_NAMES_REQUIRED');
-    }
-
-    return null;
   }
 
   private buildPurchaseRequest(
@@ -793,10 +891,10 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
     );
 
     if (this.isCodePrefixUniqueMessage(message)) {
-      return this.translate.instant('INVENTORY.MODAL.ERRORS.REQUEST_FAILED');
+      return this.translate.instant('INVENTORY.MODAL.PRODUCT.CODE_PREFIX_TAKEN');
     }
 
-    return message;
+    return resolveLocalizedApiErrorMessage(error, this.translate, 'INVENTORY.MODAL.ERRORS.REQUEST_FAILED');
   }
 
   private isCodePrefixUniqueMessage(message: string): boolean {

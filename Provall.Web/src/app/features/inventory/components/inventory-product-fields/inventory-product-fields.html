@@ -106,44 +106,30 @@
             />
           </provall-form-field>
 
-          <div class="inv-code-prefix-field">
-            <provall-form-field
-              [label]="'INVENTORY.MODAL.PRODUCT.CODE_PREFIX' | translate"
-              controlId="inv-code-prefix"
-              [fullWidth]="true"
-              [error]="
-                hasError('codePrefix') && codePrefixAvailability() === 'invalid'
-                  ? ('INVENTORY.MODAL.ERRORS.CODE_PREFIX_INVALID' | translate)
-                  : null
+          <provall-form-field
+            class="inv-code-prefix-field"
+            [label]="'INVENTORY.MODAL.PRODUCT.CODE_PREFIX' | translate"
+            controlId="inv-code-prefix"
+            [fullWidth]="true"
+            [error]="codePrefixError()"
+            [hint]="codePrefixHint()"
+          >
+            <input
+              id="inv-code-prefix"
+              class="provall-field__control"
+              [class.provall-field__control--error]="
+                hasError('codePrefix') ||
+                codePrefixAvailability() === 'taken' ||
+                codePrefixAvailability() === 'invalid'
               "
-            >
-              <input
-                id="inv-code-prefix"
-                class="provall-field__control"
-                [class.provall-field__control--error]="
-                  hasError('codePrefix') ||
-                  codePrefixAvailability() === 'taken' ||
-                  codePrefixAvailability() === 'invalid'
-                "
-                type="text"
-                maxlength="3"
-                formControlName="codePrefix"
-                autocomplete="off"
-                spellcheck="false"
-                (input)="onCodePrefixInput($event)"
-              />
-            </provall-form-field>
-
-            @if (codePrefixAvailability() === 'available') {
-              <p class="inv-code-prefix-status inv-code-prefix-status--available">
-                {{ 'INVENTORY.MODAL.PRODUCT.CODE_PREFIX_AVAILABLE' | translate }}
-              </p>
-            } @else if (codePrefixAvailability() === 'taken') {
-              <p class="inv-code-prefix-status inv-code-prefix-status--taken">
-                {{ 'INVENTORY.MODAL.PRODUCT.CODE_PREFIX_TAKEN' | translate }}
-              </p>
-            }
-          </div>
+              type="text"
+              maxlength="3"
+              formControlName="codePrefix"
+              autocomplete="off"
+              spellcheck="false"
+              (input)="onCodePrefixInput($event)"
+            />
+          </provall-form-field>
         </div>
       }
     </provall-form-dialog-grid>

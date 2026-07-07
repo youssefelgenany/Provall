@@ -1,0 +1,79 @@
+<article class="arabic-invoice" dir="rtl" id="order-online-goods-receipt-print">
+  <div class="arabic-invoice__decor arabic-invoice__decor--top-right" aria-hidden="true">
+    <img
+      class="arabic-invoice__decor-image arabic-invoice__decor-image--upper"
+      src="assets/branding/upper.png"
+      alt=""
+    />
+  </div>
+
+  <div class="arabic-invoice__decor arabic-invoice__decor--bottom" aria-hidden="true">
+    <img
+      class="arabic-invoice__decor-image arabic-invoice__decor-image--bottom"
+      src="assets/branding/bottom.png"
+      alt=""
+    />
+  </div>
+
+  <div class="arabic-invoice__watermark" aria-hidden="true">
+    <img src="assets/branding/provall-icon.png" alt="" />
+  </div>
+
+  <header class="arabic-invoice__header">
+    <div class="arabic-invoice__logo-block">
+      <img
+        class="arabic-invoice__logo"
+        src="assets/branding/provall-invoice.png"
+        alt="Provall"
+        width="200"
+        height="110"
+      />
+    </div>
+    <div class="arabic-invoice__title-block">
+      <h1 class="arabic-invoice__title">إذن استلام بضاعة</h1>
+      <div class="arabic-invoice__title-line" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <section class="arabic-invoice__meta">
+    <div class="arabic-invoice__meta-top">
+      <p class="arabic-invoice__meta-row arabic-invoice__meta-row--date">
+        <span class="arabic-invoice__meta-label">تاريخ الطلبية:</span>
+        <span class="arabic-invoice__meta-value">{{ formatDate(order().createdAt) }}</span>
+      </p>
+      <div class="arabic-invoice__meta-row arabic-invoice__meta-row--order invoice-order-number">
+        <span dir="ltr" class="invoice-number">{{ formatOrderNumber(order().orderNumber) }}</span>
+        <span class="invoice-label"> :طلبية رقم</span>
+      </div>
+    </div>
+    <p class="arabic-invoice__meta-row arabic-invoice__meta-row--client">
+      <span class="arabic-invoice__meta-label">اسم العميل:</span>
+      <span class="arabic-invoice__meta-value">{{ clientName() }}</span>
+    </p>
+  </section>
+
+  <section class="arabic-invoice__table-area">
+    <table class="arabic-invoice__table">
+      <thead>
+        <tr>
+          <th>م</th>
+          <th>اسم المنتج</th>
+          <th>الكمية</th>
+          <th>الوحدة</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of lines(); track line.orderDetailId; let i = $index) {
+          <tr>
+            <td class="arabic-invoice__cell-center">{{ formatIndex(i) }}</td>
+            <td>{{ productName(line) }}</td>
+            <td class="arabic-invoice__cell-center">{{ formatQuantity(line.quantity) }}</td>
+            <td class="arabic-invoice__cell-center">{{ unitLabel(line) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="arabic-invoice__footer"></footer>
+</article>

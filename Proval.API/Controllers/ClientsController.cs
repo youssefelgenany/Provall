@@ -68,7 +68,7 @@ public class ClientsController : BaseApiController
     }
 
     [HttpPost]
-    [Authorize(Roles = AppRoles.Both)]
+    [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<ClientDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<WarehouseClientDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<ClientDto>), StatusCodes.Status400BadRequest)]

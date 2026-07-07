@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { environment } from '../../../environments/environment';
+import { systemPath } from '../../core/constants/app-paths';
 import { AppRoles } from '../../core/constants/app-roles';
 import { LanguageService } from '../../core/services/language.service';
 import { UsersService } from '../users/services/users.service';
@@ -21,6 +22,7 @@ export class Settings {
 
   protected readonly loadingUsers = signal(true);
   protected readonly usersSummary = signal({ totalUsers: 0, activeUsers: 0, adminUsers: 0 });
+  readonly systemUsersPath = systemPath('/users');
 
   protected readonly companyNameEn = signal('Provall');
   protected readonly companyNameAr = signal('??????');

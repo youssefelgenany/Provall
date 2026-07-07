@@ -1,5 +1,7 @@
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using Proval.API.Constants;
+using Proval.API.Data;
 using Proval.API.DTOs.Audit;
 using Proval.API.DTOs.Auth;
 using Proval.API.DTOs.Warehouse;
@@ -12,17 +14,20 @@ namespace Proval.API.Services.Implementations;
 
 public class AuthService : IAuthService
 {
+    private readonly ApplicationDbContext _context;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IJwtService _jwtService;
     private readonly IMapper _mapper;
     private readonly IAuditService _auditService;
 
     public AuthService(
+        ApplicationDbContext context,
         IUnitOfWork unitOfWork,
         IJwtService jwtService,
         IMapper mapper,
         IAuditService auditService)
     {
+        _context = context;
         _unitOfWork = unitOfWork;
         _jwtService = jwtService;
         _mapper = mapper;
@@ -78,13 +83,14 @@ public class AuthService : IAuthService
         LoginRequestDto request,
         CancellationToken cancellationToken = default)
     {
-        var userRepository = _unitOfWork.Repository<User>();
-        var users = await userRepository.FindAsync(
-            u => u.Email == request.Email,
-            cancellationToken);
+        var identifier = request.ResolveIdentifier();
+        if (string.IsNullOrWhiteSpace(identifier))
+        {
+            throw new UnauthorizedAccessException(AuthMessages.InvalidCredentials);
+        }
 
-        var user = users.FirstOrDefault()
-            ?? throw new UnauthorizedAccessException("Invalid email or password.");
+        var user = await ResolveLoginUserAsync(identifier, cancellationToken)
+            ?? throw new UnauthorizedAccessException(AuthMessages.InvalidCredentials);
 
         if (!user.IsActive)
         {
@@ -93,17 +99,21 @@ public class AuthService : IAuthService
 
         if (!PasswordHasher.Verify(request.Password, user.Password))
         {
-            throw new UnauthorizedAccessException("Invalid email or password.");
+            throw new UnauthorizedAccessException(AuthMessages.InvalidCredentials);
         }
 
-        user.LastLoginAt = DateTime.UtcNow;
-        userRepository.Update(user);
+        var userRepository = _unitOfWork.Repository<User>();
+        var trackedUser = await userRepository.GetByIdAsync([user.UserId], cancellationToken)
+            ?? throw new UnauthorizedAccessException(AuthMessages.InvalidCredentials);
+
+        trackedUser.LastLoginAt = DateTime.UtcNow;
+        userRepository.Update(trackedUser);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var auditUser = new AuditUserDto
         {
-            UserId = user.UserId,
-            UserName = UserDisplayHelper.BuildDisplayName(user)
+            UserId = trackedUser.UserId,
+            UserName = UserDisplayHelper.BuildDisplayName(trackedUser)
         };
 
         await AuditLoggingHelper.LogAndSaveAsync(
@@ -112,13 +122,51 @@ public class AuthService : IAuthService
             auditUser,
             AuditActionTypes.Login,
             AuditEntityTypes.User,
-            user.UserId.ToString(),
+            trackedUser.UserId.ToString(),
             $"User {auditUser.UserName} logged in",
             null,
             null,
             cancellationToken);
 
-        return BuildLoginResponse(user);
+        return BuildLoginResponse(trackedUser);
+    }
+
+    private async Task<User?> ResolveLoginUserAsync(
+        string identifier,
+        CancellationToken cancellationToken)
+    {
+        var normalized = identifier.Trim().ToLowerInvariant();
+
+        var usernameUser = await _context.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u =>
+                !string.IsNullOrEmpty(u.Username) &&
+                u.Username.Trim().ToLower() == normalized,
+                cancellationToken);
+
+        var emailUser = await _context.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u =>
+                !string.IsNullOrEmpty(u.Email) &&
+                u.Email.Trim().ToLower() == normalized,
+                cancellationToken);
+
+        if (usernameUser is not null)
+        {
+            return usernameUser;
+        }
+
+        if (emailUser is not null)
+        {
+            if (string.Equals(emailUser.Role, AppRoles.WarehouseManager, StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            return emailUser;
+        }
+
+        return null;
     }
 
     public async Task<WarehouseUserProfileDto> GetProfileAsync(

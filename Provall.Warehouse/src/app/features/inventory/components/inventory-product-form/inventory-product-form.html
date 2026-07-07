@@ -1,8 +1,8 @@
 <div class="provall-form-section" [formGroup]="form()">
-  <h3 class="provall-form-section__title">Product Information</h3>
+  <h3 class="provall-form-section__title">{{ 'inventory.product.section.info' | translate }}</h3>
   <div class="provall-form-grid">
     <app-provall-form-field
-      label="Product Name (English)"
+      [label]="'inventory.product.nameEn' | translate"
       controlId="product-name-en"
       [error]="nameError()">
       <input
@@ -14,7 +14,7 @@
     </app-provall-form-field>
 
     <app-provall-form-field
-      label="Product Name (Arabic)"
+      [label]="'inventory.product.nameAr' | translate"
       controlId="product-name-ar"
       [error]="nameError()">
       <input
@@ -26,7 +26,7 @@
         formControlName="productNameAr" />
     </app-provall-form-field>
 
-    <app-provall-form-field label="Production Company (English)" controlId="company-en">
+    <app-provall-form-field [label]="'inventory.product.companyEn' | translate" controlId="company-en">
       <input
         id="company-en"
         class="provall-field__control"
@@ -34,7 +34,7 @@
         formControlName="productionCompanyEn" />
     </app-provall-form-field>
 
-    <app-provall-form-field label="Production Company (Arabic)" controlId="company-ar">
+    <app-provall-form-field [label]="'inventory.product.companyAr' | translate" controlId="company-ar">
       <input
         id="company-ar"
         class="provall-field__control"
@@ -44,7 +44,7 @@
     </app-provall-form-field>
 
     <app-provall-form-field
-      label="Product Type"
+      [label]="'inventory.product.type' | translate"
       controlId="product-type"
       [error]="typeError()">
       <select
@@ -52,18 +52,18 @@
         class="provall-field__control"
         [class.provall-field__control--error]="typeError()"
         formControlName="productTypeId">
-        <option value="0" disabled>Select product type</option>
+        <option value="0" disabled>{{ 'inventory.product.selectType' | translate }}</option>
         @for (type of productTypes(); track type.productTypeId) {
           <option [value]="type.productTypeId">{{ typeLabel(type) }}</option>
         }
-        <option [value]="otherTypeValue">Other</option>
+        <option [value]="otherTypeValue">{{ 'inventory.product.typeOther' | translate }}</option>
       </select>
     </app-provall-form-field>
 
     @if (isOtherTypeSelected()) {
       <div class="inv-other-type-fields">
         <app-provall-form-field
-          label="New Type Name (English)"
+          [label]="'inventory.product.newTypeEn' | translate"
           controlId="new-type-en"
           [error]="fieldError('newTypeNameEn')">
           <input
@@ -75,7 +75,7 @@
         </app-provall-form-field>
 
         <app-provall-form-field
-          label="New Type Name (Arabic)"
+          [label]="'inventory.product.newTypeAr' | translate"
           controlId="new-type-ar"
           [error]="fieldError('newTypeNameAr')">
           <input
@@ -88,7 +88,7 @@
         </app-provall-form-field>
 
         <app-provall-form-field
-          label="Code Prefix"
+          [label]="'inventory.product.codePrefix' | translate"
           controlId="code-prefix"
           [error]="codePrefixError()">
           <input
@@ -102,9 +102,13 @@
         </app-provall-form-field>
 
         @if (codePrefixAvailability() === 'available') {
-          <p class="inv-code-prefix-status inv-code-prefix-status--available">Prefix is available</p>
+          <p class="inv-code-prefix-status inv-code-prefix-status--available">
+            {{ 'inventory.product.prefixAvailable' | translate }}
+          </p>
         } @else if (codePrefixAvailability() === 'taken') {
-          <p class="inv-code-prefix-status inv-code-prefix-status--taken">Prefix is already in use</p>
+          <p class="inv-code-prefix-status inv-code-prefix-status--taken">
+            {{ 'inventory.product.prefixTaken' | translate }}
+          </p>
         }
       </div>
     }
@@ -112,9 +116,9 @@
 </div>
 
 <div class="provall-form-section" [formGroup]="form()">
-  <h3 class="provall-form-section__title">Unit</h3>
+  <h3 class="provall-form-section__title">{{ 'inventory.product.section.unit' | translate }}</h3>
   <div class="provall-form-grid">
-    <app-provall-form-field label="Unit Value" controlId="unit-value">
+    <app-provall-form-field [label]="'inventory.product.unitValue' | translate" controlId="unit-value">
       <input
         id="unit-value"
         class="provall-field__control"
@@ -124,11 +128,11 @@
         formControlName="unitValue" />
     </app-provall-form-field>
 
-    <app-provall-form-field label="Unit Type" controlId="unit-type">
+    <app-provall-form-field [label]="'inventory.product.unitType' | translate" controlId="unit-type">
       <select id="unit-type" class="provall-field__control" formControlName="unitType">
-        <option value="">Select unit type</option>
+        <option value="">{{ 'inventory.product.selectUnitType' | translate }}</option>
         @for (unitType of unitTypes; track unitType) {
-          <option [value]="unitType">{{ unitType }}</option>
+          <option [value]="unitType">{{ unitTypeLabel(unitType) }}</option>
         }
       </select>
     </app-provall-form-field>

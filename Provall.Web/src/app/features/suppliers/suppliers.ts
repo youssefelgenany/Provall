@@ -5,15 +5,21 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
+import { SnackbarService } from '../../core/services/snackbar.service';
 import { LanguageService } from '../../core/services/language.service';
+import { AuthService } from '../../core/services/auth.service';
 import { ProvallNumericTextPipe } from '../../shared/pipes/provall-numeric-text.pipe';
 import { PdfExportLanguage } from '../clients/models/pdf-export.models';
 import { formatCurrency } from '../clients/utils/currency-format.util';
+import {
+  SupplierCreateDialog,
+  SupplierCreateDialogData,
+  SupplierCreateDialogResult
+} from './components/supplier-create-dialog/supplier-create-dialog';
 import { SupplierViewDialog } from './components/supplier-view-dialog/supplier-view-dialog';
 import { Supplier, SupplierViewDialogData } from './models/suppliers.models';
 import { SuppliersExportService } from './services/suppliers-export.service';
@@ -29,7 +35,6 @@ import { matchesSupplierSearch, supplierDisplayName } from './utils/suppliers-ap
     MatIconModule,
     MatMenuModule,
     MatProgressBarModule,
-    MatSnackBarModule,
     MatTooltipModule,
     TranslatePipe,
     ProvallNumericTextPipe
@@ -40,9 +45,9 @@ import { matchesSupplierSearch, supplierDisplayName } from './utils/suppliers-ap
 export class Suppliers implements OnInit {
   private readonly suppliersService = inject(SuppliersService);
   private readonly suppliersExport = inject(SuppliersExportService);
+  private readonly authService = inject(AuthService);
   private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly translate = inject(TranslateService);
+  private readonly snackbar = inject(SnackbarService);
   private readonly languageService = inject(LanguageService);
 
   protected readonly loading = signal(true);
@@ -60,6 +65,8 @@ export class Suppliers implements OnInit {
       .sort((a, b) => a.supplierNameEn.localeCompare(b.supplierNameEn));
   });
 
+  protected readonly isSimplifiedView = computed(() => this.authService.isWarehouseManager());
+
   ngOnInit(): void {
     this.loadData();
   }
@@ -74,6 +81,56 @@ export class Suppliers implements OnInit {
 
   onSearchInput(value: string): void {
     this.searchQuery.set(value);
+  }
+
+  isAdmin(): boolean {
+    return this.authService.isAdmin();
+  }
+
+  openCreateSupplier(): void {
+    const dialogRef = this.dialog.open<SupplierCreateDialog, SupplierCreateDialogData, SupplierCreateDialogResult>(
+      SupplierCreateDialog,
+      {
+        width: '560px',
+        maxWidth: '95vw',
+        autoFocus: false,
+        panelClass: 'provall-form-dialog-panel',
+        data: { mode: 'create' }
+      }
+    );
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (!result?.saved) {
+        return;
+      }
+
+      this.snackbar.showSuccess(
+        result.created ? 'SUPPLIERS.SUCCESS.CREATED' : 'SUPPLIERS.SUCCESS.UPDATED'
+      );
+      this.loadData();
+    });
+  }
+
+  openEditSupplier(supplier: Supplier): void {
+    const dialogRef = this.dialog.open<SupplierCreateDialog, SupplierCreateDialogData, SupplierCreateDialogResult>(
+      SupplierCreateDialog,
+      {
+        width: '560px',
+        maxWidth: '95vw',
+        autoFocus: false,
+        panelClass: 'provall-form-dialog-panel',
+        data: { mode: 'edit', supplier }
+      }
+    );
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (!result?.saved) {
+        return;
+      }
+
+      this.snackbar.showSuccess('SUPPLIERS.SUCCESS.UPDATED');
+      this.loadData();
+    });
   }
 
   viewSupplier(supplier: Supplier): void {
@@ -99,8 +156,9 @@ export class Suppliers implements OnInit {
       .pipe(finalize(() => this.exporting.set(false)))
       .subscribe({
         error: () => {
-          this.snackBar.open(this.translate.instant('SUPPLIERS.ACTIONS.EXPORT_ERROR'), 'Close', {
-            duration: 4000
+          this.snackbar.show('SUPPLIERS.ACTIONS.EXPORT_ERROR', undefined, {
+            duration: 4000,
+            withCloseAction: true
           });
         }
       });

@@ -4,10 +4,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
+import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { ProductCompletenessBadge } from '../../../../shared/components/product-completeness-badge/product-completeness-badge';
 import { ProvallNumberPipe } from '../../../../shared/pipes/provall-number.pipe';
@@ -38,7 +38,6 @@ import { formatMonthYear, getBatchStatus } from '../../utils/inventory-status.ut
     MatIconModule,
     MatMenuModule,
     MatProgressSpinnerModule,
-    MatSnackBarModule,
     TranslatePipe,
     FormDialogShell,
     ProductCompletenessBadge
@@ -50,8 +49,7 @@ export class InventoryViewDialog implements OnInit {
   private readonly dialogRef = inject(MatDialogRef<InventoryViewDialog>);
   private readonly inventoryService = inject(InventoryService);
   private readonly inventoryExportService = inject(InventoryExportService);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly translate = inject(TranslateService);
+  private readonly snackbar = inject(SnackbarService);
   private readonly languageService = inject(LanguageService);
   protected readonly data = inject<InventoryViewDialogData>(MAT_DIALOG_DATA);
 
@@ -127,8 +125,9 @@ export class InventoryViewDialog implements OnInit {
       .pipe(finalize(() => this.exporting.set(false)))
       .subscribe({
         error: () => {
-          this.snackBar.open(this.translate.instant('INVENTORY.ACTIONS.EXPORT_ERROR'), 'Close', {
-            duration: 4000
+          this.snackbar.show('INVENTORY.ACTIONS.EXPORT_ERROR', undefined, {
+            duration: 4000,
+            withCloseAction: true
           });
         }
       });

@@ -1,29 +1,30 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs/operators';
 
+import { formatLocalizedDateTime } from '../../../../core/i18n/arabic-numeric.util';
+import { TranslationService } from '../../../../core/i18n/translation.service';
 import { resolveLoadFailure } from '../../../../core/utils/network.util';
 import { PageState } from '../../../../shared/components/page-state/page-state';
-import { ProvallCard } from '../../../../shared/components/provall-card/provall-card';
-import { ProvallInput } from '../../../../shared/components/provall-input/provall-input';
+import { LocalizeCurrencyPipe } from '../../../../shared/pipes/localize-currency.pipe';
+import { LocalizeNumberPipe } from '../../../../shared/pipes/localize-number.pipe';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { WarehouseOrder } from '../../models/orders.models';
 import { OrdersDataService } from '../../services/orders-data.service';
 import {
-  formatOrderDate,
-  formatOrderStatus,
+  orderStatusKey,
   orderTotalQuantity
 } from '../../utils/order-display.util';
 
 @Component({
   selector: 'app-orders-list',
   imports: [
-    DecimalPipe,
     ReactiveFormsModule,
     PageState,
-    ProvallCard,
-    ProvallInput
+    TranslatePipe,
+    LocalizeNumberPipe,
+    LocalizeCurrencyPipe
   ],
   templateUrl: './orders-list.html',
   styleUrl: './orders-list.scss'
@@ -31,6 +32,7 @@ import {
 export class OrdersList implements OnInit {
   private readonly router = inject(Router);
   private readonly ordersService = inject(OrdersDataService);
+  private readonly i18n = inject(TranslationService);
 
   protected readonly loading = signal(true);
   protected readonly failureKind = signal<'error' | 'offline' | null>(null);
@@ -68,11 +70,15 @@ export class OrdersList implements OnInit {
   }
 
   protected orderDate(order: WarehouseOrder): string {
-    return formatOrderDate(order.createdAt);
+    return formatLocalizedDateTime(order.createdAt, this.i18n.language());
   }
 
   protected statusLabel(status: WarehouseOrder['status']): string {
-    return formatOrderStatus(status);
+    return this.i18n.t(orderStatusKey(status));
+  }
+
+  protected itemCount(order: WarehouseOrder): number {
+    return order.details.length;
   }
 
   protected openOrder(id: number): void {

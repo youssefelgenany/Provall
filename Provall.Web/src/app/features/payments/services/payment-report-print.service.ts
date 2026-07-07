@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 
+import { systemPath } from '../../../core/constants/app-paths';
 import { Client } from '../../clients/models/clients.models';
 import { PdfExportLanguage } from '../../clients/models/pdf-export.models';
 import { toPrintLang } from '../../clients/utils/print-lang.util';
@@ -33,7 +34,7 @@ export class PaymentReportPrintService {
         exportedAt: new Date().toISOString()
       } satisfies PaymentsListPrintPayload)
     );
-    window.open(`/payments/export/${toPrintLang(language)}?print=1`, '_blank', 'noopener,noreferrer');
+    window.open(systemPath(`/payments/export/${toPrintLang(language)}?print=1`), '_blank', 'noopener,noreferrer');
   }
 
   printPaymentReport(
@@ -52,7 +53,7 @@ export class PaymentReportPrintService {
       } satisfies PaymentReportPrintPayload)
     );
     window.open(
-      `/payments/${payment.paymentId}/report/${toPrintLang(language)}?print=1`,
+      systemPath(`/payments/${payment.paymentId}/report/${toPrintLang(language)}?print=1`),
       '_blank',
       'noopener,noreferrer'
     );

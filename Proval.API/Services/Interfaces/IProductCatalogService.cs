@@ -14,6 +14,7 @@ public interface IProductCatalogService : IService
 
     Task<ApiResponse<ProductCatalogDto>> CreateAsync(
         CreateProductCatalogDto request,
+        int userId,
         CancellationToken cancellationToken = default);
 
     Task<ApiResponse<ProductCatalogDto>> UpdateAsync(
@@ -27,10 +28,12 @@ public interface IProductCatalogService : IService
 
     Task<ApiResponse<ProductCatalogDto>> PublishAsync(
         int id,
+        int userId,
         CancellationToken cancellationToken = default);
 
     Task<ApiResponse<ProductCatalogDto>> UnpublishAsync(
         int id,
+        int userId,
         CancellationToken cancellationToken = default);
 
     Task<ApiResponse<IReadOnlyList<ProductImageDto>>> GetImagesAsync(

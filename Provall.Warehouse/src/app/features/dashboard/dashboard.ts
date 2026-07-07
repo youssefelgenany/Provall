@@ -1,12 +1,15 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
+import { formatLocalizedDate } from '../../core/i18n/arabic-numeric.util';
+import { TranslationService } from '../../core/i18n/translation.service';
 import { WarehouseAlertsService } from '../../core/services/warehouse-alerts.service';
 import { resolveLoadFailure } from '../../core/utils/network.util';
 import { PageState } from '../../shared/components/page-state/page-state';
+import { LocalizeNumberPipe } from '../../shared/pipes/localize-number.pipe';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { OrdersDataService } from '../orders/services/orders-data.service';
 import {
   DashboardExpiringItem,
@@ -19,13 +22,12 @@ import {
 import { DashboardService, InventoryService } from '../inventory/services/inventory-data.service';
 import {
   DashboardActivity,
-  buildDashboardActivities,
-  formatRelativeTime
+  buildDashboardActivities
 } from './utils/dashboard-activity.util';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [DecimalPipe, PageState],
+  imports: [PageState, TranslatePipe, LocalizeNumberPipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })
@@ -35,6 +37,7 @@ export class Dashboard implements OnInit {
   private readonly ordersDataService = inject(OrdersDataService);
   private readonly alertsService = inject(WarehouseAlertsService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(TranslationService);
 
   protected readonly loading = signal(true);
   protected readonly failureKind = signal<'error' | 'offline' | null>(null);
@@ -52,7 +55,33 @@ export class Dashboard implements OnInit {
   }
 
   protected relativeTime(value: string): string {
-    return formatRelativeTime(value);
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return value;
+    }
+
+    const diffMs = Date.now() - date.getTime();
+    const minutes = Math.floor(diffMs / 60_000);
+
+    if (minutes < 1) {
+      return this.i18n.t('dashboard.time.justNow');
+    }
+
+    if (minutes < 60) {
+      return this.i18n.t('dashboard.time.minutesAgo', { minutes });
+    }
+
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) {
+      return this.i18n.t('dashboard.time.hoursAgo', { hours });
+    }
+
+    const days = Math.floor(hours / 24);
+    if (days < 7) {
+      return this.i18n.t('dashboard.time.daysAgo', { days });
+    }
+
+    return formatLocalizedDate(date, this.i18n.language());
   }
 
   protected openLowStock(): void {
@@ -103,7 +132,7 @@ export class Dashboard implements OnInit {
             )
           );
 
-          this.alertsService.setCounts(lowStock.length, expiring.length);
+          this.alertsService.refresh();
         },
         error: (error) => {
           this.failureKind.set(resolveLoadFailure(error));
