@@ -298,10 +298,7 @@ $invoice-content-padding-x: 10mm;
   .arabic-invoice__meta-row--client {
     text-align: right;
   }
-  .arabic-invoice__meta-row--order {
-    direction: ltr;
-    unicode-bidi: isolate;
-  }
+  
   .arabic-invoice__title {
     font-size: 30px;
   }

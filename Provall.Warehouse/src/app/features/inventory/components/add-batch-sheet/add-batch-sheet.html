@@ -1,4 +1,4 @@
-<app-bottom-sheet [open]="open()" [title]="'inventory.batch.addTitle' | translate" (closed)="close()">
+<app-bottom-sheet [open]="open()" [title]="sheetTitleKey() | translate" (closed)="close()">
   @if (loading()) {
     <p class="sheet-form__hint">{{ 'inventory.batch.loadingForm' | translate }}</p>
   } @else {
@@ -30,18 +30,31 @@
         </app-provall-form-field>
       }
 
+      @if (isEditMode()) {
+        <app-provall-form-field [label]="'inventory.batch.batchNumber' | translate" controlId="batch-number-readonly">
+          <input
+            id="batch-number-readonly"
+            class="provall-field__control"
+            type="text"
+            readonly
+            [value]="batchToEdit()?.batchNumber ?? ''" />
+        </app-provall-form-field>
+      }
+
       <div class="provall-form-section sheet-form-section--full">
         <h3 class="provall-form-section__title">{{ 'inventory.batch.supplier' | translate }}</h3>
         <div class="provall-form-grid">
-          <app-provall-form-field [label]="'inventory.batch.supplierType' | translate" controlId="batch-supplier-mode">
-            <select
-              id="batch-supplier-mode"
-              class="provall-field__control"
-              formControlName="supplierMode">
-              <option value="existing">{{ 'inventory.batch.existingSupplier' | translate }}</option>
-              <option value="new">{{ 'inventory.batch.newSupplier' | translate }}</option>
-            </select>
-          </app-provall-form-field>
+          @if (!isEditMode()) {
+            <app-provall-form-field [label]="'inventory.batch.supplierType' | translate" controlId="batch-supplier-mode">
+              <select
+                id="batch-supplier-mode"
+                class="provall-field__control"
+                formControlName="supplierMode">
+                <option value="existing">{{ 'inventory.batch.existingSupplier' | translate }}</option>
+                <option value="new">{{ 'inventory.batch.newSupplier' | translate }}</option>
+              </select>
+            </app-provall-form-field>
+          }
 
           @if (!isNewSupplierMode()) {
             <app-provall-form-field [label]="'inventory.batch.searchSupplier' | translate" controlId="batch-supplier-search">
@@ -116,7 +129,8 @@
       <app-provall-form-field
         [label]="'common.quantity' | translate"
         controlId="batch-quantity"
-        [error]="fieldError('quantity')">
+        [error]="fieldError('quantity')"
+        [hint]="isEditMode() ? ('inventory.batch.quantityLockedHint' | translate) : null">
         <input
           id="batch-quantity"
           class="provall-field__control"
@@ -125,6 +139,20 @@
           min="0"
           step="any"
           formControlName="quantity" />
+      </app-provall-form-field>
+
+      <app-provall-form-field
+        [label]="'inventory.batch.sellingPrice' | translate"
+        controlId="batch-selling-price"
+        [error]="fieldError('sellingPrice')">
+        <input
+          id="batch-selling-price"
+          class="provall-field__control"
+          [class.provall-field__control--error]="fieldError('sellingPrice')"
+          type="number"
+          min="0"
+          step="0.01"
+          formControlName="sellingPrice" />
       </app-provall-form-field>
 
       <app-provall-form-field
@@ -155,13 +183,15 @@
           formControlName="expiryDate" />
       </app-provall-form-field>
 
-      <app-provall-form-field [label]="'inventory.batch.notesOptional' | translate" controlId="batch-notes">
-        <textarea
-          id="batch-notes"
-          class="provall-field__control"
-          rows="3"
-          formControlName="notes"></textarea>
-      </app-provall-form-field>
+      @if (!isEditMode()) {
+        <app-provall-form-field [label]="'inventory.batch.notesOptional' | translate" controlId="batch-notes">
+          <textarea
+            id="batch-notes"
+            class="provall-field__control"
+            rows="3"
+            formControlName="notes"></textarea>
+        </app-provall-form-field>
+      }
 
       @if (saveError()) {
         <p class="sheet-form__error sheet-form__error--full">{{ saveError() }}</p>
@@ -169,7 +199,11 @@
 
       <div class="sheet-form__actions sheet-form__actions--full">
         <button class="sheet-form__btn sheet-form__btn--primary" type="submit" [disabled]="saving()">
-          {{ saving() ? ('inventory.batch.adding' | translate) : ('inventory.batch.confirmAdd' | translate) }}
+          @if (saving()) {
+            {{ isEditMode() ? ('inventory.batch.saving' | translate) : ('inventory.batch.adding' | translate) }}
+          } @else {
+            {{ isEditMode() ? ('inventory.batch.update' | translate) : ('inventory.batch.confirmAdd' | translate) }}
+          }
         </button>
         <button class="sheet-form__btn sheet-form__btn--secondary" type="button" (click)="close()">
           {{ 'common.cancel' | translate }}

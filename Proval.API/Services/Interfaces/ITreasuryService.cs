@@ -84,6 +84,15 @@ public interface ITreasuryService : IService
         CancellationToken cancellationToken = default,
         bool saveChanges = true);
 
+    Task RecordSupplierReturnReceivedAsync(
+        decimal amount,
+        string referenceNumber,
+        string description,
+        int userId,
+        DateTime? transactionDate = null,
+        CancellationToken cancellationToken = default,
+        bool saveChanges = true);
+
     Task<ApiResponse<TreasurySummaryDto>> GetSummaryAsync(
         CancellationToken cancellationToken = default);
 }

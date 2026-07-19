@@ -113,4 +113,18 @@ public static class AuditEntitySnapshots
         refund.RefundMethod,
         refund.Notes
     };
+
+    public static object SupplierReturn(Models.SupplierReturn supplierReturn) => new
+    {
+        supplierReturn.SupplierReturnId,
+        supplierReturn.SupplierId,
+        supplierReturn.ProductBatchId,
+        supplierReturn.ProductInventoryId,
+        supplierReturn.ReturnedQuantity,
+        supplierReturn.UnitPurchasePrice,
+        supplierReturn.ReturnAmount,
+        supplierReturn.AmountOverridden,
+        supplierReturn.ReturnMethod,
+        supplierReturn.Notes
+    };
 }

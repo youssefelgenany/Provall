@@ -32,6 +32,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Refund> Refunds => Set<Refund>();
     public DbSet<RefundDetail> RefundDetails => Set<RefundDetail>();
+    public DbSet<SupplierReturn> SupplierReturns => Set<SupplierReturn>();
     public DbSet<TreasuryTransaction> TreasuryTransactions => Set<TreasuryTransaction>();
     public DbSet<StockTransaction> StockTransactions => Set<StockTransaction>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();

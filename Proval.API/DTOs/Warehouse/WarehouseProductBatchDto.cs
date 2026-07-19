@@ -4,6 +4,7 @@ public class WarehouseProductBatchDto
 {
     public int ProductBatchId { get; set; }
     public int ProductInventoryId { get; set; }
+    public int? SupplierId { get; set; }
     public string BatchNumber { get; set; } = string.Empty;
     public decimal Quantity { get; set; }
     public decimal SellingPrice { get; set; }

@@ -1,4 +1,5 @@
 using FluentValidation;
+using Proval.API.Constants;
 using Proval.API.DTOs.ProductBatches;
 
 namespace Proval.API.Validators.ProductBatches;
@@ -37,5 +38,24 @@ public class UpdateProductBatchDtoValidator : AbstractValidator<UpdateProductBat
         RuleFor(x => x)
             .Must(x => x.ExpiryYear > x.ProductionYear || x.ExpiryMonthNumber > x.ProductionMonthNumber)
             .WithMessage("Expiry date must be after production date.");
+
+        RuleFor(x => x.Quantity)
+            .GreaterThanOrEqualTo(0)
+            .When(x => x.Quantity.HasValue)
+            .WithMessage("Quantity must be greater than or equal to 0.");
+
+        RuleFor(x => x.QuantityPaymentMode)
+            .Must(mode =>
+                string.IsNullOrWhiteSpace(mode)
+                || string.Equals(mode, BatchQuantityPaymentMode.PayNow, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(mode, BatchQuantityPaymentMode.PayLater, StringComparison.OrdinalIgnoreCase))
+            .WithMessage("QuantityPaymentMode must be PayNow or PayLater.");
+
+        RuleFor(x => x.PaymentMethod)
+            .Must(method =>
+                string.IsNullOrWhiteSpace(method)
+                || string.Equals(method, PaymentMethod.Cash, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(method, PaymentMethod.BankTransfer, StringComparison.OrdinalIgnoreCase))
+            .WithMessage("PaymentMethod must be Cash or BankTransfer.");
     }
 }

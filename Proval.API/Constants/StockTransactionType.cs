@@ -5,5 +5,6 @@ public enum StockTransactionType
     Purchase,
     Sale,
     Return,
-    Adjustment
+    Adjustment,
+    SupplierReturn
 }

@@ -507,7 +507,7 @@ export class OrderFormDialog implements OnInit {
   }): FormGroup {
     return this.fb.group({
       productInventoryId: [initial?.productInventoryId ?? 0, [Validators.required, Validators.min(1)]],
-      quantity: [initial?.quantity ?? 1, [Validators.required, Validators.min(0.01)]],
+      quantity: [initial?.quantity ?? null, [Validators.required, Validators.min(0.01)]],
       unitPrice: [initial?.unitPrice ?? null, [Validators.required, Validators.min(0.01)]],
       originalQuantity: [initial?.originalQuantity ?? 0]
     });

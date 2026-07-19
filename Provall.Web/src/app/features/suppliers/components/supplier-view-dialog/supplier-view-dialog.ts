@@ -21,6 +21,8 @@ import {
   SupplierBatchHistory,
   SupplierLedgerEntry,
   SupplierPayment,
+  SupplierReturnDialogData,
+  SupplierReturnDialogResult,
   SupplierViewDialogData
 } from '../../models/suppliers.models';
 import { SuppliersExportService } from '../../services/suppliers-export.service';
@@ -32,6 +34,8 @@ import {
   supplierDisplayName
 } from '../../utils/suppliers-api.util';
 import { SupplierPaymentDialog } from '../supplier-payment-dialog/supplier-payment-dialog';
+import { SupplierReturnDialog } from '../supplier-return-dialog/supplier-return-dialog';
+import { ProductBatch } from '../../../inventory/models/inventory.models';
 
 interface FinancialCard {
   key: string;
@@ -67,6 +71,8 @@ export class SupplierViewDialog implements OnInit {
   protected readonly data = inject<SupplierViewDialogData>(MAT_DIALOG_DATA);
 
   protected readonly isSimplifiedView = computed(() => this.authService.isWarehouseManager());
+  protected readonly canReturn =
+    this.authService.isAdmin() || this.authService.isWarehouseManager();
 
   protected readonly loading = signal(true);
   protected readonly exporting = signal(false);
@@ -232,6 +238,61 @@ export class SupplierViewDialog implements OnInit {
       .subscribe((saved) => {
         if (saved) {
           this.snackbar.showSuccess('SUPPLIERS.PAYMENTS.SUCCESS');
+          this.loadProfile();
+        }
+      });
+  }
+
+  canReturnBatch(batch: SupplierBatchHistory): boolean {
+    return this.canReturn && batch.quantity > 0;
+  }
+
+  openReturnDialog(batch: SupplierBatchHistory): void {
+    const profile = this.supplier();
+    if (!profile || !this.canReturnBatch(batch)) {
+      return;
+    }
+
+    const productBatch: ProductBatch = {
+      productBatchId: batch.productBatchId,
+      productInventoryId: batch.productInventoryId,
+      supplierId: profile.supplierId,
+      supplierNameEn: profile.supplierNameEn,
+      supplierNameAr: profile.supplierNameAr,
+      batchNumber: batch.batchNumber,
+      quantity: batch.quantity,
+      purchasePrice: batch.purchasePrice,
+      sellingPrice: 0,
+      totalBatchCost: batch.totalBatchCost,
+      productionMonthNumber: 1,
+      productionYear: new Date().getFullYear(),
+      expiryMonthNumber: 12,
+      expiryYear: new Date().getFullYear() + 1,
+      createdAt: batch.purchaseDate ?? '',
+      isArchived: false
+    };
+
+    const dialogData: SupplierReturnDialogData = {
+      batch: productBatch,
+      supplierName: supplierDisplayName(profile, this.currentLanguage()),
+      productName: this.productName(batch)
+    };
+
+    this.dialog
+      .open<SupplierReturnDialog, SupplierReturnDialogData, SupplierReturnDialogResult>(
+        SupplierReturnDialog,
+        {
+          width: '720px',
+          maxWidth: '96vw',
+          autoFocus: false,
+          panelClass: 'provall-form-dialog-panel',
+          data: dialogData
+        }
+      )
+      .afterClosed()
+      .subscribe((result) => {
+        if (result?.returned) {
+          this.snackbar.showSuccess('SUPPLIERS.RETURN.SUCCESS');
           this.loadProfile();
         }
       });

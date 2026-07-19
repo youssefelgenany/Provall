@@ -13,8 +13,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize, forkJoin } from 'rxjs';
 
+import { AuthService } from '../../core/services/auth.service';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { LanguageService } from '../../core/services/language.service';
+import { getLocalizedProductName } from '../../core/utils/localized-name.util';
 import { ProductCompletenessBadge } from '../../shared/components/product-completeness-badge/product-completeness-badge';
 import { ProvallNumberPipe } from '../../shared/pipes/provall-number.pipe';
 import { ProvallNumericTextPipe } from '../../shared/pipes/provall-numeric-text.pipe';
@@ -23,6 +25,12 @@ import { formatLocalizedNumber } from '../../shared/utils/arabic-numeric.util';
 import { isInventoryProductComplete } from '../../shared/utils/product-completeness.util';
 import { PdfExportLanguage } from '../clients/models/pdf-export.models';
 import { formatSupplierBilingualLabel } from '../suppliers/utils/suppliers-api.util';
+import {
+  Supplier,
+  SupplierReturnDialogData,
+  SupplierReturnDialogResult
+} from '../suppliers/models/suppliers.models';
+import { SupplierReturnDialog } from '../suppliers/components/supplier-return-dialog/supplier-return-dialog';
 import { SuppliersService } from '../suppliers/services/suppliers.service';
 import { InventoryFormDialog } from './components/inventory-form-dialog/inventory-form-dialog';
 import {
@@ -87,8 +95,14 @@ export class Inventory implements OnInit {
   private readonly languageService = inject(LanguageService);
   private readonly dialog = inject(MatDialog);
   private readonly snackbar = inject(SnackbarService);
+  private readonly authService = inject(AuthService);
 
   private allBatches = signal<ProductBatch[]>([]);
+  private allSuppliers = signal<Supplier[]>([]);
+
+  protected readonly canEditBatch = this.authService.isAdmin();
+  protected readonly canReturn =
+    this.authService.isAdmin() || this.authService.isWarehouseManager();
 
   protected readonly loading = signal(true);
   protected readonly exporting = signal(false);
@@ -363,18 +377,98 @@ export class Inventory implements OnInit {
     });
   }
 
+  editBatch(row: InventoryRow, batch: ProductBatch): void {
+    if (!this.canEditBatch) {
+      return;
+    }
+
+    this.openInventoryDialog({
+      mode: 'edit',
+      product: row.product,
+      batchToEdit: batch,
+      initialTab: 1
+    });
+  }
+
+  canReturnBatch(batch: ProductBatch): boolean {
+    return this.canReturn && !!batch.supplierId && batch.quantity > 0;
+  }
+
+  openReturnDialog(row: InventoryRow, batch: ProductBatch): void {
+    if (!this.canReturnBatch(batch)) {
+      return;
+    }
+
+    const dialogData: SupplierReturnDialogData = {
+      batch,
+      supplierName: this.supplierLabel(batch),
+      productName: getLocalizedProductName(
+        {
+          productNameEn: row.product.productNameEn,
+          productNameAr: row.product.productNameAr
+        },
+        this.currentLanguage()
+      )
+    };
+
+    this.dialog
+      .open<SupplierReturnDialog, SupplierReturnDialogData, SupplierReturnDialogResult>(
+        SupplierReturnDialog,
+        {
+          width: '720px',
+          maxWidth: '96vw',
+          autoFocus: false,
+          panelClass: 'provall-form-dialog-panel',
+          data: dialogData
+        }
+      )
+      .afterClosed()
+      .subscribe((result) => {
+        if (result?.returned) {
+          this.snackbar.showSuccess('SUPPLIERS.RETURN.SUCCESS');
+          this.loadData();
+          const productId = row.product.productInventoryId;
+          this.stockHistoryByProduct.update((current) => {
+            const next = { ...current };
+            delete next[productId];
+            return next;
+          });
+          if (this.expandedProductId() === productId) {
+            this.historyLoadingId.set(productId);
+            this.inventoryService.getStockTransactionsByProduct(productId).subscribe({
+              next: (transactions) => {
+                this.stockHistoryByProduct.update((current) => ({
+                  ...current,
+                  [productId]: transactions
+                }));
+                this.historyLoadingId.set(null);
+              },
+              error: () => {
+                this.historyLoadingId.set(null);
+                this.historyErrorId.set(productId);
+              }
+            });
+          }
+        }
+      });
+  }
+
   private openInventoryDialog(options: {
     mode: 'create' | 'edit';
     product?: ProductInventory;
+    batchToEdit?: ProductBatch;
     initialTab?: number;
   }): void {
     forkJoin({
       suppliers: this.suppliersService.getSuppliers()
     }).subscribe({
       next: ({ suppliers }) => {
+        this.allSuppliers.set(suppliers);
+
         const dialogData: InventoryFormDialogData = {
           mode: options.mode,
           product: options.product,
+          batchToEdit: options.batchToEdit,
           initialTab: options.initialTab ?? 0,
           products: this.rows()
             .map((row) => row.product)

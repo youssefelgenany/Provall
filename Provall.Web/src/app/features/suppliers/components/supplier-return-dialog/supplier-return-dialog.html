@@ -1,0 +1,137 @@
+<provall-form-dialog-shell
+  [title]="'SUPPLIERS.RETURN.TITLE' | translate"
+  [subtitle]="data.batch.batchNumber"
+  [closeAriaLabel]="'SUPPLIERS.ACTIONS.CANCEL' | translate"
+  (closed)="close()"
+>
+  <div class="provall-dialog__body supplier-return">
+    <section class="supplier-return__section provall-surface provall-surface--static">
+      <h3 class="supplier-return__section-title">{{ 'SUPPLIERS.RETURN.BATCH_INFO' | translate }}</h3>
+      <dl class="supplier-return__grid">
+        <div class="supplier-return__item">
+          <dt>{{ 'SUPPLIERS.RETURN.SUPPLIER' | translate }}</dt>
+          <dd>{{ supplierLabel() }}</dd>
+        </div>
+        <div class="supplier-return__item">
+          <dt>{{ 'SUPPLIERS.RETURN.PRODUCT' | translate }}</dt>
+          <dd>{{ productLabel() }}</dd>
+        </div>
+        <div class="supplier-return__item">
+          <dt>{{ 'SUPPLIERS.RETURN.BATCH_NUMBER' | translate }}</dt>
+          <dd>{{ data.batch.batchNumber }}</dd>
+        </div>
+        <div class="supplier-return__item">
+          <dt>{{ 'SUPPLIERS.RETURN.REMAINING_QTY' | translate }}</dt>
+          <dd>{{ remainingQuantity | provallNumber:'1.0-2' }}</dd>
+        </div>
+        <div class="supplier-return__item">
+          <dt>{{ 'SUPPLIERS.RETURN.PURCHASE_PRICE' | translate }}</dt>
+          <dd>{{ purchasePrice | provallNumber:'1.2-2' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <form class="supplier-return__form" [formGroup]="form" (ngSubmit)="submit()">
+      <section class="supplier-return__section provall-surface provall-surface--static">
+        <h3 class="supplier-return__section-title">{{ 'SUPPLIERS.RETURN.DETAILS' | translate }}</h3>
+
+        <div class="supplier-return__field">
+          <span class="supplier-return__label">{{ 'SUPPLIERS.RETURN.TYPE' | translate }}</span>
+          <mat-radio-group formControlName="returnType" class="supplier-return__radio-group">
+            <mat-radio-button value="full">{{ 'SUPPLIERS.RETURN.TYPE_FULL' | translate }}</mat-radio-button>
+            <mat-radio-button value="partial">{{ 'SUPPLIERS.RETURN.TYPE_PARTIAL' | translate }}</mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <div class="supplier-return__field">
+          <label class="supplier-return__label" for="supplier-return-qty">
+            {{ 'SUPPLIERS.RETURN.RETURN_QTY' | translate }} *
+          </label>
+          <input
+            id="supplier-return-qty"
+            type="number"
+            class="supplier-return__input"
+            min="0.01"
+            step="0.01"
+            [max]="remainingQuantity"
+            formControlName="returnedQuantity"
+            [readonly]="form.controls.returnType.value === 'full'"
+          />
+          @if (form.controls.returnedQuantity.touched && form.controls.returnedQuantity.invalid) {
+            <p class="supplier-return__error">{{ 'SUPPLIERS.RETURN.ERRORS.QTY_REQUIRED' | translate }}</p>
+          }
+        </div>
+
+        <div class="supplier-return__field">
+          <span class="supplier-return__label">{{ 'SUPPLIERS.RETURN.CALCULATED_AMOUNT' | translate }}</span>
+          <p class="supplier-return__calculated">{{ calculatedAmount() | provallNumber:'1.2-2' }}</p>
+        </div>
+
+        @if (canOverrideAmount) {
+          <div class="supplier-return__field">
+            <label class="supplier-return__label" for="supplier-return-amount">
+              {{ 'SUPPLIERS.RETURN.OVERRIDE_AMOUNT' | translate }}
+            </label>
+            <input
+              id="supplier-return-amount"
+              type="number"
+              class="supplier-return__input"
+              min="0"
+              step="0.01"
+              formControlName="returnAmount"
+            />
+            <p class="supplier-return__hint">{{ 'SUPPLIERS.RETURN.OVERRIDE_HINT' | translate }}</p>
+          </div>
+        }
+
+        <div class="supplier-return__field">
+          <span class="supplier-return__label">{{ 'SUPPLIERS.RETURN.METHOD' | translate }} *</span>
+          <mat-radio-group formControlName="returnMethod" class="supplier-return__radio-group">
+            <mat-radio-button value="RefundNow">
+              {{ 'SUPPLIERS.RETURN.METHOD_REFUND_NOW' | translate }}
+            </mat-radio-button>
+            <mat-radio-button value="SupplierCredit">
+              {{ 'SUPPLIERS.RETURN.METHOD_SUPPLIER_CREDIT' | translate }}
+            </mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <div class="supplier-return__field">
+          <label class="supplier-return__label" for="supplier-return-notes">
+            {{ 'SUPPLIERS.RETURN.NOTES' | translate }}
+          </label>
+          <textarea
+            id="supplier-return-notes"
+            class="supplier-return__textarea"
+            rows="3"
+            formControlName="notes"
+            [placeholder]="'SUPPLIERS.RETURN.NOTES_PLACEHOLDER' | translate"
+          ></textarea>
+        </div>
+      </section>
+    </form>
+  </div>
+
+  <footer class="provall-dialog__footer">
+    <button
+      type="button"
+      class="provall-dialog__btn provall-dialog__btn--secondary"
+      [disabled]="submitting()"
+      (click)="close()"
+    >
+      {{ 'SUPPLIERS.ACTIONS.CANCEL' | translate }}
+    </button>
+    <button
+      type="button"
+      class="provall-dialog__btn provall-dialog__btn--primary"
+      [disabled]="!canSubmit()"
+      (click)="submit()"
+    >
+      @if (submitting()) {
+        <mat-progress-spinner diameter="18" mode="indeterminate" />
+      } @else {
+        {{ 'SUPPLIERS.RETURN.PROCESS' | translate }}
+      }
+    </button>
+  </footer>
+</provall-form-dialog-shell>

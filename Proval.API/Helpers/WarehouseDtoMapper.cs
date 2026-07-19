@@ -43,6 +43,7 @@ public static class WarehouseDtoMapper
     {
         ProductBatchId = source.ProductBatchId,
         ProductInventoryId = source.ProductInventoryId,
+        SupplierId = source.SupplierId,
         BatchNumber = source.BatchNumber,
         Quantity = source.Quantity,
         SellingPrice = source.SellingPrice,

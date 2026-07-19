@@ -20,6 +20,7 @@ export const AUDIT_ENTITY_TYPES = [
   'Client',
   'Supplier',
   'SupplierPayment',
+  'SupplierReturn',
   'TreasuryTransaction',
   'InventoryTransaction',
   'User',

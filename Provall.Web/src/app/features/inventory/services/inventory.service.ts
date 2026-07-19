@@ -10,6 +10,7 @@ import {
   ProductInventory,
   ProductType,
   StockTransaction,
+  UpdateProductBatchRequest,
   UpdateProductInventoryRequest
 } from '../models/inventory.models';
 
@@ -62,6 +63,12 @@ export class InventoryService {
   createBatchViaPurchase(request: CreatePurchaseBatchRequest): Observable<unknown> {
     return this.api
       .post<unknown>('stock-transactions/purchase', request)
+      .pipe(map((r) => this.unwrap(r)));
+  }
+
+  updateBatch(id: number, request: UpdateProductBatchRequest): Observable<ProductBatch> {
+    return this.api
+      .put<ProductBatch>(`product-batches/${id}`, request)
       .pipe(map((r) => this.unwrap(r)));
   }
 

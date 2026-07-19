@@ -6,6 +6,7 @@ import { Injectable, inject } from '@angular/core';
 import {
   CreateProductInventoryRequest,
   CreateProductTypeRequest,
+  CreateSupplierReturnRequest,
   CreateWarehouseBatchRequest,
   DashboardExpiringItem,
   DashboardLowStockItem,
@@ -13,6 +14,7 @@ import {
   DashboardSummary,
   ProductInventory,
   ProductType,
+  SupplierReturnResult,
   UpdateWarehouseBatchRequest,
   WarehouseProductBatch,
   WarehouseSupplier
@@ -117,6 +119,12 @@ export class InventoryService {
   updateBatch(batchId: number, request: UpdateWarehouseBatchRequest): Observable<WarehouseProductBatch> {
     return this.api
       .put<WarehouseProductBatch>(`product-batches/${batchId}/warehouse`, request)
+      .pipe(map((r) => this.unwrap(r)));
+  }
+
+  createSupplierReturn(request: CreateSupplierReturnRequest): Observable<SupplierReturnResult> {
+    return this.api
+      .post<SupplierReturnResult>('supplier-returns', request)
       .pipe(map((r) => this.unwrap(r)));
   }
 

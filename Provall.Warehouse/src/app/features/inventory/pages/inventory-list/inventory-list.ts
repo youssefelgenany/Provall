@@ -56,6 +56,14 @@ export class InventoryList implements OnInit {
   protected readonly addBatchOpen = signal(false);
   protected readonly addBatchProductId = signal<number | null>(null);
 
+  protected readonly filterOptions: InventoryFilter[] = [
+    'ALL',
+    'IN_STOCK',
+    'LOW_STOCK',
+    'EXPIRING_SOON',
+    'OUT_OF_STOCK'
+  ];
+
   protected readonly filteredProducts = computed(() => {
     const query = this.searchControl.value.trim().toLowerCase();
     const filter = this.activeFilter();
@@ -126,6 +134,30 @@ export class InventoryList implements OnInit {
 
   protected statusLabel(status: InventoryDisplayStatus): string {
     return this.i18n.t(inventoryDisplayStatusKey(status));
+  }
+
+  protected filterLabel(filter: InventoryFilter): string {
+    switch (filter) {
+      case 'ALL':
+        return this.i18n.t('inventory.filters.all');
+      case 'IN_STOCK':
+        return this.i18n.t('inventory.filters.inStock');
+      case 'LOW_STOCK':
+        return this.i18n.t('inventory.filters.lowStock');
+      case 'EXPIRING_SOON':
+        return this.i18n.t('inventory.filters.expiringSoon');
+      case 'OUT_OF_STOCK':
+        return this.i18n.t('inventory.filters.outOfStock');
+    }
+  }
+
+  protected setFilter(filter: InventoryFilter): void {
+    this.activeFilter.set(filter);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: filter === 'ALL' ? {} : { filter },
+      replaceUrl: true
+    });
   }
 
   protected openProduct(id: number): void {

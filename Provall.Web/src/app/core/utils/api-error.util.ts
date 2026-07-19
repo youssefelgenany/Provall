@@ -39,7 +39,13 @@ const API_MESSAGE_TRANSLATION_KEYS: Record<string, string> = {
   'One or more tags were not found.': 'COMMON.API_ERRORS.TAGS_NOT_FOUND',
   'One or more animals were not found.': 'COMMON.API_ERRORS.ANIMALS_NOT_FOUND',
   'The requested API endpoint was not found. Restart the API server if endpoints were recently added.':
-    'COMMON.API_ERRORS.ENDPOINT_NOT_FOUND'
+    'COMMON.API_ERRORS.ENDPOINT_NOT_FOUND',
+  'Cannot return stock from an archived product batch.': 'COMMON.API_ERRORS.BATCH_ARCHIVED',
+  'Batch has no linked supplier.': 'COMMON.API_ERRORS.BATCH_NO_SUPPLIER',
+  'Returned quantity must be greater than 0 and not exceed the remaining batch quantity.':
+    'SUPPLIERS.RETURN.ERRORS.QTY_REQUIRED',
+  'ReturnMethod must be RefundNow or SupplierCredit.': 'SUPPLIERS.RETURN.ERRORS.METHOD_REQUIRED',
+  'Return amount must be greater than 0.': 'SUPPLIERS.RETURN.ERRORS.AMOUNT_REQUIRED'
 };
 
 /**

@@ -28,6 +28,8 @@ export interface ProductBatch {
   purchasePrice: number;
   sellingPrice: number;
   totalBatchCost?: number;
+  amountPaidAtCreation?: number;
+  remainingAmount?: number;
   productionMonthNumber: number;
   productionYear: number;
   expiryMonthNumber: number;
@@ -106,9 +108,24 @@ export interface CreatePurchaseBatchRequest {
   paymentMethod?: string | null;
 }
 
+export interface UpdateProductBatchRequest {
+  batchNumber: string;
+  quantity?: number;
+  supplierId?: number | null;
+  purchasePrice: number;
+  sellingPrice: number;
+  productionMonthNumber: number;
+  productionYear: number;
+  expiryMonthNumber: number;
+  expiryYear: number;
+  quantityPaymentMode?: 'PayNow' | 'PayLater' | null;
+  paymentMethod?: string | null;
+}
+
 export interface InventoryFormDialogData {
   mode: 'create' | 'edit';
   product?: ProductInventory;
+  batchToEdit?: ProductBatch;
   initialTab?: number;
   products: ProductInventory[];
   productTypes: ProductType[];
@@ -119,6 +136,10 @@ export interface InventoryFormDialogData {
 export interface InventoryFormDialogResult {
   saved: boolean;
   messageKey?: string;
+}
+
+export interface InventoryViewDialogResult {
+  refreshed: boolean;
 }
 
 export interface StockTransaction {
@@ -137,4 +158,8 @@ export interface StockTransaction {
 
 export interface InventoryViewDialogData {
   row: InventoryRow;
+  products: ProductInventory[];
+  productTypes: ProductType[];
+  batches: ProductBatch[];
+  suppliers: Supplier[];
 }

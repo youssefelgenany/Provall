@@ -43,6 +43,7 @@ public class PaymentService : IPaymentService
         var repository = _unitOfWork.Repository<Payment>();
         var payments = await repository.GetAllAsync(cancellationToken);
         var filtered = ApplyFilter(payments, filter)
+            .Where(p => p.Amount > 0)
             .OrderByDescending(p => p.CreatedAt)
             .ToList();
         var data = await MapToDtosAsync(filtered, cancellationToken);
@@ -55,7 +56,9 @@ public class PaymentService : IPaymentService
     {
         var paymentRepository = _unitOfWork.Repository<Payment>();
         var clientRepository = _unitOfWork.Repository<Client>();
-        var payments = await paymentRepository.GetAllAsync(cancellationToken);
+        var payments = (await paymentRepository.GetAllAsync(cancellationToken))
+            .Where(p => p.Amount > 0)
+            .ToList();
         var clients = await clientRepository.GetAllAsync(cancellationToken);
 
         var today = DateTime.UtcNow.Date;
@@ -79,7 +82,7 @@ public class PaymentService : IPaymentService
         var repository = _unitOfWork.Repository<Payment>();
         var payment = await repository.GetByIdAsync([paymentId], cancellationToken);
 
-        if (payment is null)
+        if (payment is null || payment.Amount <= 0)
         {
             return ApiResponseHelper.ErrorResponse<PaymentDto>("Payment not found.");
         }
@@ -101,7 +104,7 @@ public class PaymentService : IPaymentService
         }
 
         var repository = _unitOfWork.Repository<Payment>();
-        var payments = (await repository.FindAsync(p => p.ClientId == clientId, cancellationToken))
+        var payments = (await repository.FindAsync(p => p.ClientId == clientId && p.Amount > 0, cancellationToken))
             .OrderByDescending(p => p.CreatedAt)
             .ToList();
         var data = await MapToDtosAsync(payments, cancellationToken);

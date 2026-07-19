@@ -5,7 +5,8 @@ export type TreasuryTransactionType =
   | 'ManualWithdrawal'
   | 'OpeningBalance'
   | 'Adjustment'
-  | 'SupplierPayment';
+  | 'SupplierPayment'
+  | 'SupplierReturnReceived';
 
 export interface TreasuryTransaction {
   treasuryTransactionId: number;

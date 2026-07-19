@@ -6,5 +6,6 @@ public enum SupplierLedgerTransactionType
     Payment,
     CreditUsed,
     OpeningBalance,
-    Adjustment
+    Adjustment,
+    Return
 }

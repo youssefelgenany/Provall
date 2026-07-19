@@ -35,6 +35,17 @@ public static class SupplierAccountHelper
         supplier.UpdatedAt = DateTime.UtcNow;
     }
 
+    /// <summary>
+    /// Reverses purchase value for returned goods. Reduces TotalPurchases,
+    /// which increases credit or reduces debt via RecalculateBalances.
+    /// </summary>
+    public static void ApplyReturn(Supplier supplier, decimal returnAmount)
+    {
+        supplier.TotalPurchases = Math.Max(0, supplier.TotalPurchases - returnAmount);
+        RecalculateBalances(supplier);
+        supplier.UpdatedAt = DateTime.UtcNow;
+    }
+
     public static void ApplyOpeningBalance(Supplier supplier, decimal openingBalance)
     {
         if (openingBalance <= 0)

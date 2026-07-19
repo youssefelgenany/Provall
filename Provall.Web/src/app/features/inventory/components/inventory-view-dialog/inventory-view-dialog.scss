@@ -158,6 +158,18 @@
   }
 }
 
+.inventory-view__batch-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.inventory-view__action-btn {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+
 .inventory-view__empty {
   margin: 0;
   font-size: var(--provall-font-nav);

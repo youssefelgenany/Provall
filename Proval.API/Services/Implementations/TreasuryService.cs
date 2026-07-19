@@ -365,6 +365,32 @@ public class TreasuryService : ITreasuryService
         }
     }
 
+    public async Task RecordSupplierReturnReceivedAsync(
+        decimal amount,
+        string referenceNumber,
+        string description,
+        int userId,
+        DateTime? transactionDate = null,
+        CancellationToken cancellationToken = default,
+        bool saveChanges = true)
+    {
+        await AddTransactionAsync(
+            TreasuryTransactionType.SupplierReturnReceived,
+            amount,
+            0,
+            referenceNumber,
+            description,
+            notes: null,
+            userId,
+            transactionDate ?? DateTime.UtcNow,
+            cancellationToken);
+
+        if (saveChanges)
+        {
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+    }
+
     public async Task<ApiResponse<IReadOnlyList<TreasuryTransactionDto>>> GetTransactionsAsync(
         TreasuryTransactionFilterDto? filter = null,
         CancellationToken cancellationToken = default)

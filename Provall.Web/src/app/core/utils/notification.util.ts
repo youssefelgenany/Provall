@@ -65,6 +65,16 @@ export function notificationIcon(type: string): string {
       return 'groups';
     case 'SupplierCreated':
       return 'local_shipping';
+    case 'SupplierReturnCreated':
+      return 'assignment_return';
+    case 'SupplierCreditAdded':
+      return 'savings';
+    case 'BatchQuantityIncreased':
+      return 'add_circle';
+    case 'BatchQuantityDecreased':
+      return 'remove_circle';
+    case 'BatchUpdated':
+      return 'edit_note';
     default:
       return 'notifications';
   }
@@ -99,6 +109,16 @@ function extractEntityNameFromNotificationMessage(message: string): string {
   const addedBatchIndex = message.indexOf(' added a new batch to ');
   if (addedBatchIndex >= 0) {
     return message.slice(addedBatchIndex + 23).trim();
+  }
+
+  const quantityForIndex = message.lastIndexOf(' for ');
+  if (
+    quantityForIndex >= 0 &&
+    (message.includes('increased batch quantity') ||
+      message.includes('decreased batch quantity') ||
+      message.includes('updated batch details'))
+  ) {
+    return message.slice(quantityForIndex + 5).trim();
   }
 
   return '';

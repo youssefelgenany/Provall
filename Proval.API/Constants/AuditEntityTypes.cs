@@ -11,6 +11,7 @@ public static class AuditEntityTypes
     public const string Client = "Client";
     public const string Supplier = "Supplier";
     public const string SupplierPayment = "SupplierPayment";
+    public const string SupplierReturn = "SupplierReturn";
     public const string TreasuryTransaction = "TreasuryTransaction";
     public const string InventoryTransaction = "InventoryTransaction";
     public const string User = "User";
@@ -19,6 +20,6 @@ public static class AuditEntityTypes
     public static readonly string[] All =
     [
         Product, Batch, Order, OrderItem, Payment, Refund, Client, Supplier,
-        SupplierPayment, TreasuryTransaction, InventoryTransaction, User, Settings
+        SupplierPayment, SupplierReturn, TreasuryTransaction, InventoryTransaction, User, Settings
     ];
 }

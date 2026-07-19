@@ -76,7 +76,8 @@ function treasuryTypeLabel(type: TreasuryTransaction['transactionType'], languag
     ManualWithdrawal: { en: 'Manual Withdrawal', ar: 'سحب يدوي' },
     OpeningBalance: { en: 'Opening Balance', ar: 'رصيد افتتاحي' },
     Adjustment: { en: 'Adjustment', ar: 'تسوية' },
-    SupplierPayment: { en: 'Supplier Payment', ar: 'دفعة مورد' }
+    SupplierPayment: { en: 'Supplier Payment', ar: 'دفعة مورد' },
+    SupplierReturnReceived: { en: 'Supplier Return Received', ar: 'استلام مرتجع مورد' }
   };
 
   return language === 'AR' ? labels[type].ar : labels[type].en;

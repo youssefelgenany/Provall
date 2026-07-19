@@ -987,6 +987,66 @@ namespace Proval.API.Migrations
                     b.ToTable("SupplierPayments", (string)null);
                 });
 
+            modelBuilder.Entity("Proval.API.Models.SupplierReturn", b =>
+                {
+                    b.Property<int>("SupplierReturnId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SupplierReturnId"));
+
+                    b.Property<bool>("AmountOverridden")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("ProductBatchId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductInventoryId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ReturnAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ReturnMethod")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("ReturnedQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitPurchasePrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.HasKey("SupplierReturnId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("ProductBatchId");
+
+                    b.HasIndex("ProductInventoryId");
+
+                    b.HasIndex("SupplierId");
+
+                    b.ToTable("SupplierReturns", (string)null);
+                });
+
             modelBuilder.Entity("Proval.API.Models.Tag", b =>
                 {
                     b.Property<int>("TagId")
@@ -1146,7 +1206,8 @@ namespace Proval.API.Migrations
                     b.HasKey("UserId");
 
                     b.HasIndex("Email")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[Email] IS NOT NULL");
 
                     b.HasIndex("Username")
                         .IsUnique();
@@ -1451,6 +1512,41 @@ namespace Proval.API.Migrations
                         .IsRequired();
 
                     b.Navigation("CreatedByUser");
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("Proval.API.Models.SupplierReturn", b =>
+                {
+                    b.HasOne("Proval.API.Models.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Proval.API.Models.ProductBatch", "ProductBatch")
+                        .WithMany()
+                        .HasForeignKey("ProductBatchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Proval.API.Models.ProductInventory", "ProductInventory")
+                        .WithMany()
+                        .HasForeignKey("ProductInventoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Proval.API.Models.Supplier", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("ProductBatch");
+
+                    b.Navigation("ProductInventory");
 
                     b.Navigation("Supplier");
                 });

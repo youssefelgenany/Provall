@@ -11,7 +11,7 @@ import {
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatOptionModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
@@ -30,6 +30,11 @@ import { LanguageService } from '../../../../core/services/language.service';
 import { FormDialogGrid } from '../../../../shared/components/form-dialog/form-dialog-grid';
 import { FormDialogSection } from '../../../../shared/components/form-dialog/form-dialog-section';
 import { FormField } from '../../../../shared/components/form-dialog/form-field';
+import { OrderConfirmDialog } from '../../../orders/components/order-confirm-dialog/order-confirm-dialog';
+import {
+  OrderConfirmDialogData,
+  OrderConfirmDialogResult
+} from '../../../orders/models/orders.models';
 import {
   isOtherProductType,
   normalizeProductTypeId,
@@ -40,8 +45,10 @@ import {
   InventoryFormDialogData,
   InventoryFormDialogResult,
   CreatePurchaseBatchRequest,
+  ProductBatch,
   ProductInventory,
-  ProductType
+  ProductType,
+  UpdateProductBatchRequest
 } from '../../models/inventory.models';
 import { Supplier } from '../../../suppliers/models/suppliers.models';
 import { formatSupplierBilingualLabel } from '../../../suppliers/utils/suppliers-api.util';
@@ -53,7 +60,7 @@ import {
   isValidCodePrefixFormat,
   suggestCodePrefix
 } from '../../utils/code-prefix.util';
-import { formatMonthYearDisplay, parseMonthYear } from '../../utils/month-year.util';
+import { formatMonthYearDisplay, parseMonthYear, toMonthYearValue } from '../../utils/month-year.util';
 import { InventoryProductFields } from '../inventory-product-fields/inventory-product-fields';
 
 function productTypeRequired(control: AbstractControl): ValidationErrors | null {
@@ -89,6 +96,7 @@ function inventoryProductNameValidator(control: AbstractControl): ValidationErro
 })
 export class InventoryFormDialog implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
+  private readonly dialog = inject(MatDialog);
   private readonly dialogRef = inject(MatDialogRef<InventoryFormDialog, InventoryFormDialogResult>);
   private readonly inventoryService = inject(InventoryService);
   private readonly translate = inject(TranslateService);
@@ -100,10 +108,11 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
   private codePrefixManuallyEdited = false;
 
   protected readonly saving = signal(false);
-  protected readonly selectedTab = signal(this.data.initialTab ?? 0);
+  protected readonly selectedTab = signal(this.data.batchToEdit ? 1 : (this.data.initialTab ?? 0));
   protected readonly apiError = signal<string | null>(null);
 
-  protected readonly isEditMode = this.data.mode === 'edit';
+  protected readonly isEditMode = this.data.mode === 'edit' && !this.data.batchToEdit;
+  protected readonly isBatchEditMode = !!this.data.batchToEdit;
 
   protected readonly productForm = this.fb.nonNullable.group(
     {
@@ -136,6 +145,7 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
 
   protected readonly batchForm = this.fb.nonNullable.group({
     productInventoryId: [0, [Validators.required, Validators.min(1)]],
+    batchNumber: [''],
     quantity: [null as number | null, [Validators.required, Validators.min(0.01)]],
     purchasePrice: [null as number | null, [Validators.required, Validators.min(0)]],
     sellingPrice: [null as number | null, [Validators.required, Validators.min(0)]],
@@ -148,7 +158,50 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
     newSupplierPhone: [''],
     newSupplierAddress: [''],
     amountPaidAtCreation: [0, [Validators.min(0)]],
-    paymentMethod: ['Cash']
+    paymentMethod: ['Cash'],
+    quantityPaymentMode: ['PayLater' as 'PayNow' | 'PayLater']
+  });
+
+  private readonly originalBatchQuantity = this.data.batchToEdit?.quantity ?? 0;
+  protected readonly originalBatchWasPayNow = (this.data.batchToEdit?.amountPaidAtCreation ?? 0) > 0;
+
+  private readonly batchQuantityValue = toSignal(
+    this.batchForm.controls.quantity.valueChanges.pipe(
+      startWith(this.batchForm.controls.quantity.value)
+    ),
+    { initialValue: this.batchForm.controls.quantity.value }
+  );
+
+  private readonly batchPurchasePriceValue = toSignal(
+    this.batchForm.controls.purchasePrice.valueChanges.pipe(
+      startWith(this.batchForm.controls.purchasePrice.value)
+    ),
+    { initialValue: this.batchForm.controls.purchasePrice.value }
+  );
+
+  protected readonly batchQuantityDelta = computed(() => {
+    if (!this.isBatchEditMode) {
+      return 0;
+    }
+
+    return Number(this.batchQuantityValue() ?? 0) - this.originalBatchQuantity;
+  });
+
+  protected readonly showBatchQuantityIncreaseWarning = computed(
+    () => this.isBatchEditMode && this.batchQuantityDelta() > 0
+  );
+
+  protected readonly showBatchQuantityDecreaseWarning = computed(
+    () => this.isBatchEditMode && this.batchQuantityDelta() < 0
+  );
+
+  protected readonly additionalBatchCostPreview = computed(() => {
+    const delta = this.batchQuantityDelta();
+    if (delta <= 0) {
+      return 0;
+    }
+
+    return delta * Number(this.batchPurchasePriceValue() ?? 0);
   });
 
   private readonly productTypeId = toSignal(
@@ -203,6 +256,10 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
   });
 
   protected readonly modalTitleKey = computed(() => {
+    if (this.isBatchEditMode) {
+      return 'INVENTORY.MODAL.TITLE_EDIT_BATCH';
+    }
+
     if (this.isEditMode) {
       return 'INVENTORY.MODAL.TITLE_EDIT';
     }
@@ -213,6 +270,10 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
   });
 
   protected readonly modalSubtitleKey = computed(() => {
+    if (this.isBatchEditMode) {
+      return 'INVENTORY.MODAL.SUBTITLE_EDIT_BATCH';
+    }
+
     if (this.isEditMode) {
       return 'INVENTORY.MODAL.SUBTITLE_EDIT';
     }
@@ -247,6 +308,10 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
 
     if (this.isEditMode && this.data.product) {
       this.patchProductForm(this.data.product);
+    }
+
+    if (this.isBatchEditMode && this.data.batchToEdit) {
+      this.patchBatchEditForm(this.data.batchToEdit);
     }
 
     this.productForm.controls.productNameEn.valueChanges.subscribe(() => {
@@ -375,6 +440,11 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
   }
 
   saveBatch(): void {
+    if (this.isBatchEditMode) {
+      this.saveBatchEdit();
+      return;
+    }
+
     if (this.batchForm.invalid || this.saving()) {
       this.batchForm.markAllAsTouched();
       return;
@@ -444,6 +514,117 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
           });
         },
         error: (error: unknown) => this.apiError.set(this.resolveErrorMessage(error))
+      });
+  }
+
+  saveBatchEdit(): void {
+    const batch = this.data.batchToEdit;
+    if (!batch || this.saving()) {
+      return;
+    }
+
+    const raw = this.batchForm.getRawValue();
+
+    if (!raw.batchNumber.trim()) {
+      this.batchForm.controls.batchNumber.setErrors({ required: true });
+      this.batchForm.controls.batchNumber.markAsTouched();
+      return;
+    }
+
+    if (!this.applyBatchDateValidation(this.batchForm, raw.productionMonth, raw.expiryMonth)) {
+      this.batchForm.markAllAsTouched();
+      return;
+    }
+
+    if (normalizeProductInventoryId(raw.supplierId) <= 0) {
+      this.batchForm.controls.supplierId.setErrors({ required: true });
+      this.batchForm.controls.supplierId.markAsTouched();
+      return;
+    }
+
+    if (
+      this.batchForm.controls.quantity.invalid ||
+      this.batchForm.controls.purchasePrice.invalid ||
+      this.batchForm.controls.sellingPrice.invalid
+    ) {
+      this.batchForm.markAllAsTouched();
+      return;
+    }
+
+    const quantity = Number(raw.quantity);
+    const quantityDelta = quantity - batch.quantity;
+
+    if (quantityDelta > 0 && !raw.quantityPaymentMode) {
+      this.batchForm.controls.quantityPaymentMode.setErrors({ required: true });
+      this.batchForm.controls.quantityPaymentMode.markAsTouched();
+      return;
+    }
+
+    const production = parseMonthYear(raw.productionMonth)!;
+    const expiry = parseMonthYear(raw.expiryMonth)!;
+
+    const payload: UpdateProductBatchRequest = {
+      batchNumber: raw.batchNumber.trim(),
+      quantity,
+      supplierId: normalizeProductInventoryId(raw.supplierId),
+      purchasePrice: Number(raw.purchasePrice),
+      sellingPrice: Number(raw.sellingPrice),
+      productionMonthNumber: production.month,
+      productionYear: production.year,
+      expiryMonthNumber: expiry.month,
+      expiryYear: expiry.year
+    };
+
+    if (quantityDelta > 0) {
+      payload.quantityPaymentMode = raw.quantityPaymentMode;
+      payload.paymentMethod =
+        raw.quantityPaymentMode === 'PayNow' ? raw.paymentMethod || 'Cash' : null;
+    }
+
+    const confirmAndSave = (): void => {
+      this.saving.set(true);
+      this.apiError.set(null);
+
+      this.inventoryService
+        .updateBatch(batch.productBatchId, payload)
+        .pipe(finalize(() => this.saving.set(false)))
+        .subscribe({
+          next: () => {
+            this.dialogRef.close({
+              saved: true,
+              messageKey: 'INVENTORY.MODAL.SUCCESS.BATCH_UPDATED'
+            });
+          },
+          error: (error: unknown) => this.apiError.set(this.resolveErrorMessage(error))
+        });
+    };
+
+    if (quantityDelta === 0) {
+      confirmAndSave();
+      return;
+    }
+
+    const confirmData: OrderConfirmDialogData = {
+      titleKey: 'INVENTORY.MODAL.BATCH.QUANTITY_CONFIRM_TITLE',
+      messageKey:
+        quantityDelta > 0
+          ? 'INVENTORY.MODAL.BATCH.QUANTITY_INCREASE_CONFIRM'
+          : 'INVENTORY.MODAL.BATCH.QUANTITY_DECREASE_CONFIRM',
+      confirmKey: 'INVENTORY.MODAL.SAVE_UPDATE_BATCH',
+      cancelKey: 'INVENTORY.MODAL.CANCEL'
+    };
+
+    this.dialog
+      .open<OrderConfirmDialog, OrderConfirmDialogData, OrderConfirmDialogResult>(OrderConfirmDialog, {
+        width: '420px',
+        autoFocus: false,
+        data: confirmData
+      })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result?.confirmed) {
+          confirmAndSave();
+        }
       });
   }
 
@@ -881,6 +1062,33 @@ export class InventoryFormDialog implements OnInit, OnDestroy {
       productionCompanyEn: product.productionCompanyEn ?? '',
       unitValue: parsedUnit.value,
       unitType: parsedUnit.type
+    });
+  }
+
+  private patchBatchEditForm(batch: ProductBatch): void {
+    this.batchForm.controls.quantity.setValidators([
+      Validators.required,
+      Validators.min(0)
+    ]);
+    this.batchForm.controls.quantity.updateValueAndValidity({ emitEvent: false });
+    this.batchForm.controls.productInventoryId.disable({ emitEvent: false });
+    this.batchForm.controls.batchNumber.setValidators([Validators.required]);
+
+    const defaultPaymentMode: 'PayNow' | 'PayLater' =
+      (batch.amountPaidAtCreation ?? 0) > 0 ? 'PayNow' : 'PayLater';
+
+    this.batchForm.patchValue({
+      productInventoryId: batch.productInventoryId,
+      batchNumber: batch.batchNumber,
+      quantity: batch.quantity,
+      purchasePrice: batch.purchasePrice,
+      sellingPrice: batch.sellingPrice,
+      productionMonth: toMonthYearValue(batch.productionMonthNumber, batch.productionYear),
+      expiryMonth: toMonthYearValue(batch.expiryMonthNumber, batch.expiryYear),
+      supplierMode: 'existing',
+      supplierId: batch.supplierId ?? 0,
+      quantityPaymentMode: defaultPaymentMode,
+      paymentMethod: 'Cash'
     });
   }
 

@@ -8,7 +8,12 @@ export type InventoryFilter =
   | 'IN_STOCK'
   | 'OUT_OF_STOCK';
 
-export type InventoryDisplayStatus = 'AVAILABLE' | 'LOW_STOCK' | 'EXPIRING_SOON' | 'INCOMPLETE';
+export type InventoryDisplayStatus =
+  | 'AVAILABLE'
+  | 'LOW_STOCK'
+  | 'EXPIRING_SOON'
+  | 'OUT_OF_STOCK'
+  | 'INCOMPLETE';
 
 export type ExpiryStatus = 'EXPIRED' | 'EXPIRING_SOON' | 'HEALTHY';
 
@@ -33,6 +38,7 @@ export interface ProductInventory {
 export interface WarehouseProductBatch {
   productBatchId: number;
   productInventoryId: number;
+  supplierId?: number | null;
   batchNumber: string;
   quantity: number;
   sellingPrice: number;
@@ -129,6 +135,24 @@ export interface UpdateWarehouseBatchRequest {
   productionYear: number;
   expiryMonthNumber: number;
   expiryYear: number;
+}
+
+export type SupplierReturnMethod = 'RefundNow' | 'SupplierCredit';
+
+export interface CreateSupplierReturnRequest {
+  productBatchId: number;
+  returnedQuantity: number;
+  returnMethod: SupplierReturnMethod;
+  notes?: string | null;
+  returnAmount?: number | null;
+}
+
+export interface SupplierReturnResult {
+  supplierReturnId: number;
+  productBatchId: number;
+  returnedQuantity: number;
+  returnAmount: number;
+  returnMethod: string;
 }
 
 export interface DashboardSummary {

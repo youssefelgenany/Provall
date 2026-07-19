@@ -107,6 +107,16 @@
   line-height: 1.4;
 }
 
+.inventory-form-dialog__qty-warning {
+  margin: 0 0 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 12px;
+  background-color: #fff7ed;
+  color: #9a3412;
+  font-size: var(--provall-font-label);
+  line-height: 1.45;
+}
+
 .modal-footer {
   flex-shrink: 0;
   display: flex;

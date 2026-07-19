@@ -54,6 +54,10 @@ export function formatMonthYear(month: number, year: number): string {
   return `${month.toString().padStart(2, '0')}/${year}`;
 }
 
+export function toMonthYearValue(month: number, year: number): string {
+  return formatMonthYear(month, year);
+}
+
 export function parseMonthYear(value: string): { month: number; year: number } | null {
   const match = value.trim().match(/^(\d{1,2})\s*\/\s*(\d{4})$/);
   if (!match) {

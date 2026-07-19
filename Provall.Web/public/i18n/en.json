@@ -40,7 +40,9 @@
       "INVENTORY_ALREADY_ARCHIVED": "Product inventory item is already archived.",
       "TAGS_NOT_FOUND": "One or more tags were not found.",
       "ANIMALS_NOT_FOUND": "One or more animals were not found.",
-      "ENDPOINT_NOT_FOUND": "The requested API endpoint was not found. Restart the API server if endpoints were recently added."
+      "ENDPOINT_NOT_FOUND": "The requested API endpoint was not found. Restart the API server if endpoints were recently added.",
+      "BATCH_ARCHIVED": "Cannot return stock from an archived product batch.",
+      "BATCH_NO_SUPPLIER": "Batch has no linked supplier."
     }
   },
   "NAV": {
@@ -128,6 +130,26 @@
       "SupplierCreated": {
         "TITLE": "New Supplier",
         "MESSAGE": "{{actorName}} added a new supplier: {{entityName}}"
+      },
+      "SupplierReturnCreated": {
+        "TITLE": "Supplier Return",
+        "MESSAGE": "{{actorName}} processed a supplier return for {{entityName}}"
+      },
+      "SupplierCreditAdded": {
+        "TITLE": "Supplier Credit Added",
+        "MESSAGE": "{{actorName}} added supplier credit for {{entityName}}"
+      },
+      "BatchQuantityIncreased": {
+        "TITLE": "Batch Quantity Increased",
+        "MESSAGE": "{{actorName}} increased batch quantity for {{entityName}}"
+      },
+      "BatchQuantityDecreased": {
+        "TITLE": "Batch Quantity Decreased",
+        "MESSAGE": "{{actorName}} decreased batch quantity for {{entityName}}"
+      },
+      "BatchUpdated": {
+        "TITLE": "Batch Updated",
+        "MESSAGE": "{{actorName}} updated batch details for {{entityName}}"
       }
     }
   },
@@ -211,7 +233,8 @@
       "PURCHASE": "Purchase",
       "SALE": "Sale",
       "RETURN": "Return",
-      "ADJUSTMENT": "Adjustment"
+      "ADJUSTMENT": "Adjustment",
+      "SUPPLIERRETURN": "Supplier Return"
     },
     "LOAD_ERROR": "Unable to load dashboard data. Please try again."
   },
@@ -269,7 +292,9 @@
       "CREATED_BY": "Created By",
       "CREATED_AT": "Created At",
       "STATUS": "Status",
-      "EMPTY": "No batches for this product."
+      "EMPTY": "No batches for this product.",
+      "RETURN": "Return to supplier",
+      "EDIT": "Edit batch"
     },
     "STATUS": {
       "IN_STOCK": "In Stock",
@@ -307,10 +332,12 @@
       "TITLE": "Add Product",
       "TITLE_BATCH": "New Batch",
       "TITLE_EDIT": "Edit Product",
+      "TITLE_EDIT_BATCH": "Edit Batch",
       "SUBTITLE": "Create a new warehouse product with type and unit details.",
       "SUBTITLE_CREATE": "Create a warehouse product and its first stock batch in one step.",
       "SUBTITLE_BATCH": "Record a purchase batch for an existing product.",
       "SUBTITLE_EDIT": "Update product information and stock settings.",
+      "SUBTITLE_EDIT_BATCH": "Update batch details. Changing quantity creates a purchase or supplier return transaction.",
       "TABS": {
         "NEW_PRODUCT": "New Product",
         "NEW_BATCH": "New Batch"
@@ -318,6 +345,7 @@
       "SAVE_PRODUCT": "Save Product",
       "SAVE_CREATE_PRODUCT_AND_BATCH": "Create Product & Batch",
       "SAVE_UPDATE_PRODUCT": "Update Product",
+      "SAVE_UPDATE_BATCH": "Update Batch",
       "SAVE_BATCH": "Save Batch",
       "CANCEL": "Cancel",
       "SECTIONS": {
@@ -358,6 +386,18 @@
         "BATCH_NUMBER": "Batch Number",
         "BATCH_NUMBER_AUTO": "Assigned automatically when the product is created.",
         "QUANTITY": "Quantity",
+        "QUANTITY_LOCKED": "Quantity cannot be changed when editing a batch. Use supplier return to reduce stock.",
+        "QUANTITY_INCREASE_HINT": "Increasing quantity will create an additional supplier purchase for this batch.",
+        "QUANTITY_DECREASE_HINT": "Reducing quantity will create a supplier return for this batch.",
+        "QUANTITY_DECREASE_REFUND_HINT": "This batch was paid at purchase. Reducing quantity will deposit a refund into the treasury.",
+        "QUANTITY_DECREASE_CREDIT_HINT": "This batch was purchased on credit. Reducing quantity will lower the supplier outstanding balance.",
+        "QUANTITY_CONFIRM_TITLE": "Confirm Quantity Change",
+        "QUANTITY_INCREASE_CONFIRM": "Increasing quantity will create an additional supplier purchase. Do you want to continue?",
+        "QUANTITY_DECREASE_CONFIRM": "Reducing quantity will create a supplier return. Do you want to continue?",
+        "QUANTITY_PAYMENT_MODE": "Payment for Additional Quantity",
+        "PAY_NOW": "Pay Now",
+        "PAY_LATER": "Pay Later",
+        "ADDITIONAL_COST": "Additional Purchase Cost",
         "PURCHASE_PRICE": "Purchase Price",
         "SELLING_PRICE": "Selling Price",
         "PRODUCTION_MONTH": "Production Date",
@@ -379,7 +419,8 @@
         "PRODUCT_CREATED": "Product created successfully.",
         "PRODUCT_AND_BATCH_CREATED": "Product and initial batch created successfully.",
         "PRODUCT_UPDATED": "Product updated successfully.",
-        "BATCH_CREATED": "Batch created successfully."
+        "BATCH_CREATED": "Batch created successfully.",
+        "BATCH_UPDATED": "Batch updated successfully."
       },
       "ERRORS": {
         "PRODUCT_NAME_REQUIRED": "Product name is required.",
@@ -396,6 +437,7 @@
         "PRODUCTION_COMPANY_AR_REQUIRED": "Production company in Arabic is required.",
         "UNIT_REQUIRED": "Unit is required.",
         "PRODUCT_REQUIRED": "Product is required.",
+        "BATCH_NUMBER_REQUIRED": "Batch number is required.",
         "QUANTITY_REQUIRED": "Quantity must be greater than zero.",
         "PURCHASE_PRICE_REQUIRED": "Purchase price is required.",
         "SELLING_PRICE_REQUIRED": "Selling price is required.",
@@ -828,7 +870,39 @@
       "PAYMENT": "Payment",
       "CREDITUSED": "Credit Used",
       "OPENINGBALANCE": "Opening Balance",
-      "ADJUSTMENT": "Adjustment"
+      "ADJUSTMENT": "Adjustment",
+      "RETURN": "Supplier Return"
+    },
+    "RETURN": {
+      "TITLE": "Supplier Return",
+      "ACTION": "Return",
+      "BATCH_INFO": "Batch Information",
+      "DETAILS": "Return Details",
+      "SUPPLIER": "Supplier",
+      "PRODUCT": "Product",
+      "BATCH_NUMBER": "Batch Number",
+      "REMAINING_QTY": "Remaining Quantity",
+      "PURCHASE_PRICE": "Purchase Price",
+      "TYPE": "Return Type",
+      "TYPE_FULL": "Full Return",
+      "TYPE_PARTIAL": "Partial Return",
+      "RETURN_QTY": "Return Quantity",
+      "CALCULATED_AMOUNT": "Calculated Refund",
+      "OVERRIDE_AMOUNT": "Override Amount",
+      "OVERRIDE_HINT": "Leave as calculated, or enter a different refund amount (admin only).",
+      "METHOD": "Refund Method",
+      "METHOD_REFUND_NOW": "Refund Now (cash into treasury)",
+      "METHOD_SUPPLIER_CREDIT": "Supplier Credit",
+      "NOTES": "Notes",
+      "NOTES_PLACEHOLDER": "Optional notes about this return",
+      "PROCESS": "Process Return",
+      "SUCCESS": "Supplier return processed successfully.",
+      "ERRORS": {
+        "QTY_REQUIRED": "Return quantity must be greater than zero and not exceed remaining quantity.",
+        "AMOUNT_REQUIRED": "Return amount must be greater than 0.",
+        "METHOD_REQUIRED": "Please select a refund method.",
+        "REQUEST_FAILED": "Failed to process supplier return. Please try again."
+      }
     },
     "BATCH_STATUS": {
       "PAID": "Paid",
@@ -1174,7 +1248,8 @@
       "MANUALWITHDRAWAL": "Manual Withdrawal",
       "OPENINGBALANCE": "Opening Balance",
       "ADJUSTMENT": "Adjustment",
-      "SUPPLIERPAYMENT": "Supplier Payment"
+      "SUPPLIERPAYMENT": "Supplier Payment",
+      "SUPPLIERRETURNRECEIVED": "Supplier Return Received"
     },
     "FORM": {
       "AMOUNT": "Amount",
@@ -1297,6 +1372,7 @@
       "Client": "Client",
       "Supplier": "Supplier",
       "SupplierPayment": "Supplier Payment",
+      "SupplierReturn": "Supplier Return",
       "TreasuryTransaction": "Treasury Transaction",
       "InventoryTransaction": "Inventory Transaction",
       "User": "User",

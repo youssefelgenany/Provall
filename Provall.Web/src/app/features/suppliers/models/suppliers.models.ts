@@ -1,3 +1,5 @@
+import type { ProductBatch } from '../../inventory/models/inventory.models';
+
 export interface Supplier {
   supplierId: number;
   supplierNameEn: string;
@@ -83,4 +85,46 @@ export interface CreateInlineSupplierRequest {
   supplierNameEn: string;
   phoneNumber?: string | null;
   address?: string | null;
+}
+
+export type SupplierReturnMethod = 'RefundNow' | 'SupplierCredit';
+
+export interface SupplierReturn {
+  supplierReturnId: number;
+  supplierId: number;
+  supplierNameEn: string;
+  supplierNameAr: string;
+  productBatchId: number;
+  batchNumber: string;
+  productInventoryId: number;
+  productNameEn: string;
+  productNameAr: string;
+  returnedQuantity: number;
+  unitPurchasePrice: number;
+  returnAmount: number;
+  amountOverridden: boolean;
+  returnMethod: SupplierReturnMethod | string;
+  notes?: string | null;
+  createdByUserId: number;
+  createdByUserName?: string | null;
+  createdAt: string;
+}
+
+export interface CreateSupplierReturnRequest {
+  productBatchId: number;
+  returnedQuantity: number;
+  returnAmount?: number | null;
+  returnMethod: SupplierReturnMethod;
+  notes?: string | null;
+}
+
+export interface SupplierReturnDialogData {
+  batch: ProductBatch;
+  supplierName?: string;
+  productName?: string;
+}
+
+export interface SupplierReturnDialogResult {
+  returned: boolean;
+  supplierReturn?: SupplierReturn;
 }

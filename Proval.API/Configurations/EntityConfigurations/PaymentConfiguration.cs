@@ -13,7 +13,10 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.HasKey(p => p.PaymentId);
 
-        builder.Property(p => p.PaymentId).ValueGeneratedOnAdd();
+        // Payment IDs are SQL identity starting at 1 (no offset).
+        builder.Property(p => p.PaymentId)
+            .ValueGeneratedOnAdd()
+            .UseIdentityColumn(1, 1);
         builder.Property(p => p.Amount).HasPrecision(18, 2);
         builder.Property(p => p.RemainingBalance).HasPrecision(18, 2);
         builder.Property(p => p.PaymentStatus).HasMaxLength(50).IsRequired();

@@ -40,7 +40,9 @@
       "INVENTORY_ALREADY_ARCHIVED": "منتج المخزون مؤرشف بالفعل.",
       "TAGS_NOT_FOUND": "لم يتم العثور على واحد أو أكثر من الوسوم.",
       "ANIMALS_NOT_FOUND": "لم يتم العثور على واحد أو أكثر من الحيوانات.",
-      "ENDPOINT_NOT_FOUND": "نقطة نهاية واجهة البرمجة غير موجودة. أعد تشغيل الخادم إذا أُضيفت نقاط نهاية مؤخراً."
+      "ENDPOINT_NOT_FOUND": "نقطة نهاية واجهة البرمجة غير موجودة. أعد تشغيل الخادم إذا أُضيفت نقاط نهاية مؤخراً.",
+      "BATCH_ARCHIVED": "لا يمكن إرجاع مخزون من دفعة مؤرشفة.",
+      "BATCH_NO_SUPPLIER": "الدفعة غير مرتبطة بمورد."
     }
   },
   "NAV": {
@@ -128,6 +130,26 @@
       "SupplierCreated": {
         "TITLE": "مورد جديد",
         "MESSAGE": "أضاف {{actorName}} مورداً جديداً: {{entityName}}"
+      },
+      "SupplierReturnCreated": {
+        "TITLE": "مرتجع مورد",
+        "MESSAGE": "نفّذ {{actorName}} مرتجع مورد لـ {{entityName}}"
+      },
+      "SupplierCreditAdded": {
+        "TITLE": "إضافة رصيد مورد",
+        "MESSAGE": "أضاف {{actorName}} رصيد مورد لـ {{entityName}}"
+      },
+      "BatchQuantityIncreased": {
+        "TITLE": "زيادة كمية الدفعة",
+        "MESSAGE": "زاد {{actorName}} كمية الدفعة لـ {{entityName}}"
+      },
+      "BatchQuantityDecreased": {
+        "TITLE": "تقليل كمية الدفعة",
+        "MESSAGE": "خفّض {{actorName}} كمية الدفعة لـ {{entityName}}"
+      },
+      "BatchUpdated": {
+        "TITLE": "تحديث الدفعة",
+        "MESSAGE": "حدّث {{actorName}} تفاصيل الدفعة لـ {{entityName}}"
       }
     }
   },
@@ -211,7 +233,8 @@
       "PURCHASE": "شراء",
       "SALE": "بيع",
       "RETURN": "إرجاع",
-      "ADJUSTMENT": "تعديل"
+      "ADJUSTMENT": "تعديل",
+      "SUPPLIERRETURN": "مرتجع مورد"
     },
     "LOAD_ERROR": "تعذر تحميل بيانات لوحة التحكم. يرجى المحاولة مرة أخرى."
   },
@@ -269,7 +292,9 @@
       "CREATED_BY": "أنشئ بواسطة",
       "CREATED_AT": "تاريخ الإنشاء",
       "STATUS": "الحالة",
-      "EMPTY": "لا توجد دفعات لهذا المنتج."
+      "EMPTY": "لا توجد دفعات لهذا المنتج.",
+      "RETURN": "إرجاع للمورد",
+      "EDIT": "تعديل الدفعة"
     },
     "STATUS": {
       "IN_STOCK": "متوفر",
@@ -307,10 +332,12 @@
       "TITLE": "إضافة منتج",
       "TITLE_BATCH": "دفعة جديدة",
       "TITLE_EDIT": "تعديل المنتج",
+      "TITLE_EDIT_BATCH": "تعديل الدفعة",
       "SUBTITLE": "أنشئ منتجاً جديداً في المخزن مع نوع المنتج والوحدة.",
       "SUBTITLE_CREATE": "أنشئ منتج المخزن ودفعته الأولى في خطوة واحدة.",
       "SUBTITLE_BATCH": "سجّل دفعة شراء لمنتج موجود.",
       "SUBTITLE_EDIT": "حدّث معلومات المنتج وإعدادات المخزن.",
+      "SUBTITLE_EDIT_BATCH": "حدّث تفاصيل الدفعة. تغيير الكمية ينشئ عملية شراء أو مرتجع مورد.",
       "TABS": {
         "NEW_PRODUCT": "منتج جديد",
         "NEW_BATCH": "دفعة جديدة"
@@ -318,6 +345,7 @@
       "SAVE_PRODUCT": "حفظ المنتج",
       "SAVE_CREATE_PRODUCT_AND_BATCH": "إنشاء المنتج والدفعة",
       "SAVE_UPDATE_PRODUCT": "تحديث المنتج",
+      "SAVE_UPDATE_BATCH": "تحديث الدفعة",
       "SAVE_BATCH": "حفظ الدفعة",
       "CANCEL": "إلغاء",
       "SECTIONS": {
@@ -358,6 +386,18 @@
         "BATCH_NUMBER": "رقم الدفعة",
         "BATCH_NUMBER_AUTO": "يُعيَّن تلقائياً عند إنشاء المنتج.",
         "QUANTITY": "الكمية",
+        "QUANTITY_LOCKED": "لا يمكن تغيير الكمية عند تعديل الدفعة. استخدم مرتجع المورد لتقليل المخزون.",
+        "QUANTITY_INCREASE_HINT": "زيادة الكمية ستُنشئ عملية شراء إضافية من المورد لهذه الدفعة.",
+        "QUANTITY_DECREASE_HINT": "تقليل الكمية سينشئ مرتجع مورد لهذه الدفعة.",
+        "QUANTITY_DECREASE_REFUND_HINT": "تم دفع ثمن هذه الدفعة عند الشراء. تقليل الكمية سيُودع مبلغ الاسترداد في الخزينة.",
+        "QUANTITY_DECREASE_CREDIT_HINT": "تم شراء هذه الدفعة بالآجل. تقليل الكمية سيخفض رصيد المورد المستحق.",
+        "QUANTITY_CONFIRM_TITLE": "تأكيد تغيير الكمية",
+        "QUANTITY_INCREASE_CONFIRM": "زيادة الكمية ستُنشئ عملية شراء إضافية من المورد. هل تريد المتابعة؟",
+        "QUANTITY_DECREASE_CONFIRM": "تقليل الكمية سينشئ مرتجع مورد. هل تريد المتابعة؟",
+        "QUANTITY_PAYMENT_MODE": "دفع الكمية الإضافية",
+        "PAY_NOW": "ادفع الآن",
+        "PAY_LATER": "ادفع لاحقاً",
+        "ADDITIONAL_COST": "تكلفة الشراء الإضافية",
         "PURCHASE_PRICE": "سعر الشراء",
         "SELLING_PRICE": "سعر البيع",
         "PRODUCTION_MONTH": "تاريخ الإنتاج",
@@ -379,7 +419,8 @@
         "PRODUCT_CREATED": "تم إنشاء المنتج بنجاح.",
         "PRODUCT_AND_BATCH_CREATED": "تم إنشاء المنتج والدفعة الأولى بنجاح.",
         "PRODUCT_UPDATED": "تم تحديث المنتج بنجاح.",
-        "BATCH_CREATED": "تم إنشاء الدفعة بنجاح."
+        "BATCH_CREATED": "تم إنشاء الدفعة بنجاح.",
+        "BATCH_UPDATED": "تم تحديث الدفعة بنجاح."
       },
       "ERRORS": {
         "PRODUCT_NAME_REQUIRED": "اسم المنتج مطلوب.",
@@ -396,6 +437,7 @@
         "PRODUCTION_COMPANY_AR_REQUIRED": "شركة الإنتاج بالعربية مطلوبة.",
         "UNIT_REQUIRED": "الوحدة مطلوبة.",
         "PRODUCT_REQUIRED": "المنتج مطلوب.",
+        "BATCH_NUMBER_REQUIRED": "رقم الدفعة مطلوب.",
         "QUANTITY_REQUIRED": "يجب أن تكون الكمية أكبر من صفر.",
         "PURCHASE_PRICE_REQUIRED": "سعر الشراء مطلوب.",
         "SELLING_PRICE_REQUIRED": "سعر البيع مطلوب.",
@@ -828,7 +870,39 @@
       "PAYMENT": "دفعة",
       "CREDITUSED": "استخدام رصيد",
       "OPENINGBALANCE": "رصيد افتتاحي",
-      "ADJUSTMENT": "تسوية"
+      "ADJUSTMENT": "تسوية",
+      "RETURN": "مرتجع مورد"
+    },
+    "RETURN": {
+      "TITLE": "مرتجع مورد",
+      "ACTION": "إرجاع",
+      "BATCH_INFO": "معلومات الدفعة",
+      "DETAILS": "تفاصيل المرتجع",
+      "SUPPLIER": "المورد",
+      "PRODUCT": "المنتج",
+      "BATCH_NUMBER": "رقم الدفعة",
+      "REMAINING_QTY": "الكمية المتبقية",
+      "PURCHASE_PRICE": "سعر الشراء",
+      "TYPE": "نوع المرتجع",
+      "TYPE_FULL": "مرتجع كامل",
+      "TYPE_PARTIAL": "مرتجع جزئي",
+      "RETURN_QTY": "كمية المرتجع",
+      "CALCULATED_AMOUNT": "المبلغ المحسوب",
+      "OVERRIDE_AMOUNT": "تعديل المبلغ",
+      "OVERRIDE_HINT": "اترك المبلغ المحسوب، أو أدخل مبلغاً مختلفاً (للمسؤول فقط).",
+      "METHOD": "طريقة الاسترداد",
+      "METHOD_REFUND_NOW": "استرداد فوري (نقدي إلى الخزينة)",
+      "METHOD_SUPPLIER_CREDIT": "رصيد للمورد",
+      "NOTES": "ملاحظات",
+      "NOTES_PLACEHOLDER": "ملاحظات اختيارية حول هذا المرتجع",
+      "PROCESS": "تنفيذ المرتجع",
+      "SUCCESS": "تم تنفيذ مرتجع المورد بنجاح.",
+      "ERRORS": {
+        "QTY_REQUIRED": "يجب أن تكون كمية المرتجع أكبر من صفر ولا تتجاوز الكمية المتبقية.",
+        "AMOUNT_REQUIRED": "يجب أن يكون مبلغ المرتجع أكبر من صفر.",
+        "METHOD_REQUIRED": "يرجى اختيار طريقة الاسترداد.",
+        "REQUEST_FAILED": "فشل تنفيذ مرتجع المورد. يرجى المحاولة مرة أخرى."
+      }
     },
     "BATCH_STATUS": {
       "PAID": "مدفوع",
@@ -1174,7 +1248,8 @@
       "MANUALWITHDRAWAL": "سحب يدوي",
       "OPENINGBALANCE": "رصيد افتتاحي",
       "ADJUSTMENT": "تسوية",
-      "SUPPLIERPAYMENT": "دفعة مورد"
+      "SUPPLIERPAYMENT": "دفعة مورد",
+      "SUPPLIERRETURNRECEIVED": "استلام مرتجع مورد"
     },
     "FORM": {
       "AMOUNT": "المبلغ",
@@ -1297,6 +1372,7 @@
       "Client": "عميل",
       "Supplier": "مورد",
       "SupplierPayment": "دفعة مورد",
+      "SupplierReturn": "مرتجع مورد",
       "TreasuryTransaction": "معاملة خزينة",
       "InventoryTransaction": "معاملة مخزون",
       "User": "مستخدم",

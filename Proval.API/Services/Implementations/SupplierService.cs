@@ -678,6 +678,7 @@ public class SupplierService : ISupplierService
             SupplierLedgerTransactionType.Purchase => (amount, 0),
             SupplierLedgerTransactionType.OpeningBalance => (amount, 0),
             SupplierLedgerTransactionType.Payment => (0, amount),
+            SupplierLedgerTransactionType.Return => (0, amount),
             SupplierLedgerTransactionType.CreditUsed => (amount, 0),
             SupplierLedgerTransactionType.Adjustment when amount >= 0 => (amount, 0),
             SupplierLedgerTransactionType.Adjustment => (0, Math.Abs(amount)),
@@ -705,6 +706,8 @@ public class SupplierService : ISupplierService
         {
             SupplierLedgerTransactionType.Purchase when batches.TryGetValue(entry.ReferenceId.Value, out var batch)
                 => batch.BatchNumber,
+            SupplierLedgerTransactionType.Return
+                => $"SRET-{entry.ReferenceId.Value}",
             SupplierLedgerTransactionType.Payment when payments.TryGetValue(entry.ReferenceId.Value, out var payment)
                 => $"SPAY-{payment.SupplierPaymentId}",
             _ => entry.ReferenceId.Value.ToString()

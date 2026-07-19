@@ -24,6 +24,18 @@
           [attr.aria-label]="'inventory.search.ariaLabel' | translate" />
       </div>
 
+      <div class="inventory-filters" role="toolbar" [attr.aria-label]="'inventory.filters.ariaLabel' | translate">
+        @for (filter of filterOptions; track filter) {
+          <button
+            type="button"
+            class="inventory-filters__chip"
+            [class.inventory-filters__chip--active]="activeFilter() === filter"
+            (click)="setFilter(filter)">
+            {{ filterLabel(filter) }}
+          </button>
+        }
+      </div>
+
       @if (filteredProducts().length === 0) {
         <div class="inventory-page__state">
           <app-page-state kind="empty" [messageKey]="'inventory.empty.noMatch'" />
@@ -53,6 +65,10 @@
                   <div class="inventory-card__detail">
                     <dt>{{ 'inventory.card.currentStock' | translate }}</dt>
                     <dd>{{ product.totalStock | localizeNumber }}</dd>
+                  </div>
+                  <div class="inventory-card__detail">
+                    <dt>{{ 'inventory.card.batchCount' | translate }}</dt>
+                    <dd>{{ product.batchCount | localizeNumber }}</dd>
                   </div>
                   <div class="inventory-card__detail">
                     <dt>{{ 'inventory.card.unit' | translate }}</dt>

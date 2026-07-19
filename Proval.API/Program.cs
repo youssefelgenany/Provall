@@ -1,7 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Proval.API.Configurations;
+using Proval.API.Data;
 using Proval.API.Data.Seeders;
 using Proval.API.Filters;
 using Proval.API.JsonConverters;
@@ -47,10 +49,44 @@ builder.Services.AddCorsConfiguration(builder.Configuration);
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+// Apply pending EF Core migrations before the app starts serving requests.
+using (var scope = app.Services.CreateScope())
 {
-    await DevelopmentUserSeeder.SeedAsync(app.Services);
+    var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>()
+        .CreateLogger("DatabaseMigration");
+    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+    try
+    {
+        var pendingMigrations = (await dbContext.Database.GetPendingMigrationsAsync()).ToList();
+
+        if (pendingMigrations.Count == 0)
+        {
+            logger.LogInformation("Database is already up to date. No pending EF Core migrations.");
+        }
+        else
+        {
+            logger.LogInformation(
+                "Applying {Count} pending EF Core migration(s): {Migrations}",
+                pendingMigrations.Count,
+                string.Join(", ", pendingMigrations));
+
+            await dbContext.Database.MigrateAsync();
+
+            logger.LogInformation("EF Core migrations applied successfully.");
+        }
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Failed to apply EF Core database migrations. Application startup aborted.");
+        throw;
+    }
 }
+
+// if (app.Environment.IsDevelopment())
+// {
+//     await DevelopmentUserSeeder.SeedAsync(app.Services);
+// }
 
 // --- HTTP pipeline (order matters) ---
 

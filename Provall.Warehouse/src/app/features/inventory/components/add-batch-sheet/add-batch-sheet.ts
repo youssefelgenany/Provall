@@ -26,7 +26,7 @@ import {
 import { InventoryService } from '../../services/inventory-data.service';
 import { formatProductName, formatSupplierLabel } from '../../utils/inventory-display.util';
 import { generateBatchNumber } from '../../utils/batch-number.util';
-import { parseMonthYear } from '../../utils/inventory-status.util';
+import { parseMonthYear, toMonthYearValue } from '../../utils/inventory-status.util';
 
 type SupplierMode = 'existing' | 'new';
 
@@ -43,9 +43,11 @@ export class AddBatchSheet implements OnInit {
 
   readonly open = input(false);
   readonly preselectedProductId = input<number | null>(null);
+  readonly batchToEdit = input<WarehouseProductBatch | null>(null);
 
   readonly closed = output<void>();
   readonly created = output<void>();
+  readonly updated = output<void>();
 
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
@@ -66,20 +68,33 @@ export class AddBatchSheet implements OnInit {
     newSupplierPhone: [''],
     newSupplierAddress: [''],
     quantity: ['', [Validators.required, Validators.min(0.01)]],
+    sellingPrice: ['', [Validators.required, Validators.min(0)]],
     productionDate: ['', Validators.required],
     expiryDate: ['', Validators.required],
     notes: ['']
   });
 
-  protected readonly showProductSelector = computed(() => this.preselectedProductId() === null);
+  protected readonly isEditMode = computed(() => !!this.batchToEdit());
+
+  protected readonly sheetTitleKey = computed(() =>
+    this.isEditMode() ? 'inventory.batch.editTitle' : 'inventory.batch.addTitle'
+  );
+
+  protected readonly showProductSelector = computed(
+    () => !this.isEditMode() && this.preselectedProductId() === null
+  );
 
   protected readonly selectedProduct = computed(() => {
-    const id = this.preselectedProductId() ?? Number(this.form.controls.productInventoryId.value);
+    const editBatch = this.batchToEdit();
+    const id =
+      editBatch?.productInventoryId ??
+      this.preselectedProductId() ??
+      Number(this.form.controls.productInventoryId.value);
     return this.products().find((product) => product.productInventoryId === id) ?? null;
   });
 
   protected readonly isNewSupplierMode = computed(
-    () => this.form.controls.supplierMode.value === 'new'
+    () => !this.isEditMode() && this.form.controls.supplierMode.value === 'new'
   );
 
   protected readonly filteredSuppliers = computed(() => {
@@ -167,14 +182,6 @@ export class AddBatchSheet implements OnInit {
     }
 
     const raw = this.form.getRawValue();
-    const productId = this.preselectedProductId() ?? Number(raw.productInventoryId);
-    const product = this.products().find((item) => item.productInventoryId === productId);
-
-    if (!product) {
-      this.saveError.set(this.i18n.t('inventory.batch.selectProductRequired'));
-      return;
-    }
-
     const production = parseMonthYear(raw.productionDate ?? '');
     const expiry = parseMonthYear(raw.expiryDate ?? '');
 
@@ -183,14 +190,40 @@ export class AddBatchSheet implements OnInit {
       return;
     }
 
-    if (expiry.year < production.year || (expiry.year === production.year && expiry.month <= production.month)) {
+    if (
+      expiry.year < production.year ||
+      (expiry.year === production.year && expiry.month <= production.month)
+    ) {
       this.saveError.set(this.i18n.t('inventory.batch.expiryAfterProduction'));
+      return;
+    }
+
+    const editBatch = this.batchToEdit();
+    if (editBatch) {
+      this.saveEdit(editBatch, raw, production, expiry);
+      return;
+    }
+
+    this.saveCreate(raw, production, expiry);
+  }
+
+  private saveCreate(
+    raw: ReturnType<typeof this.form.getRawValue>,
+    production: { month: number; year: number },
+    expiry: { month: number; year: number }
+  ): void {
+    const productId = this.preselectedProductId() ?? Number(raw.productInventoryId);
+    const product = this.products().find((item) => item.productInventoryId === productId);
+
+    if (!product) {
+      this.saveError.set(this.i18n.t('inventory.batch.selectProductRequired'));
       return;
     }
 
     const productBatches = this.batches().filter((batch) => batch.productInventoryId === productId);
     const batchNumber = generateBatchNumber(product.productCode, productBatches);
     const useNewSupplier = raw.supplierMode === 'new';
+    const price = Number(raw.sellingPrice);
 
     this.saving.set(true);
 
@@ -200,8 +233,8 @@ export class AddBatchSheet implements OnInit {
         supplierId: useNewSupplier ? null : Number(raw.supplierId),
         batchNumber,
         quantity: Number(raw.quantity),
-        purchasePrice: 0,
-        sellingPrice: 0,
+        purchasePrice: price,
+        sellingPrice: price,
         productionMonthNumber: production.month,
         productionYear: production.year,
         expiryMonthNumber: expiry.month,
@@ -229,6 +262,40 @@ export class AddBatchSheet implements OnInit {
       });
   }
 
+  private saveEdit(
+    batch: WarehouseProductBatch,
+    raw: ReturnType<typeof this.form.getRawValue>,
+    production: { month: number; year: number },
+    expiry: { month: number; year: number }
+  ): void {
+    // Quantity is locked for warehouse managers — backend rejects quantity deltas.
+    this.saving.set(true);
+
+    this.inventoryService
+      .updateBatch(batch.productBatchId, {
+        batchNumber: batch.batchNumber,
+        quantity: batch.quantity,
+        sellingPrice: Number(raw.sellingPrice),
+        supplierId: Number(raw.supplierId),
+        productionMonthNumber: production.month,
+        productionYear: production.year,
+        expiryMonthNumber: expiry.month,
+        expiryYear: expiry.year
+      })
+      .pipe(finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: () => {
+          this.updated.emit();
+          this.close();
+        },
+        error: (error) => {
+          this.saveError.set(
+            error instanceof Error ? error.message : this.i18n.t('inventory.batch.updateError')
+          );
+        }
+      });
+  }
+
   private loadData(): void {
     this.loading.set(true);
 
@@ -243,14 +310,7 @@ export class AddBatchSheet implements OnInit {
           this.products.set(products);
           this.batches.set(batches);
           this.suppliers.set(suppliers);
-
-          const preselected = this.preselectedProductId();
-          if (preselected) {
-            this.form.controls.productInventoryId.setValue(String(preselected));
-            this.form.controls.productInventoryId.disable({ emitEvent: false });
-          } else {
-            this.form.controls.productInventoryId.enable({ emitEvent: false });
-          }
+          this.applyInitialValues();
         },
         error: () => {
           this.products.set([]);
@@ -259,6 +319,40 @@ export class AddBatchSheet implements OnInit {
           this.saveError.set(this.i18n.t('inventory.batch.loadFormError'));
         }
       });
+  }
+
+  private applyInitialValues(): void {
+    const editBatch = this.batchToEdit();
+
+    if (editBatch) {
+      this.form.controls.productInventoryId.setValue(String(editBatch.productInventoryId));
+      this.form.controls.productInventoryId.disable({ emitEvent: false });
+      this.form.controls.quantity.setValue(String(editBatch.quantity));
+      this.form.controls.quantity.disable({ emitEvent: false });
+      this.form.controls.sellingPrice.setValue(String(editBatch.sellingPrice));
+      this.form.controls.productionDate.setValue(
+        toMonthYearValue(editBatch.productionMonthNumber, editBatch.productionYear)
+      );
+      this.form.controls.expiryDate.setValue(
+        toMonthYearValue(editBatch.expiryMonthNumber, editBatch.expiryYear)
+      );
+      this.form.controls.supplierMode.setValue('existing');
+      this.form.controls.supplierId.setValue(editBatch.supplierId ?? 0);
+      this.form.controls.supplierMode.disable({ emitEvent: false });
+      this.syncSupplierMode();
+      return;
+    }
+
+    this.form.controls.quantity.enable({ emitEvent: false });
+    this.form.controls.supplierMode.enable({ emitEvent: false });
+
+    const preselected = this.preselectedProductId();
+    if (preselected) {
+      this.form.controls.productInventoryId.setValue(String(preselected));
+      this.form.controls.productInventoryId.disable({ emitEvent: false });
+    } else {
+      this.form.controls.productInventoryId.enable({ emitEvent: false });
+    }
   }
 
   private resetForm(): void {
@@ -275,15 +369,22 @@ export class AddBatchSheet implements OnInit {
       newSupplierPhone: '',
       newSupplierAddress: '',
       quantity: '',
+      sellingPrice: '',
       productionDate: '',
       expiryDate: '',
       notes: ''
     });
     this.form.controls.productInventoryId.enable({ emitEvent: false });
+    this.form.controls.quantity.enable({ emitEvent: false });
+    this.form.controls.supplierMode.enable({ emitEvent: false });
     this.syncSupplierMode();
   }
 
   private syncSupplierMode(): void {
+    if (this.isEditMode()) {
+      return;
+    }
+
     const isNew = this.form.controls.supplierMode.value === 'new';
 
     if (isNew) {
@@ -300,7 +401,7 @@ export class AddBatchSheet implements OnInit {
   private validateSupplierFields(): string | null {
     const raw = this.form.getRawValue();
 
-    if (raw.supplierMode === 'existing') {
+    if (this.isEditMode() || raw.supplierMode === 'existing') {
       if (Number(raw.supplierId) <= 0) {
         return this.i18n.t('inventory.batch.selectSupplierRequired');
       }

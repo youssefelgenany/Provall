@@ -93,6 +93,10 @@ export function getInventoryDisplayStatus(
     return 'INCOMPLETE';
   }
 
+  if (product.totalStock <= 0) {
+    return 'OUT_OF_STOCK';
+  }
+
   const activeBatches = getActiveBatches(batches);
   const hasExpiringBatch = activeBatches.some(
     (batch) => batch.quantity > 0 && isBatchExpiringWithinDays(batch, EXPIRING_WITHIN_DAYS, utcNow)
@@ -117,6 +121,8 @@ export function inventoryDisplayStatusKey(status: InventoryDisplayStatus): strin
       return 'inventory.status.lowStock';
     case 'EXPIRING_SOON':
       return 'inventory.status.expiringSoon';
+    case 'OUT_OF_STOCK':
+      return 'inventory.status.outOfStock';
     case 'INCOMPLETE':
       return 'inventory.status.incomplete';
   }

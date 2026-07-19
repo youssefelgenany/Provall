@@ -8,5 +8,6 @@ public enum TreasuryTransactionType
     ManualWithdrawal,
     OpeningBalance,
     Adjustment,
-    SupplierPayment
+    SupplierPayment,
+    SupplierReturnReceived
 }

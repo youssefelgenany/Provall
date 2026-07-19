@@ -91,6 +91,9 @@
                   <th>{{ 'INVENTORY.BATCHES.EXPIRY_MONTH' | translate }}</th>
                   <th>{{ 'INVENTORY.DETAILS.SUPPLIER' | translate }}</th>
                   <th>{{ 'INVENTORY.BATCHES.STATUS' | translate }}</th>
+                  @if (canReturn || canEditBatch) {
+                    <th>{{ 'INVENTORY.TABLE.ACTIONS' | translate }}</th>
+                  }
                 </tr>
               </thead>
               <tbody>
@@ -108,6 +111,34 @@
                         {{ statusKey(batchStatus(batch)) | translate }}
                       </span>
                     </td>
+                    @if (canReturn || canEditBatch) {
+                      <td>
+                        <div class="inventory-view__batch-actions">
+                          @if (canReturnBatch(batch)) {
+                            <button
+                              type="button"
+                              mat-icon-button
+                              class="inventory-view__action-btn"
+                              [matTooltip]="'INVENTORY.BATCHES.RETURN' | translate"
+                              (click)="openReturnDialog(batch)"
+                            >
+                              <mat-icon fontSet="material-symbols-outlined">assignment_return</mat-icon>
+                            </button>
+                          }
+                          @if (canEditBatch) {
+                            <button
+                              type="button"
+                              mat-icon-button
+                              class="inventory-view__action-btn"
+                              [matTooltip]="'INVENTORY.BATCHES.EDIT' | translate"
+                              (click)="openEditBatchDialog(batch)"
+                            >
+                              <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                            </button>
+                          }
+                        </div>
+                      </td>
+                    }
                   </tr>
                 }
               </tbody>

@@ -84,7 +84,7 @@ export class CreateOrder implements OnInit {
 
   protected readonly addLineForm = this.fb.group({
     productInventoryId: ['', Validators.required],
-    quantity: ['1', [Validators.required, Validators.min(0.01)]],
+    quantity: ['', [Validators.required, Validators.min(0.01)]],
     unitPrice: ['', [Validators.required, Validators.min(0.01)]]
   });
 
@@ -252,7 +252,7 @@ export class CreateOrder implements OnInit {
       ]);
     }
 
-    this.addLineForm.patchValue({ productInventoryId: '', quantity: '1', unitPrice: '' });
+    this.addLineForm.patchValue({ productInventoryId: '', quantity: '', unitPrice: '' });
     this.productSearch.setValue('');
   }
 

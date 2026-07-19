@@ -147,6 +147,9 @@
                     <th>{{ 'SUPPLIERS.PURCHASES.REMAINING' | translate }}</th>
                     <th>{{ 'SUPPLIERS.PURCHASES.DATE' | translate }}</th>
                     <th>{{ 'SUPPLIERS.PURCHASES.STATUS' | translate }}</th>
+                    @if (canReturn) {
+                      <th>{{ 'SUPPLIERS.TABLE.ACTIONS' | translate }}</th>
+                    }
                   </tr>
                 </thead>
                 <tbody>
@@ -165,6 +168,21 @@
                           {{ batchStatusKey(batch.paymentStatus) | translate }}
                         </span>
                       </td>
+                      @if (canReturn) {
+                        <td>
+                          @if (canReturnBatch(batch)) {
+                            <button
+                              type="button"
+                              mat-stroked-button
+                              class="supplier-view__return-btn"
+                              (click)="openReturnDialog(batch)"
+                            >
+                              <mat-icon fontSet="material-symbols-outlined">assignment_return</mat-icon>
+                              {{ 'SUPPLIERS.RETURN.ACTION' | translate }}
+                            </button>
+                          }
+                        </td>
+                      }
                     </tr>
                   }
                 </tbody>

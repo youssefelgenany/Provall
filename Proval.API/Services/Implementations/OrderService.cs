@@ -193,7 +193,7 @@ public class OrderService : IOrderService
 
         clientRepository.Update(client);
 
-        if (!warehouseRestrictions)
+        if (!warehouseRestrictions && amountPaid > 0)
         {
             var paymentRepository = _unitOfWork.Repository<Payment>();
             await paymentRepository.AddAsync(new Payment
@@ -209,17 +209,14 @@ public class OrderService : IOrderService
                 CreatedByUserId = userId
             }, cancellationToken);
 
-            if (amountPaid > 0)
-            {
-                await _treasuryService.RecordPaymentReceivedAsync(
-                    amountPaid,
-                    orderNumber,
-                    $"Payment received for order {orderNumber}",
-                    userId,
-                    orderDate,
-                    cancellationToken,
-                    saveChanges: false);
-            }
+            await _treasuryService.RecordPaymentReceivedAsync(
+                amountPaid,
+                orderNumber,
+                $"Payment received for order {orderNumber}",
+                userId,
+                orderDate,
+                cancellationToken,
+                saveChanges: false);
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -414,11 +411,19 @@ public class OrderService : IOrderService
         if (orderPayments.Count == 1)
         {
             var payment = orderPayments[0];
-            payment.Amount = amountPaid;
-            payment.PaymentStatus = paymentStatus;
-            payment.RemainingBalance = remainingBalance;
-            payment.PaymentMethod = order.PaymentMethod;
-            paymentRepository.Update(payment);
+            if (amountPaid > 0)
+            {
+                payment.Amount = amountPaid;
+                payment.PaymentStatus = paymentStatus;
+                payment.RemainingBalance = remainingBalance;
+                payment.PaymentMethod = order.PaymentMethod;
+                paymentRepository.Update(payment);
+            }
+            else
+            {
+                // Pay Later / zero paid: remove any legacy zero or prior payment row.
+                paymentRepository.Delete(payment);
+            }
         }
         else if (orderPayments.Count == 0 && amountPaid > 0)
         {

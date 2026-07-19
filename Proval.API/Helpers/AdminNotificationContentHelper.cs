@@ -32,6 +32,46 @@ public static class AdminNotificationContentHelper
     public static (string Title, string Message) SupplierCreated(string actorName, string supplierName) =>
         ("New Supplier", $"{actorName} added a new supplier: {supplierName}");
 
+    public static (string Title, string Message) SupplierReturnCreated(
+        string actorName,
+        decimal quantity,
+        string productName,
+        string supplierName) =>
+        (
+            "Supplier Return",
+            $"{actorName} returned {quantity:0.##} units of {productName} to {supplierName}"
+        );
+
+    public static (string Title, string Message) SupplierCreditAdded(
+        string actorName,
+        decimal amount,
+        string supplierName) =>
+        (
+            "Supplier Credit",
+            $"{actorName} added supplier credit of EGP {amount:0.##} for {supplierName}"
+        );
+
+    public static (string Title, string Message) BatchQuantityIncreased(
+        string actorName,
+        decimal quantity,
+        string productName) =>
+        (
+            "Batch Quantity Increased",
+            $"{actorName} increased batch quantity by {quantity:0.##} for {productName}"
+        );
+
+    public static (string Title, string Message) BatchQuantityDecreased(
+        string actorName,
+        decimal quantity,
+        string productName) =>
+        (
+            "Batch Quantity Decreased",
+            $"{actorName} decreased batch quantity by {quantity:0.##} for {productName}"
+        );
+
+    public static (string Title, string Message) BatchUpdated(string actorName, string productName) =>
+        ("Batch Updated", $"{actorName} updated batch details for {productName}");
+
     public static string PreferEnglishName(string? englishName, string arabicName) =>
         !string.IsNullOrWhiteSpace(englishName) ? englishName.Trim() : arabicName.Trim();
 }

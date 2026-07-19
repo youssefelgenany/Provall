@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://api.provall.local/api',
+  apiUrl: 'http://localhost:5028/api',
   appName: 'Provall Warehouse'
 };

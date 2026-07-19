@@ -15,7 +15,7 @@
     </button>
   </header>
 
-  @if (!isEditMode) {
+  @if (!isEditMode && !isBatchEditMode) {
     <nav class="modal-tabs" aria-label="Inventory form tabs">
       <button
         type="button"
@@ -41,13 +41,222 @@
       <div class="modal-body__error" role="alert">{{ apiError() }}</div>
     }
 
-    @if (isEditMode || selectedTab() === 0) {
+    @if (isEditMode || (!isBatchEditMode && selectedTab() === 0)) {
       <div class="inventory-form__completeness">
         <app-product-completeness-badge [complete]="productCompleteness()" />
       </div>
     }
 
-    @if (isEditMode) {
+    @if (isBatchEditMode) {
+      <form id="inventory-batch-form" [formGroup]="batchForm" (ngSubmit)="saveBatch()">
+        <provall-form-dialog-section [title]="'INVENTORY.MODAL.SECTIONS.BATCH_INFORMATION' | translate">
+          <provall-form-field
+            [label]="'INVENTORY.MODAL.BATCH.PRODUCT' | translate"
+            controlId="batch-edit-product"
+            [fullWidth]="true"
+          >
+            <mat-select
+              id="batch-edit-product"
+              class="provall-mat-select"
+              panelClass="provall-mat-select-panel"
+              formControlName="productInventoryId"
+            >
+              @for (product of data.products; track product.productInventoryId) {
+                <mat-option [value]="product.productInventoryId">{{ productLabel(product) }}</mat-option>
+              }
+            </mat-select>
+          </provall-form-field>
+
+          <provall-form-dialog-grid>
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.BATCH_NUMBER' | translate"
+              controlId="batch-edit-number"
+              [error]="hasBatchError('batchNumber') ? ('INVENTORY.MODAL.ERRORS.BATCH_NUMBER_REQUIRED' | translate) : null"
+            >
+              <input
+                id="batch-edit-number"
+                class="provall-field__control"
+                [class.provall-field__control--error]="hasBatchError('batchNumber')"
+                type="text"
+                formControlName="batchNumber"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.QUANTITY' | translate"
+              controlId="batch-edit-qty"
+              [error]="hasBatchError('quantity') ? ('INVENTORY.MODAL.ERRORS.QUANTITY_REQUIRED' | translate) : null"
+              [hint]="
+                showBatchQuantityIncreaseWarning()
+                  ? ('INVENTORY.MODAL.BATCH.QUANTITY_INCREASE_HINT' | translate)
+                  : showBatchQuantityDecreaseWarning()
+                    ? ('INVENTORY.MODAL.BATCH.QUANTITY_DECREASE_HINT' | translate)
+                    : null
+              "
+            >
+              <input
+                id="batch-edit-qty"
+                class="provall-field__control"
+                [class.provall-field__control--error]="hasBatchError('quantity')"
+                type="number"
+                min="0"
+                step="0.01"
+                formControlName="quantity"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.PURCHASE_PRICE' | translate"
+              controlId="batch-edit-purchase"
+              [error]="hasBatchError('purchasePrice') ? ('INVENTORY.MODAL.ERRORS.PURCHASE_PRICE_REQUIRED' | translate) : null"
+            >
+              <input
+                id="batch-edit-purchase"
+                class="provall-field__control"
+                [class.provall-field__control--error]="hasBatchError('purchasePrice')"
+                type="number"
+                min="0"
+                step="0.01"
+                formControlName="purchasePrice"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.SELLING_PRICE' | translate"
+              controlId="batch-edit-selling"
+              [error]="hasBatchError('sellingPrice') ? ('INVENTORY.MODAL.ERRORS.SELLING_PRICE_REQUIRED' | translate) : null"
+            >
+              <input
+                id="batch-edit-selling"
+                class="provall-field__control"
+                [class.provall-field__control--error]="hasBatchError('sellingPrice')"
+                type="number"
+                min="0"
+                step="0.01"
+                formControlName="sellingPrice"
+              />
+            </provall-form-field>
+          </provall-form-dialog-grid>
+        </provall-form-dialog-section>
+
+        <provall-form-dialog-section [title]="'INVENTORY.MODAL.SECTIONS.SUPPLIER' | translate">
+          <provall-form-dialog-grid>
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.SUPPLIER.SELECT_SUPPLIER' | translate"
+              controlId="batch-edit-supplier-id"
+              [fullWidth]="true"
+              [error]="hasSupplierError('batch', 'supplierId') ? ('INVENTORY.MODAL.ERRORS.SUPPLIER_REQUIRED' | translate) : null"
+            >
+              <mat-select
+                id="batch-edit-supplier-id"
+                class="provall-mat-select"
+                panelClass="provall-mat-select-panel"
+                [class.provall-field__control--error]="hasSupplierError('batch', 'supplierId')"
+                formControlName="supplierId"
+              >
+                <mat-option [value]="0" disabled>{{ 'INVENTORY.MODAL.SUPPLIER.SELECT_SUPPLIER' | translate }}</mat-option>
+                @for (supplier of data.suppliers; track supplier.supplierId) {
+                  <mat-option [value]="supplier.supplierId">{{ supplierLabel(supplier) }}</mat-option>
+                }
+              </mat-select>
+            </provall-form-field>
+          </provall-form-dialog-grid>
+        </provall-form-dialog-section>
+
+        @if (showBatchQuantityIncreaseWarning()) {
+          <provall-form-dialog-section [title]="'INVENTORY.MODAL.SECTIONS.PAYMENT' | translate">
+            <p class="inventory-form-dialog__qty-warning">
+              {{ 'INVENTORY.MODAL.BATCH.QUANTITY_INCREASE_HINT' | translate }}
+            </p>
+            <provall-form-dialog-grid>
+              <provall-form-field
+                [label]="'INVENTORY.MODAL.BATCH.ADDITIONAL_COST' | translate"
+                controlId="batch-edit-additional-cost"
+              >
+                <input
+                  id="batch-edit-additional-cost"
+                  class="provall-field__control"
+                  type="text"
+                  readonly
+                  tabindex="-1"
+                  [value]="additionalBatchCostPreview()"
+                />
+              </provall-form-field>
+              <provall-form-field
+                [label]="'INVENTORY.MODAL.BATCH.QUANTITY_PAYMENT_MODE' | translate"
+                controlId="batch-edit-qty-payment-mode"
+              >
+                <mat-select
+                  id="batch-edit-qty-payment-mode"
+                  class="provall-mat-select"
+                  panelClass="provall-mat-select-panel"
+                  formControlName="quantityPaymentMode"
+                >
+                  <mat-option value="PayNow">{{ 'INVENTORY.MODAL.BATCH.PAY_NOW' | translate }}</mat-option>
+                  <mat-option value="PayLater">{{ 'INVENTORY.MODAL.BATCH.PAY_LATER' | translate }}</mat-option>
+                </mat-select>
+              </provall-form-field>
+              @if (batchForm.controls.quantityPaymentMode.value === 'PayNow') {
+                <provall-form-field
+                  [label]="'INVENTORY.MODAL.SUPPLIER.PAYMENT_METHOD' | translate"
+                  controlId="batch-edit-payment-method"
+                >
+                  <mat-select
+                    id="batch-edit-payment-method"
+                    class="provall-mat-select"
+                    panelClass="provall-mat-select-panel"
+                    formControlName="paymentMethod"
+                  >
+                    <mat-option value="Cash">{{ 'SUPPLIERS.METHODS.CASH' | translate }}</mat-option>
+                    <mat-option value="BankTransfer">{{ 'SUPPLIERS.METHODS.BANK_TRANSFER' | translate }}</mat-option>
+                  </mat-select>
+                </provall-form-field>
+              }
+            </provall-form-dialog-grid>
+          </provall-form-dialog-section>
+        }
+
+        @if (showBatchQuantityDecreaseWarning()) {
+          <provall-form-dialog-section [title]="'INVENTORY.MODAL.SECTIONS.PAYMENT' | translate">
+            <p class="inventory-form-dialog__qty-warning">
+              {{
+                originalBatchWasPayNow
+                  ? ('INVENTORY.MODAL.BATCH.QUANTITY_DECREASE_REFUND_HINT' | translate)
+                  : ('INVENTORY.MODAL.BATCH.QUANTITY_DECREASE_CREDIT_HINT' | translate)
+              }}
+            </p>
+          </provall-form-dialog-section>
+        }
+
+        <provall-form-dialog-section [title]="'INVENTORY.MODAL.SECTIONS.DATES' | translate">
+          <provall-form-dialog-grid>
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.PRODUCTION_MONTH' | translate"
+              controlId="batch-edit-production"
+              [error]="productionMonthError('batch')"
+              [hint]="batchForm.controls.productionMonth.value ? formatMonthYearHint(batchForm.controls.productionMonth.value) : null"
+            >
+              <provall-month-picker
+                formControlName="productionMonth"
+                [hasError]="hasBatchError('productionMonth')"
+              />
+            </provall-form-field>
+
+            <provall-form-field
+              [label]="'INVENTORY.MODAL.BATCH.EXPIRY_MONTH' | translate"
+              controlId="batch-edit-expiry"
+              [error]="expiryMonthError('batch')"
+              [hint]="batchForm.controls.expiryMonth.value ? formatMonthYearHint(batchForm.controls.expiryMonth.value) : null"
+            >
+              <provall-month-picker
+                formControlName="expiryMonth"
+                [hasError]="hasBatchError('expiryMonth')"
+              />
+            </provall-form-field>
+          </provall-form-dialog-grid>
+        </provall-form-dialog-section>
+      </form>
+    } @else if (isEditMode) {
       <form id="inventory-product-edit-form" [formGroup]="productForm" (ngSubmit)="saveProductEdit()">
         <app-inventory-product-fields
           [form]="productForm"
@@ -476,7 +685,20 @@
       {{ 'INVENTORY.MODAL.CANCEL' | translate }}
     </button>
 
-    @if (isEditMode) {
+    @if (isBatchEditMode) {
+      <button
+        type="submit"
+        form="inventory-batch-form"
+        class="provall-dialog__btn provall-dialog__btn--primary"
+        [disabled]="saving()"
+      >
+        @if (saving()) {
+          <mat-spinner diameter="18" />
+        } @else {
+          {{ 'INVENTORY.MODAL.SAVE_UPDATE_BATCH' | translate }}
+        }
+      </button>
+    } @else if (isEditMode) {
       <button
         type="submit"
         form="inventory-product-edit-form"

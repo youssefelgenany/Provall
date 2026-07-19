@@ -173,9 +173,8 @@ public class ProductBatchesController : BaseApiController
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Roles = AppRoles.Both)]
+    [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<ProductBatchDto>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ApiResponse<WarehouseProductBatchDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<ProductBatchDto>), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse<ProductBatchDto>), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update(
@@ -188,27 +187,16 @@ public class ProductBatchesController : BaseApiController
             return unauthorizedResult!;
         }
 
-        var warehouseRestrictions = IsWarehouseManager() && !IsAdmin();
         var result = await _productBatchService.UpdateAsync(
             id,
             request,
             userId,
-            preservePurchasePrice: warehouseRestrictions,
+            preservePurchasePrice: false,
             cancellationToken);
 
         if (!result.Success || result.Data is null)
         {
             return result.Message == "Product batch not found." ? NotFound(result) : BadRequest(result);
-        }
-
-        if (warehouseRestrictions)
-        {
-            var unitMap = await GetInventoryUnitMapAsync(cancellationToken);
-            var warehouseBatch = WarehouseDtoMapper.ToWarehouseProductBatch(
-                result.Data,
-                unitMap.GetValueOrDefault(result.Data.ProductInventoryId));
-
-            return Ok(ApiResponseHelper.SuccessResponse(warehouseBatch, result.Message));
         }
 
         return Ok(result);

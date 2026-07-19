@@ -1,0 +1,82 @@
+<app-bottom-sheet [open]="open()" [title]="'inventory.return.title' | translate" (closed)="close()">
+  <div class="supplier-return-sheet">
+    <section class="supplier-return-sheet__info">
+      <p class="supplier-return-sheet__row">
+        <span>{{ 'inventory.return.supplier' | translate }}</span>
+        <strong>{{ supplierName() }}</strong>
+      </p>
+      <p class="supplier-return-sheet__row">
+        <span>{{ 'inventory.return.product' | translate }}</span>
+        <strong>{{ productName() }}</strong>
+      </p>
+      <p class="supplier-return-sheet__row">
+        <span>{{ 'inventory.return.batchNumber' | translate }}</span>
+        <strong>{{ batchNumber() }}</strong>
+      </p>
+      <p class="supplier-return-sheet__row supplier-return-sheet__row--last">
+        <span>{{ 'inventory.return.remainingQty' | translate }}</span>
+        <strong>{{ remainingQuantity() | localizeNumber }}</strong>
+      </p>
+    </section>
+
+    <form class="provall-form-grid" [formGroup]="form" (submit)="$event.preventDefault(); submit()">
+      <app-provall-form-field [label]="'inventory.return.type' | translate" controlId="return-type">
+        <select id="return-type" class="provall-field__control" formControlName="returnType">
+          <option value="full">{{ 'inventory.return.typeFull' | translate }}</option>
+          <option value="partial">{{ 'inventory.return.typePartial' | translate }}</option>
+        </select>
+      </app-provall-form-field>
+
+      <app-provall-form-field
+        [label]="'inventory.return.returnQty' | translate"
+        controlId="return-qty"
+        [error]="quantityError()">
+        <input
+          id="return-qty"
+          class="provall-field__control"
+          [class.provall-field__control--error]="quantityError()"
+          type="number"
+          min="0.01"
+          step="0.01"
+          [attr.max]="remainingQuantity()"
+          formControlName="returnedQuantity" />
+      </app-provall-form-field>
+
+      <app-provall-form-field [label]="'inventory.return.method' | translate" controlId="return-method">
+        <select id="return-method" class="provall-field__control" formControlName="returnMethod">
+          <option value="RefundNow">{{ 'inventory.return.methodRefundNow' | translate }}</option>
+          <option value="SupplierCredit">{{ 'inventory.return.methodSupplierCredit' | translate }}</option>
+        </select>
+      </app-provall-form-field>
+
+      <p class="supplier-return-sheet__hint sheet-form-section--full">
+        {{ 'inventory.return.amountHint' | translate }}
+      </p>
+
+      <app-provall-form-field [label]="'inventory.return.notes' | translate" controlId="return-notes">
+        <textarea
+          id="return-notes"
+          class="provall-field__control"
+          rows="3"
+          [placeholder]="'inventory.return.notesPlaceholder' | translate"
+          formControlName="notes"></textarea>
+      </app-provall-form-field>
+
+      @if (saveError()) {
+        <p class="sheet-form__error sheet-form__error--full">{{ saveError() }}</p>
+      }
+
+      <div class="sheet-form__actions sheet-form__actions--full">
+        <button
+          class="sheet-form__btn sheet-form__btn--primary"
+          type="submit"
+          [disabled]="!canSubmit()">
+          {{ submitting() ? ('inventory.return.processing' | translate) : ('inventory.return.process' | translate) }}
+        </button>
+        <button class="sheet-form__btn sheet-form__btn--secondary" type="button" (click)="close()">
+          {{ 'common.cancel' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</app-bottom-sheet>

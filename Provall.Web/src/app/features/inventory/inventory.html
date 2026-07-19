@@ -324,6 +324,9 @@
                                   <th>{{ 'INVENTORY.BATCHES.CREATED_AT' | translate }}</th>
                                   <th>{{ 'INVENTORY.BATCHES.CREATED_BY' | translate }}</th>
                                   <th>{{ 'INVENTORY.BATCHES.STATUS' | translate }}</th>
+                                  @if (canEditBatch || canReturn) {
+                                    <th>{{ 'INVENTORY.TABLE.ACTIONS' | translate }}</th>
+                                  }
                                 </tr>
                               </thead>
                               <tbody>
@@ -343,6 +346,34 @@
                                         {{ statusKey(batchStatus(batch)) | translate }}
                                       </span>
                                     </td>
+                                    @if (canEditBatch || canReturn) {
+                                      <td>
+                                        <div class="inventory-table__actions">
+                                          @if (canReturnBatch(batch)) {
+                                            <button
+                                              type="button"
+                                              mat-icon-button
+                                              class="inventory-table__action-btn"
+                                              [matTooltip]="'INVENTORY.BATCHES.RETURN' | translate"
+                                              (click)="openReturnDialog(row, batch)"
+                                            >
+                                              <mat-icon fontSet="material-symbols-outlined">assignment_return</mat-icon>
+                                            </button>
+                                          }
+                                          @if (canEditBatch) {
+                                            <button
+                                              type="button"
+                                              mat-icon-button
+                                              class="inventory-table__action-btn"
+                                              [matTooltip]="'INVENTORY.BATCHES.EDIT' | translate"
+                                              (click)="editBatch(row, batch)"
+                                            >
+                                              <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                                            </button>
+                                          }
+                                        </div>
+                                      </td>
+                                    }
                                   </tr>
                                 }
                               </tbody>

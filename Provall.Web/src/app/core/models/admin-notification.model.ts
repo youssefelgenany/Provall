@@ -8,7 +8,12 @@ export type AdminNotificationType =
   | 'ClientPaymentReceived'
   | 'SupplierPaymentMade'
   | 'ClientCreated'
-  | 'SupplierCreated';
+  | 'SupplierCreated'
+  | 'SupplierReturnCreated'
+  | 'SupplierCreditAdded'
+  | 'BatchQuantityIncreased'
+  | 'BatchQuantityDecreased'
+  | 'BatchUpdated';
 
 export interface AdminNotification {
   notificationId: number;
